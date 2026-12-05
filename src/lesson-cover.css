@@ -1,0 +1,23 @@
+.present-deck .reveal .slides section.stage-slide.sleeve-slide {padding:0;}
+.lesson-sleeve {
+  width:100%;height:100%;display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);
+  color:var(--sleeve-ink);background:var(--sleeve-paper);container-type:size;
+}
+.sleeve-photo {min-height:0;min-width:0;overflow:hidden;}
+.sleeve-photo img {width:100%;height:100%;object-fit:cover;display:block;}
+.sleeve-type {min-width:0;padding:clamp(20px,4vw,85px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;}
+.present-deck .stage-slide .sleeve-type h1 {
+  font:800 clamp(38px,min(7.5cqw,17cqh),150px)/.93 "Bricolage Grotesque Variable",sans-serif;
+  letter-spacing:-.065em;color:inherit;margin:0;max-width:12ch;overflow-wrap:normal;text-wrap:balance;
+}
+.present-deck .sleeve-type p {font:500 clamp(16px,min(2.5cqw,4.7cqh),36px)/1.17 "Bricolage Grotesque Variable",sans-serif;color:inherit;max-width:25ch;margin:1.2em 0 0;}
+.sleeve-type button {min-height:44px;background:var(--sleeve-ink);color:var(--sleeve-paper);border:0;border-radius:4px;
+  padding:10px 16px;display:inline-flex;align-items:center;gap:10px;font:inherit;font-weight:650;font-size:clamp(15px,1.5vw,23px);margin-top:clamp(16px,5cqh,56px);}
+.sleeve-type button:focus-visible {outline:3px solid currentColor;outline-offset:-6px;}
+@media (max-aspect-ratio: 1/1) {
+  .lesson-sleeve {grid-template-columns:1fr;grid-template-rows:minmax(0,1.3fr) minmax(0,1fr);}
+  .sleeve-type {padding:3cqh 7cqw;}
+  .present-deck .stage-slide .sleeve-type h1 {font-size:clamp(33px,min(12cqw,9cqh),105px);max-width:18ch;}
+  .present-deck .sleeve-type p {margin-top:.65em;font-size:clamp(16px,3.8cqw,30px);max-width:32ch;}
+  .sleeve-type button {margin-top:2.5cqh;}
+}

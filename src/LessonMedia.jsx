@@ -1,0 +1,133 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { Play } from 'lucide-react';
+import { embedLink, localMedia } from './model.mjs';
+import { formatTime } from './Practice.jsx';
+import { interruptTransport, pauseLessonAudio } from './transport.js';
+
+import {MediaDialog} from './MediaDialog.jsx';
+
+export function SunoPlayer({props}) {
+  const embed = embedLink(props.embed, 'suno');
+  const file = localMedia(props.file);
+  const original = props.original && embedLink('https://suno.com/embed/'+props.original.id,'suno');
+  const [short,setShort]=useState(false);
+  useEffect(()=>setShort(false),[embed]);
+  if(file)return <audio controls data-lesson-audio src={file} preload="metadata" aria-label={props.label}
+    onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}}/>;
+  if(!embed)return null;
+  return <div className="suno-media">
+    <iframe className="suno-player" title={'Suno · '+props.label} src={short && original ? original : embed}
+      allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"/>
+    {original && <button className="media-button" aria-pressed={short} onClick={()=>setShort(v=>!v)}>
+      {short?'Return to extended take':'Hear original · '+formatTime(props.original.seconds,0)}</button>}
+  </div>;
+}
+
+export function SourcePreview({props}) {
+  const ref = useRef(null);
+  const [loop, setLoop] = useState(false);
+  const [error,setError] = useState('');
+  const start = props.previewStart || 0;
+  const end = props.previewEnd;
+  const src=localMedia(props.file) || (/^https:\/\/audio-ssl\.itunes\.apple\.com\//.test(props.previewUrl || '') ? props.previewUrl : null);
+  if (!src) return null;
+  function playPhrase() {
+    const audio = ref.current;
+    audio.currentTime = start;
+    setLoop(true);
+    void audio.play().catch(() => setError('Tap the player to retry the excerpt.'));
+  }
+  return <div className="source-preview">
+    {props.credit && <small>{props.credit}</small>}
+    <audio ref={ref} controls preload="metadata" data-lesson-audio src={src} aria-label={props.label}
+      onPlay={event=>{interruptTransport();pauseLessonAudio(event.currentTarget);}}
+      onTimeUpdate={({currentTarget:a})=>{if(loop && !a.seeking && !a.paused && a.currentTime>=end) a.currentTime=start;}}
+      onError={()=>setError('The recording could not load. Check your connection and retry.')} />
+    {end > start && <button className="media-button" aria-pressed={loop} onClick={()=>loop ? setLoop(false) : playPhrase()}>{loop?'Release loop':'Loop the piano phrase'}</button>}
+    {error && <p role="status">{error}</p>}
+  </div>;
+}
+
+export function TakeComparison({tracks,notes}) {
+  const [picked,setPicked] = useState(tracks[0].id);
+  const [message,setMessage] = useState('');
+  const audio = useRef(null);
+  const current = tracks.find(track=>track.id===picked) ?? tracks[0];
+  function choose(track) {
+    const player=audio.current;
+    const source=localMedia(track.props.file);
+    if (!player || !source) return;
+    // Commit the source before playing inside the same touch event on iPad.
+    if (track.id!==current.id) flushSync(()=>setPicked(track.id));
+    else player.currentTime=0;
+    setMessage('');
+    void player.play().catch(error=>{
+      if(error.name!=='AbortError') setMessage('Tap the audio player to start this take.');
+    });
+  }
+  return <div className="lesson-media opening-compare">
+    <div className="take-choices" role="group" aria-label="Opening recordings">
+      {tracks.map(t=><button key={t.id} aria-pressed={t.id===current.id} onClick={()=>choose(t)}>{t.props.label}</button>)}
+    </div>
+    <p className="media-cue">{current.props.cue}</p>
+    <audio ref={audio} src={localMedia(current.props.file)} data-lesson-audio controls preload="metadata"
+      aria-label={current.props.label} onPlay={({currentTarget})=>{interruptTransport();pauseLessonAudio(currentTarget);}}
+      onError={()=>setMessage('This recording could not be opened.')} />
+    {localMedia(notes) && <MediaDialog label="All eight takes and listening checks"><iframe title="Opening take comparisons" src={localMedia(notes)}/></MediaDialog>}
+    {message && <p role="status">{message}</p>}
+  </div>;
+}
+
+export function LessonTrack({props, active}) {
+  const {file, label, cue, startAt, stopAt} = props;
+  const src = localMedia(file);
+  const embed = embedLink(props.embed, 'suno');
+  const audio = useRef(null);
+  const excerpt = useRef(false);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!active) audio.current?.pause();
+  }, [active]);
+  function playExcerpt() {
+    const current = audio.current;
+    if (!current) return;
+    excerpt.current = true;
+    setError('');
+    current.currentTime = startAt;
+    void current.play().catch(() => setError('Tap the audio player to start playback.'));
+  }
+  return <div className="lesson-media">
+    <p className="media-label">{label}</p>
+    {cue && <p className="media-cue">{cue}</p>}
+    {active && embed && <SunoPlayer props={props} />}
+    {active && !embed && <audio ref={audio} data-lesson-audio controls preload="metadata" src={src}
+      aria-label={label}
+      onPlay={event => {
+        interruptTransport();
+        pauseLessonAudio(event.currentTarget);
+      }}
+      onTimeUpdate={event => {
+        if (excerpt.current && stopAt > startAt && event.currentTarget.currentTime >= stopAt) {
+          excerpt.current = false;
+          event.currentTarget.pause();
+        }
+      }}
+      onError={() => setError('The local audio could not be loaded.')} />}
+    {!embed && startAt > 0 && <button className="media-button" disabled={!active} onClick={playExcerpt}>
+      <Play size={18} aria-hidden="true" /> Play excerpt at {formatTime(startAt, 2)}
+    </button>}
+    {error && <p role="alert" className="error">{error}</p>}
+  </div>;
+}
+
+export function LessonVideo({props, active}) {
+  const source = embedLink(props.url, 'youtube');
+  return <div className="lesson-media lesson-video">
+    <p className="media-label">{props.label}</p>
+    <p className="media-cue">{props.cue}</p>
+    {active && source && <iframe title={props.label} src={source}
+      allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
+      referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />}
+  </div>;
+}

@@ -1,0 +1,6 @@
+Verovio 5.7.0, unmodified official JavaScript build.
+Copyright the Verovio contributors.
+Licensed under LGPL-3.0.
+Project and corresponding source: https://github.com/rism-digital/verovio
+Official build: https://www.verovio.org/javascript/5.7.0/verovio-toolkit-wasm.js
+License: https://github.com/rism-digital/verovio/blob/develop/COPYING.LESSER

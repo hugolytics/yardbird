@@ -1,0 +1,48 @@
+// The map uses seconds in the recorded sax performance. Repeated printed bars can
+// occur more than once. Native playbackRate changes the clock speed, not its units.
+export function scoreMoment(map, seconds, backing) {
+  const t = seconds - (backing ? map.bandOffset : 0);
+  const visits = map.bars;
+  if (t < visits[0][1] || t >= map.end) return null;
+  let low = 0, high = visits.length;
+  while (low + 1 < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (visits[mid][1] <= t) low = mid;
+    else high = mid;
+  }
+  const [bar, start, beats = 4, sounds = true] = visits[low];
+  const end = visits[low + 1]?.[1] ?? map.end;
+  return {bar, beat:beats * (t - start) / (end - start), sounds};
+}
+
+// Preserve rests and ties in the read-through. Note order matches the sax staff
+// in the three monophonic publisher parts. Swing pairs follow the recorded feel.
+export function scoreNoteBeats(xml,swing=true) {
+  const part = new DOMParser().parseFromString(xml, 'application/xml').querySelector('score-partwise > part');
+  let divisions = 1;
+  return Array.from(part?.children ?? []).filter(m => m.localName === 'measure').map(measure => {
+    divisions = Number(measure.querySelector('attributes > divisions')?.textContent ?? divisions);
+    const notes = [];
+    let beat = 0;
+    const swung = t => swing && Math.abs(t % 1 - .5) < .001 ? t + 1/6 : t;
+    for (const note of measure.querySelectorAll(':scope > note')) {
+      const duration = Number(note.querySelector('duration')?.textContent ?? 0) / divisions;
+      if (note.querySelector('pitch')) notes.push({start:swung(beat),end:swung(beat+duration)});
+      beat += duration;
+    }
+    return notes;
+  });
+}
+
+export function recordedLoop(map, first, last, seconds) {
+  // Choose the occurrence nearest playback for a repeated phrase, and only
+  // accept endpoints in written order within that pass.
+  const ranges=[];
+  for (let i=0;i<map.bars.length;i++) {
+    if (map.bars[i][0]!==first) continue;
+    let j=i;
+    while (j+1<map.bars.length && map.bars[j][0]<last && map.bars[j+1][0]>map.bars[j][0]) j++;
+    if (map.bars[j][0]===last) ranges.push({start:map.bars[i][1], end:map.bars[j+1]?.[1]??map.end});
+  }
+  return ranges.sort((a,b)=>Math.max(a.start-seconds,seconds-a.end,0)-Math.max(b.start-seconds,seconds-b.end,0))[0];
+}

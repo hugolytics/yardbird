@@ -1,0 +1,19 @@
+{
+  "name": "yardbird-invite-check",
+  "main": "hosting/invite-check.mjs",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "READER_DIRECTORY",
+        "class_name": "ReaderDirectory",
+        "script_name": "pocket-practice-sax"
+      }
+    ]
+  },
+  "vars": {
+    "ACCESS_ISSUER": ""
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "revision": 1,
+  "lesson": {
+    "id": "side-door",
+    "title": "Side Door",
+    "tune": "Side Door",
+    "instrument": "E\u266d alto",
+    "bpm": 120,
+    "beatUnit": 4,
+    "trackDuration": 8,
+    "musicXml": "media/side-door.musicxml",
+    "tracks": {
+      "backing": "media/band.mp3",
+      "demonstration": "media/guide.mp3"
+    },
+    "measures": [
+      {
+        "number": 1,
+        "start": 0,
+        "end": 2,
+        "group": "A"
+      },
+      {
+        "number": 2,
+        "start": 2,
+        "end": 4,
+        "group": "A"
+      },
+      {
+        "number": 3,
+        "start": 4,
+        "end": 6,
+        "group": "A"
+      },
+      {
+        "number": 4,
+        "start": 6,
+        "end": 8,
+        "group": "A"
+      }
+    ],
+    "slides": [
+      {
+        "id": "the-pickup",
+        "chapter": "groove",
+        "title": "Side Door",
+        "kind": "practice",
+        "audioCue": {
+          "start": 0,
+          "end": 8,
+          "label": "Bars 1\u20134"
+        },
+        "blocks": [
+          {
+            "id": "the-pickup-cue",
+            "type": "paragraph",
+            "props": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Enter on the \u201cand\u201d of one. Keep that pickup when the rhythm returns in bar three.",
+                "styles": {}
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "the-pickup-staff",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/side-door.musicxml",
+              "fromBar": 1,
+              "to": 4,
+              "label": "E\u266d alto",
+              "complete": true,
+              "from": 1
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "the-answer",
+        "chapter": "groove",
+        "title": "Change the answer",
+        "kind": "practice",
+        "audioCue": {
+          "start": 4,
+          "end": 8,
+          "label": "Bars 3\u20134"
+        },
+        "blocks": [
+          {
+            "id": "the-answer-cue",
+            "type": "paragraph",
+            "props": {},
+            "content": [
+              {
+                "type": "text",
+                "text": "Loop the last two bars. Keep the pickup, then invent a different landing over E7.",
+                "styles": {}
+              }
+            ],
+            "children": []
+          },
+          {
+            "id": "the-answer-staff",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/side-door.musicxml",
+              "fromBar": 3,
+              "to": 4,
+              "label": "E\u266d alto",
+              "complete": true,
+              "from": 3
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "spineBands": {
+      "groove": {
+        "file": "media/band.mp3",
+        "guide": "media/guide.mp3",
+        "guideLabel": "Organ guide",
+        "backingLabel": "Band only",
+        "startWithGuide": true,
+        "label": "Side Door \u00b7 organ trio",
+        "keyName": "Concert C minor \u00b7 alto A minor",
+        "tempo": 120,
+        "chords": "Cm7 \u00b7 F7 \u00b7 Cm7 \u00b7 G7",
+        "recordedScore": {
+          "score": "media/side-door.musicxml",
+          "bandOffset": 0,
+          "bars": [
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              4,
+              6
+            ]
+          ],
+          "end": 8
+        }
+      }
+    }
+  },
+  "comments": []
+}
