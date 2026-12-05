@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "node --test",
+    "test": "node scripts/test.mjs",
     "agent": "node agent.mjs",
     "preview": "vite preview",
     "export:montuno": "node scripts/export-reader.mjs --montuno",
