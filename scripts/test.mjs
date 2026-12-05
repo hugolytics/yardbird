@@ -1,0 +1,9 @@
+import {existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+
+const hasLibrary = existsSync(new URL('../data/project.json', import.meta.url));
+const publicTests = ['test/invite-check.test.mjs', 'test/public-example.test.mjs'];
+console.log(hasLibrary ? 'Testing the full local library.' : 'Testing the public checkout.');
+const result = spawnSync(process.execPath, ['--test', ...(hasLibrary ? [] : publicTests), ...process.argv.slice(2)], {stdio:'inherit'});
+if (result.error) throw result.error;
+process.exitCode = result.status ?? 1;

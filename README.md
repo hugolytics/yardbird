@@ -40,6 +40,8 @@ Open [the local demo](http://127.0.0.1:4194/examples/side-door/). Choose **Play 
 
 For an existing private library, supply its manifests in `data/`, scores and recordings in `public/media/`, and local mappings in `private-config/`. Run `npm run dev` for the authoring app. The original book recordings, personal transcriptions, reader feedback and production settings stay with their owners.
 
+For the branch, test and pull-request workflow, see [Contributing](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE) covers the Yardbird code and the original *Side Door* example. Verovio and other dependencies retain their respective licenses.
