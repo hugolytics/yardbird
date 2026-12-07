@@ -1,0 +1,12 @@
+{
+  "title": "Corner Pocket Relay",
+  "instrument": "E-flat alto saxophone",
+  "meter": "4/4",
+  "tempoBpm": 152,
+  "concertBars": ["F7", "Bb7"],
+  "writtenAltoBars": ["D7", "G7"],
+  "bandBrief": "Repeat one bar each of F7 and Bb7. Walk the bass on all four beats. Use short piano answers and a swung ride pattern. Keep the lead register open for the player.",
+  "guideParts": ["bass", "piano voicings", "ride and hi-hat"],
+  "check": "Measure downbeats on the returned recording. Listen for both root changes at the loop seam. Use bar-follow for this backing-only take.",
+  "publicAudio": "relay.mp3"
+}

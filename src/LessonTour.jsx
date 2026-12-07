@@ -6,7 +6,7 @@ import 'driver.js/dist/driver.css';
 const seenKey='yardbird.lesson-navigation.v1';
 let seenInTab=false;
 
-export function LessonTour({footer,hasDepth,showHelp}) {
+export function LessonTour({footer,hasDepth,showHelp,autoStart=true}) {
   const active=useRef(null);
   function open() {
     if(active.current?.isActive() || !footer.current) return;
@@ -29,7 +29,7 @@ export function LessonTour({footer,hasDepth,showHelp}) {
   useEffect(()=>{
     let seen=seenInTab;
     try {seen ||= localStorage.getItem(seenKey)==='1';} catch {}
-    const frame=seen?null:requestAnimationFrame(open);
+    const frame=seen || !autoStart?null:requestAnimationFrame(open);
     return ()=>{if(frame!==null)cancelAnimationFrame(frame);active.current?.destroy();};
   },[]);
   return showHelp?<button className="icon-control" aria-label="Show navigation tour" title="Show navigation tour" onClick={open}><CircleHelp size={18}/></button>:null;

@@ -2,7 +2,7 @@ import React from 'react';
 import {Play} from 'lucide-react';
 import './lesson-cover.css';
 
-const images = import.meta.glob('./assets/covers/*.webp', {eager:true, import:'default'});
+import {images} from './cover-images.js';
 const coverImage = id => images['./assets/covers/'+id+'.webp'];
 export const lessonCovers = {
   'blue-bossa-pocket': {title:'Blue Bossa', subtitle:'The pickup and the return', image:coverImage('blue-bossa'), ink:'#081d32', paper:'#9acbdd', listen:'Hear Kenny Dorham'},

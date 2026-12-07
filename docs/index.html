@@ -1,35 +1,22 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Side Door · Yardbird</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f8f6ed;color:#173b30;font:17px/1.5 system-ui,sans-serif}main{max-width:970px;margin:auto;padding:20px clamp(16px,4vw,48px) 60px}header{display:flex;justify-content:space-between;border-bottom:1px solid #bac6bb;padding:6px 0 12px;font-weight:650}h1{font:700 clamp(46px,8vw,78px)/1.02 Georgia,serif;letter-spacing:-.05em;margin:28px 0 6px}h2{font:600 clamp(22px,4vw,32px)/1.2 Georgia,serif;margin:20px 0 8px}p{margin:0 0 14px;max-width:65ch}a{color:inherit;text-underline-offset:.2em}video{display:block;width:100%;height:auto;border-radius:6px;background:#1f342d}section{scroll-margin:12px;padding:8px 0 12px}audio{display:block;width:100%;margin-top:5px}.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}footer{margin-top:25px;border-top:1px solid #bac6bb;padding-top:12px;font-size:15px}button{min-height:44px;padding:.5em 1em;color:inherit;font:inherit;background:#f8f6ed;border:1px solid #718477;border-radius:5px;cursor:pointer}button[aria-pressed=true]{background:#173b30;color:white}.takes{display:flex;gap:.45rem;margin:10px 0}small{display:block;color:#546459;margin-top:8px}</style>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side Door · Play a Yardbird lesson</title>
+<link rel="stylesheet" href="showcase/page.css">
+</head><body>
+<header><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><a href="https://github.com/hugolytics/yardbird#make-a-lesson-with-your-own-agent">Make your own lesson ↗</a></header>
 <main>
-<header><span>Yardbird</span><a href="https://github.com/hugolytics/yardbird">Source on GitHub</a></header>
-<h1>Side Door</h1><p>Two bands, two things to try on alto. Catch the horn in a montuno, then play across the quick change in a swing vamp.</p>
-<section id="follow"><h2>Catch the horn call</h2><p>The sax enters on the “and” of one. Its five notes light up on the staff. You have the next three bars to answer.</p><video controls playsinline preload="metadata" poster="showcase/follow.jpg" src="showcase/follow.mp4" aria-label="Montuno with Suno sax and synchronized alto notation"></video></section>
-<section id="listen"><h2>Take the horn’s place</h2><p>Concert G · written E · 104 BPM. Switch mixes during playback to hear the same tres and piano under your own answer.</p>
-<div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div>
-<audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio></section>
-<section id="loop"><h2>Corner Pocket Relay</h2><p>Loop the first two bars of the swing vamp. On alto, play F♯ at the end of D7 and land on F as G7 arrives. On the next pass, land an eighth note later.</p><video controls playsinline preload="metadata" poster="showcase/loop.jpg" src="showcase/loop.mp4" aria-label="Selecting two bars on the staff and hearing the recorded swing band repeat them"></video>
-<p><strong>Play eight bars with the band</strong><br>Concert F7 → B♭7 · written D7 → G7 · 152 BPM</p><audio controls loop preload="none" src="showcase/relay.mp3" aria-label="Eight bars of Corner Pocket Relay swing backing"></audio></section>
-<footer><a href="https://github.com/hugolytics/yardbird#make-a-lesson-with-your-own-agent">Make your own lesson with Yardbird</a></footer></main>
-<script>
-document.addEventListener('play', event => {
-  for (const other of document.querySelectorAll('audio,video')) if (other !== event.target) other.pause();
-}, true);
-const player = document.getElementById('montuno');
-const buttons = [...document.querySelectorAll('[data-take]')];
-let switching = false;
-for (const button of buttons) button.addEventListener('click', () => {
-  if (switching || button.getAttribute('aria-pressed') === 'true') return;
-  const time = player.currentTime;
-  const playing = !player.paused;
-  switching = true;
-  player.addEventListener('loadedmetadata', () => {
-    player.currentTime = Math.min(time, player.duration);
-    switching = false;
-  }, {once:true});
-  player.addEventListener('error', () => { switching = false; }, {once:true});
-  player.src = 'showcase/' + button.dataset.take + '.mp3';
-  for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-  if (playing) player.play().catch(() => {});
-});
-</script></html>
+<section class="record" aria-labelledby="title">
+<div class="intro"><div><h1 id="title">Side Door</h1><p>Catch a montuno horn call. Take it somewhere else.</p></div>
+<div class="entry-links"><a class="open" href="play/">Open full-page player ↗</a><a href="#band">How the agent made the band ↓</a></div></div>
+<div class="directions"><span><b>↑ Swipe up</b> to answer the horn over the same band.</span><span><b>← Swipe left</b> to take the quick change with a swing band.</span></div>
+<iframe id="lesson" title="Play Side Door, a two-topic alto saxophone lesson" src="play/" allow="autoplay; fullscreen" allowfullscreen></iframe>
+<noscript>Enable JavaScript for the lesson, or listen to the recordings below.</noscript>
+</section>
+<section class="band" id="band"><div><h2>Give your agent the bandstand.</h2><p>Say what you want to practice. For Relay, the job was to hear one chord change clearly enough to land a note on either side of it.</p><blockquote>“Give me one bar of F7 and one of B♭7 at 152. Walk the bass, keep the piano short, and leave the horn chair empty.”</blockquote><small>A practice brief you can reuse.</small></div>
+<div class="recipe"><h3>From changes to a take</h3><ol><li>The agent wrote a MIDI guide for bass, piano voicings, ride and hi-hat.</li><li>Suno played the band. The agent checked the returned bass movement and marked the downbeats for the loop.</li></ol><label for="relay-track">Hear eight bars of the selected take</label><audio id="relay-track" controls loop preload="none" src="showcase/relay.mp3"></audio><a href="showcase/relay-brief.json">Open the reusable band brief ↗</a></div>
+</section>
+<section class="mix" id="listen"><div><h2>Take the horn’s place.</h2><p>Hear how one five-note call fits over the tres. Switch mixes mid-phrase and answer it with your own ending.</p></div><div class="recipe"><div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div><audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio></div></section>
+<section class="films"><h2>Watch a passage</h2><div class="clips"><figure id="follow"><video controls playsinline preload="none" poster="showcase/follow.jpg" src="showcase/follow.mp4" aria-label="Follow the five-note sax call"></video><figcaption>The five-note call · montuno</figcaption></figure><figure id="loop"><video controls playsinline preload="none" poster="showcase/loop.jpg" src="showcase/loop.mp4" aria-label="Loop two bars on the staff"></video><figcaption>Loop the quick change · swing</figcaption></figure></div></section>
+</main><footer><a href="https://github.com/hugolytics/yardbird#make-a-lesson-with-your-own-agent">Give your agent a lesson to make ↗</a></footer>
+<script src="showcase/page.js"></script></body></html>

@@ -98,7 +98,7 @@
               {
                 "type": "text",
                 "styles": {},
-                "text": "Switch to Sax reduced. Keep the pickup, change the last two notes, and let the tres answer."
+                "text": "The sax calls in bar one. Answer in bar two on the same offbeat. Next time, keep your rhythm and change your last note."
               }
             ]
           },
@@ -106,7 +106,7 @@
             "id": "the-answer-score",
             "type": "engravedExcerpt",
             "props": {
-              "file": "media/side-door.musicxml",
+              "file": "media/pickup-answer.musicxml",
               "label": "Written alto",
               "from": 1,
               "to": 4,
@@ -148,6 +148,44 @@
               "label": "Written alto",
               "from": 1,
               "to": 4,
+              "complete": true
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "late-landing",
+        "chapter": "relay",
+        "title": "Make the band wait",
+        "kind": "practice",
+        "audioCue": {
+          "start": 6.318250000000006,
+          "end": 12.63297,
+          "label": "Bars 5–8"
+        },
+        "blocks": [
+          {
+            "id": "late-cue",
+            "type": "paragraph",
+            "props": {},
+            "children": [],
+            "content": [
+              {
+                "type": "text",
+                "styles": {},
+                "text": "Leave beat one of G7 empty. Land on F on the “and”. Trade the early and late landings until you can hear the difference."
+              }
+            ]
+          },
+          {
+            "id": "late-score",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/relay.musicxml",
+              "label": "Written alto",
+              "from": 5,
+              "to": 8,
               "complete": true
             },
             "children": []

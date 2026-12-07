@@ -250,12 +250,17 @@
         <kind text="7">dominant</kind>
       </harmony>
       <note>
+        <rest />
+        <duration>1</duration>
+        <type>eighth</type>
+      </note>
+      <note>
         <pitch>
           <step>F</step>
           <octave>4</octave>
         </pitch>
-        <duration>2</duration>
-        <type>quarter</type>
+        <duration>1</duration>
+        <type>eighth</type>
       </note>
       <note>
         <pitch>
@@ -331,6 +336,11 @@
         <kind text="7">dominant</kind>
       </harmony>
       <note>
+        <rest />
+        <duration>1</duration>
+        <type>eighth</type>
+      </note>
+      <note>
         <pitch>
           <step>F</step>
           <octave>4</octave>
@@ -351,8 +361,8 @@
           <step>B</step>
           <octave>3</octave>
         </pitch>
-        <duration>2</duration>
-        <type>quarter</type>
+        <duration>1</duration>
+        <type>eighth</type>
       </note>
       <note>
         <rest />
