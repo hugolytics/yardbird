@@ -6,7 +6,14 @@
 
 **[Play Side Door in your browser →](https://hugolytics.github.io/yardbird/)** · [Make a lesson with your own agent](#make-a-lesson-with-your-own-agent)
 
+https://github.com/user-attachments/assets/e045345b-d1d5-4c2f-a9c0-3495a97c9ebb
+
+<details>
+<summary>Preview the two swipe directions silently</summary>
+
 [![Swipe up to answer the horn, then left to play with the swing band](docs/showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/)
+
+</details>
 
 ### Pick a place to start
 
