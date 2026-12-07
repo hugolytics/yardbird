@@ -12,7 +12,9 @@
     "export:montuno": "node scripts/export-reader.mjs --montuno",
     "build:reader": "node scripts/export-reader.mjs",
     "postinstall": "node scripts/init-local.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "lesson:new": "node scripts/lesson.mjs new",
+    "lesson:check": "node scripts/lesson.mjs check"
   },
   "dependencies": {
     "@blocknote/core": "0.57.0",

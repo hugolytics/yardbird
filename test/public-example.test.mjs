@@ -12,7 +12,7 @@ test('Side Door ships an alto chart and two mixes on the same four-bar timeline'
   for(const name of [band.guide,band.file])assert.ok((await readFile(new URL(name,root))).length>0);
   const score=await readFile(new URL(map.score,root),'utf8');
   assert.equal((score.match(/<measure number=/g)??[]).length,map.bars.length);
-  assert.deepEqual(recordedLoop(map,3,4,0),{start:4,end:8});
-  assert.equal(scoreMoment(map,4,false).bar,3);
+  assert.deepEqual(recordedLoop(map,3,4,0),{start:map.bars[2][1],end:map.end});
+  assert.equal(scoreMoment(map,map.bars[2][1],false).bar,3);
   assert.deepEqual(scoreMoment(map,5.25,true),scoreMoment(map,5.25,false));
 });
