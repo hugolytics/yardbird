@@ -24,7 +24,7 @@ const labels = {
   record:'Record and listen',
 };
 
-export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selectedPin, onPin, comments}) {
+export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selectedPin, onPin, comments, autoTour=true}) {
   const root = useRef(null);
   const footer = useRef(null);
   const activeSlide = useRef(null);
@@ -336,7 +336,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
           <button className="icon-control" onClick={() => step(nav.horizontal + 1, 0)} aria-label={hasDepth ? 'Next chapter' : 'Next slide'} disabled={nav.horizontal >= chapters.length - 1}><ArrowRight size={19} /></button>
         </div>
         <div className="deck-tools">
-          {presenting && <LessonTour footer={footer} hasDepth={hasDepth} showHelp={contents ? selectedId===contents.id : nav.horizontal===0 && nav.vertical===0}/>}
+          {presenting && <LessonTour autoStart={autoTour} footer={footer} hasDepth={hasDepth} showHelp={contents ? selectedId===contents.id : nav.horizontal===0 && nav.vertical===0}/>}
           {column.slides[nav.vertical].bandRoom && lesson.slides.some(s=>s.id===column.slides[nav.vertical].bandRoom) && <a className="quiet-button" href={'#/'+column.slides[nav.vertical].bandRoom}
             onClick={event=>jump(column.slides[nav.vertical].bandRoom,event)}>Suno band</a>}
           {column.slides[nav.vertical].keyIntro && <a className="quiet-button" href={'#/'+column.slides[nav.vertical].keyIntro}
