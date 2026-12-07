@@ -10,9 +10,14 @@
 
 The tres and piano are already moving when the sax comes in on the **and of one**. Listen for the little shift from minor to major third, written G to G♯ on alto. The horn leaves three bars open. Answer with the same rhythm and give the phrase a different ending.
 
-[Watch with sound](https://hugolytics.github.io/yardbird/#follow)
+https://github.com/user-attachments/assets/d305891c-d241-4d3d-840f-1a7d6ccb3a3a
+
+<details>
+<summary>Preview the five-note pickup silently</summary>
 
 [![Five notes light up on the alto staff as the horn plays the call](docs/showcase/follow.gif)](https://hugolytics.github.io/yardbird/#follow)
+
+</details>
 
 **Try the two mixes.** Play the sax call once, then switch to **Sax reduced** mid-phrase. Both mixes use the same Suno band at 104 BPM. [Switch mixes in the listening room](https://hugolytics.github.io/yardbird/#listen) · [Read the alto part](examples/side-door/media/side-door.musicxml)
 
@@ -20,9 +25,14 @@ The tres and piano are already moving when the sax comes in on the **and of one*
 
 A different band, a different feel. *Corner Pocket Relay* swings between concert F7 and B♭7 at 152 BPM. Tap the first two bars on the staff. On alto, let F♯ slip down to F as the chord changes. Once that feels good, delay the F by an eighth note. The moving bar shows where the band is. The written line is yours to play.
 
-[Watch the loop with sound](https://hugolytics.github.io/yardbird/#loop)
+https://github.com/user-attachments/assets/175304ca-26f0-4111-a278-a49b05d34914
+
+<details>
+<summary>See where to tap on the staff</summary>
 
 [![Selecting bars one and two on the score and playing through the loop](docs/showcase/loop.gif)](https://hugolytics.github.io/yardbird/#loop)
+
+</details>
 
 [Play eight bars with the swing band](https://hugolytics.github.io/yardbird/#loop) · [Read the alto part](examples/side-door/media/relay.musicxml)
 
