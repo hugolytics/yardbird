@@ -29,3 +29,6 @@ __pycache__/
 /scripts/render-rhythm-studies.py
 /scripts/render-montuno-scales.py
 /scripts/render-suno-trades.py
+
+# Personal lessons and the music supplied by their authors
+/my-lessons/

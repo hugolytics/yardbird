@@ -2,12 +2,12 @@
   "revision": 1,
   "lesson": {
     "id": "side-door",
-    "title": "Side Door",
+    "title": "Side Door · two bands",
     "tune": "Side Door",
-    "instrument": "E\u266d alto",
-    "bpm": 120,
+    "instrument": "E♭ alto",
+    "bpm": 104,
     "beatUnit": 4,
-    "trackDuration": 8,
+    "trackDuration": 9.23076923076923,
     "musicXml": "media/side-door.musicxml",
     "tracks": {
       "backing": "media/band.mp3",
@@ -16,26 +16,26 @@
     "measures": [
       {
         "number": 1,
-        "start": 0,
-        "end": 2,
+        "start": 0.0,
+        "end": 2.3076923076923075,
         "group": "A"
       },
       {
         "number": 2,
-        "start": 2,
-        "end": 4,
+        "start": 2.3076923076923075,
+        "end": 4.615384615384615,
         "group": "A"
       },
       {
         "number": 3,
-        "start": 4,
-        "end": 6,
+        "start": 4.615384615384615,
+        "end": 6.9230769230769225,
         "group": "A"
       },
       {
         "number": 4,
-        "start": 6,
-        "end": 8,
+        "start": 6.9230769230769225,
+        "end": 9.23076923076923,
         "group": "A"
       }
     ],
@@ -43,37 +43,36 @@
       {
         "id": "the-pickup",
         "chapter": "groove",
-        "title": "Side Door",
+        "title": "Catch the horn call",
         "kind": "practice",
         "audioCue": {
-          "start": 0,
-          "end": 8,
-          "label": "Bars 1\u20134"
+          "start": 0.0,
+          "end": 9.23076923076923,
+          "label": "Bars 1–4"
         },
         "blocks": [
           {
             "id": "the-pickup-cue",
             "type": "paragraph",
             "props": {},
+            "children": [],
             "content": [
               {
                 "type": "text",
-                "text": "Enter on the \u201cand\u201d of one. Keep that pickup when the rhythm returns in bar three.",
-                "styles": {}
+                "styles": {},
+                "text": "Come in on the “and” of one. Hear G slide into G♯, then answer the horn in the three open bars."
               }
-            ],
-            "children": []
+            ]
           },
           {
-            "id": "the-pickup-staff",
+            "id": "the-pickup-score",
             "type": "engravedExcerpt",
             "props": {
               "file": "media/side-door.musicxml",
-              "fromBar": 1,
+              "label": "Written alto",
+              "from": 1,
               "to": 4,
-              "label": "E\u266d alto",
-              "complete": true,
-              "from": 1
+              "complete": true
             },
             "children": []
           }
@@ -82,37 +81,74 @@
       {
         "id": "the-answer",
         "chapter": "groove",
-        "title": "Change the answer",
+        "title": "Take the horn’s place",
         "kind": "practice",
         "audioCue": {
-          "start": 4,
-          "end": 8,
-          "label": "Bars 3\u20134"
+          "start": 0.0,
+          "end": 9.23076923076923,
+          "label": "Bars 1–4"
         },
         "blocks": [
           {
             "id": "the-answer-cue",
             "type": "paragraph",
             "props": {},
+            "children": [],
             "content": [
               {
                 "type": "text",
-                "text": "Loop the last two bars. Keep the pickup, then invent a different landing over E7.",
-                "styles": {}
+                "styles": {},
+                "text": "Switch to Sax reduced. Keep the pickup, change the last two notes, and let the tres answer."
               }
-            ],
-            "children": []
+            ]
           },
           {
-            "id": "the-answer-staff",
+            "id": "the-answer-score",
             "type": "engravedExcerpt",
             "props": {
               "file": "media/side-door.musicxml",
-              "fromBar": 3,
+              "label": "Written alto",
+              "from": 1,
               "to": 4,
-              "label": "E\u266d alto",
-              "complete": true,
-              "from": 3
+              "complete": true
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "relay",
+        "chapter": "relay",
+        "title": "Play the quick change",
+        "kind": "practice",
+        "audioCue": {
+          "start": 0.0,
+          "end": 6.318250000000006,
+          "label": "Bars 1–4"
+        },
+        "blocks": [
+          {
+            "id": "relay-cue",
+            "type": "paragraph",
+            "props": {},
+            "children": [],
+            "content": [
+              {
+                "type": "text",
+                "styles": {},
+                "text": "Land on F as G7 arrives. Loop the first pair and try landing an eighth note later. The line is yours to play."
+              }
+            ]
+          },
+          {
+            "id": "relay-score",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/relay.musicxml",
+              "label": "Written alto",
+              "from": 1,
+              "to": 4,
+              "complete": true
             },
             "children": []
           }
@@ -123,35 +159,137 @@
       "groove": {
         "file": "media/band.mp3",
         "guide": "media/guide.mp3",
-        "guideLabel": "Organ guide",
-        "backingLabel": "Band only",
+        "guideLabel": "Suno sax + band",
+        "backingLabel": "Sax reduced",
         "startWithGuide": true,
-        "label": "Side Door \u00b7 organ trio",
-        "keyName": "Concert C minor \u00b7 alto A minor",
-        "tempo": 120,
-        "chords": "Cm7 \u00b7 F7 \u00b7 Cm7 \u00b7 G7",
+        "label": "Tres and piano · Suno",
+        "keyName": "Concert G · alto E",
+        "tempo": 104,
+        "chords": "G6 · C6 · D7 · C6",
         "recordedScore": {
           "score": "media/side-door.musicxml",
-          "bandOffset": 0,
           "bars": [
             [
               1,
-              0
+              0.0,
+              4,
+              true
             ],
             [
               2,
-              2
+              2.3076923076923075,
+              4,
+              false
             ],
             [
               3,
-              4
+              4.615384615384615,
+              4,
+              false
             ],
             [
               4,
-              6
+              6.9230769230769225,
+              4,
+              false
             ]
           ],
-          "end": 8
+          "end": 9.23076923076923,
+          "straight": true,
+          "bandOffset": 0,
+          "noteEvents": {
+            "1": [
+              [
+                0.28846,
+                0.54808,
+                0
+              ],
+              [
+                0.57692,
+                0.825,
+                1
+              ],
+              [
+                0.86538,
+                1.28077,
+                2
+              ],
+              [
+                1.44231,
+                1.70192,
+                3
+              ],
+              [
+                1.73077,
+                2.20385,
+                4
+              ]
+            ]
+          }
+        }
+      },
+      "relay": {
+        "label": "Corner Pocket Relay · Suno",
+        "file": "media/relay.mp3",
+        "startWithGuide": false,
+        "keyName": "Concert F · alto D",
+        "chords": "F7 · B♭7",
+        "tempo": 152,
+        "recordedScore": {
+          "score": "media/relay.musicxml",
+          "bars": [
+            [
+              1,
+              0.0,
+              4,
+              false
+            ],
+            [
+              2,
+              1.5801799999999844,
+              4,
+              false
+            ],
+            [
+              3,
+              3.159310000000005,
+              4,
+              false
+            ],
+            [
+              4,
+              4.738910000000004,
+              4,
+              false
+            ],
+            [
+              5,
+              6.318250000000006,
+              4,
+              false
+            ],
+            [
+              6,
+              7.897289999999998,
+              4,
+              false
+            ],
+            [
+              7,
+              9.475290000000001,
+              4,
+              false
+            ],
+            [
+              8,
+              11.053910000000002,
+              4,
+              false
+            ]
+          ],
+          "end": 12.63297,
+          "bandOffset": 0,
+          "barFollowOnly": true
         }
       }
     }
