@@ -33,3 +33,4 @@ __pycache__/
 # Personal lessons and the music supplied by their authors
 /my-lessons/
 /dist-showcase/
+*.egg-info/

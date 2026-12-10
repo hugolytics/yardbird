@@ -10,7 +10,7 @@ import {startTransport} from './transport.js';
 const Score = lazy(()=>import('./ScoreViewer.jsx').then(module=>({default:module.ScoreExcerpt})));
 const shifts = Array.from({length:12},(_,i)=>i-5);
 
-export function IdeaPractice({props, study, active, visible, practiceKey, setPracticeKey, streamPractice}) {
+export function IdeaPractice({props, study, active, visible, practiceKey, setPracticeKey, streamPractice, allowSynthHorn=true}) {
   const {harmony,pattern,cue} = props;
   const bpm=study?.bpm ?? props.bpm;
   const hosted=Boolean(streamPractice || study?.hosted || study?.referenceRecording || study?.fixedBacking);
@@ -65,7 +65,7 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
     <Suspense fallback={<p>Opening notation…</p>}>
       <Score inlineXml={xml} from={1} to={bars.length} complete={bars.length>=7 && bars.length<=12} labels={study?.parts[props.part].labels ?? props.phraseLabels} label="Written E-flat alto part" position={clock.band ? clock.position : position} measures={measures}/>
     </Suspense>
-    {!clock.band && <div className="transport">
+    {!clock.band && (allowSynthHorn || !hosted) && <div className="transport">
       {!hosted && <div className="practice-settings">
         <label>Harmony <select value={practiceKey} onChange={event=>setPracticeKey(Number(event.target.value))}>
           {shifts.map(shift=>{
@@ -80,7 +80,7 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
       </div>}
       <div className="transport-actions">
         {!hosted && <button className="play-button" disabled={!active} onClick={()=>play(false)}><Play size={17}/> Play backing</button>}
-        <button disabled={!active} onClick={()=>play(true)}><Headphones size={17}/> {hosted?'Hear horn part':'Hear score'}</button>
+        {allowSynthHorn && <button disabled={!active} onClick={()=>play(true)}><Headphones size={17}/> {hosted?'Hear horn part':'Hear score'}</button>}
         <button aria-pressed={loop} disabled={Boolean(position)} onClick={()=>setLoop(!loop)}><Repeat2 size={17}/> Loop</button>
         <button className="icon-control" aria-label="Stop playback" disabled={!position} onClick={stop}><Square size={16}/></button>
       </div>

@@ -1,4 +1,5 @@
 import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {PracticePlay} from './PracticePlay.jsx';
 import {sourceCycleTime} from './spine-band.mjs';
 import {playedBeat,playedLength} from './practice-ideas.mjs';
 import {localMedia} from './model.mjs';
@@ -164,16 +165,22 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
     return ()=>{playAt.current=null;};
   });
   function startHere(){playAt.current(start);}
+  function resumeRange(){
+    const a=audioRef.current;
+    if (pending.current || a.ended || a.currentTime < start || (end && a.currentTime >= end)) startHere();
+    else void play();
+  }
   return <aside className="chapter-track spine-band" aria-label="Backing for this spine">
     <div className="band-details"><strong>{band.label}</strong><span>{band.keyName}{band.tempo?' · '+band.tempo+' BPM':''}</span>{band.playingAt && <span className="band-now">{band.playingAt(clock)}</span>}</div>
     <div className="band-chords">{band.chords}{band.mixNote && guide ? " · "+band.mixNote : ""}</div>
     <div className="band-controls">
+      <PracticePlay audioRef={audioRef} label={'Play '+(range || 'backing').toLowerCase()} onStart={resumeRange}/>
       <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} controls loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=cue.current.rate;if(p.play)void play();}}
         onTimeUpdate={e=>setClock(e.currentTarget.currentTime)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
       {band.recordings?.length>1 && <div className="band-mixes" role="group" aria-label="Relay recordings">{band.recordings.map(take=>
         <button key={take.file} aria-pressed={band.file===take.file} onClick={()=>setRecording(take.file)}>{take.label}</button>)}</div>}
-      {!band.chartPage && <button onClick={startHere}>Play {range.toLowerCase()}</button>}
+      {!band.chartPage && <button onClick={startHere} aria-label={'Restart '+range.toLowerCase()}>Restart</button>}
       {band.end && !band.chartPage && <button aria-pressed={looping} onClick={()=>{
         if (band.staffLoop) band.setStaffLoop(null);
         if (!looping) audioRef.current.currentTime=start;
@@ -183,7 +190,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
         <button aria-pressed={guide} onClick={()=>setGuide(true)}>{band.guideLabel ?? "With sax"}</button>
         <button aria-pressed={!guide} onClick={()=>setGuide(false)}>{band.backingLabel ?? "Backing only"}</button>
       </div>}
-      {(band.bars || (!band.guideLabel && !band.recordedScore && band.guide)) && <button aria-pressed={band.bars ? writtenGuide : guide} onClick={hearScore}>Hear score</button>}
+      {((band.bars && band.allowSynthHorn !== false) || (!band.guideLabel && !band.recordedScore && band.guide)) && <button aria-pressed={band.bars ? writtenGuide : guide} onClick={hearScore}>Hear score</button>}
       {band.keys?.length>1 && <PracticeStep label="Key" values={band.keys.map(([n])=>n)} current={band.key}
         onChange={setKey} previous="Lower key one semitone" next="Raise key one semitone"/>}
       {band.tempos?.length>1 && <PracticeStep label="Tempo" values={[...band.tempos].sort((a,b)=>a-b)} current={band.tempo}

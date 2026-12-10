@@ -70,7 +70,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const selection = pickedTake?.group === takeGroup ? pickedTake.id : undefined;
   const hostedTake = takes?.find(take => take.id === selection) ?? ((!localBand || (currentSlide.preferSuno && selection === undefined)) ? takes?.[0] : null);
   const nativeTake = hostedTake?.file && {group:hostedTake.id,kind:'recording',rate:1,file:hostedTake.file,
-    label:hostedTake.title,keyName:hostedTake.keyLabel,chords:hostedTake.description,
+    label:hostedTake.title,keyName:hostedTake.keyLabel,chords:hostedTake.description,repeatBacking:hostedTake.repeatBacking,
     barTimes:hostedTake.barTimes,wholeLabel:'Whole passage',tempo:hostedTake.tempo,start:hostedTake.start ?? 0,end:hostedTake.end,range:hostedTake.range || 'Practice passage'};
   const resolvedBand = nativeTake || (hostedTake ? null : localBand);
   const longTake = !nativeTake && hostedTake && longSunoTakes[hostedTake.id];
@@ -88,7 +88,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     const times=resolvedBand.barTimes;
     range={...range,start:times[range.index ?? 0],end:range.index==null?times.at(-1):times[range.index+1]};
   }
-  const band=resolvedBand && {...resolvedBand,
+  const band=resolvedBand && {...resolvedBand,allowSynthHorn:lesson.allowSynthHorn !== false,
     staffLoop:range,
     setStaffLoop:range=>setPickedLoop(range ? {...range,scope:loopScope} : null)};
   function playChartRange(index, label) {
