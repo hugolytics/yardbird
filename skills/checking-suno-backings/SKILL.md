@@ -1,0 +1,27 @@
+---
+name: checking-suno-backings
+description: Use when a Suno take accompanies a scored lesson, a playing exercise sounds out of key, a generated horn needs syncing, or a backing or mix needs replacing.
+---
+
+## Start at the player's slide
+
+Trace every playable choice, including the default, alternate, long version and local arrangement. Record lesson, slide, clip ID, exact file, native key and tempo, written instrument, chart, cue and mix role. Duplicate titles are common. A clip ID identifies a generation. A file hash identifies the performance you actually tested.
+
+## Get the recordings
+
+Reuse owned downloads. For an authorized public playlist, use Sudodownloader with its public playlist URL, a fresh output directory and `--no-mp3`. Preserve the playlist order and IDs at the time of download. Verify every file decodes and compare its duration to the source. For a numbered export, run `yardbird-check-export order.json audio/ --out files.json`. Store the snapshot with rows containing one-based `n`, clip `id`, `title`, and source `duration` in seconds. Use a fresh directory after a reorder. Save the original privately. Ask before making a private list shareable. Respect rate-limit responses. If an account export already includes direct audio URLs, the epem downloader also accepts a library export; limit the input to the lesson IDs. Official credit-bearing downloads need the musician's approval.
+
+To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
+
+## Check the changes
+
+1. Transpose the full written chart to concert pitch. For E♭ alto, written E sounds concert G. Check the key intro, actual study and worksheet separately. Spell out repeats, mid-bar changes, count-in and pickup.
+2. Get the take's measured beat grid. Confirm bar one by ear and correct half/double-tempo readings. Include an end boundary. For a chord change within a bar, use subdivision boundaries and keep a separate mapping back to printed bars.
+3. Install FFmpeg and run `python -m pip install ./tools/suno-backing-audit` from Yardbird. Supply a JSON spec, e.g. `{"concert_chords":["G6","C6","D7","C6"],"bar_times":[0,2,4,6,8]}`. Run `yardbird-audit take.m4a spec.json --out evidence.json`. Check the algorithm first on a known guide with the same chart.
+4. Compare bass, thirds, sevenths and any suspension or altered tone required by the exercise. A G bass on written concert C6 may be an inversion. An instrument tag, a key tag or a majority of correct roots cannot certify a chart. Audition the cue, a later cycle and the return. Report each take independently as verified passage, drift, wrong key/form or unresolved. Keep approximate material in ear-led listening only.
+
+## Repair and teach
+
+Generate the band from the corrected concert-pitch guide. State the rhythm section, count-in, feel and space for the learner. Verify the returned audio before enabling chord practice. A remixed generation can change the form. For a horn version, retain the checked bed and request an isolated Suno sax layer against it. Check its notes, placement and silence in answer bars. Switch the lead over the identical backing at the current position. If the overdub is unavailable or unverified, use backing alone. If no band passes, keep the chart available for unaccompanied practice and record the missing backing as pending. Never substitute sampled sax for this lesson. Allow note highlighting only when the audible line matches the score.
+
+Give one playable cue, one audible target and an optional harder pass. Example: “Play F on the next downbeat. On the repeat, leave beat one empty and enter on the ‘and’.” On a tablet, try Play, pause/resume, the loop seam and one swipe deeper. Capture the clip ID, hash, checked bars, chart and remaining uncertainty in the handoff.

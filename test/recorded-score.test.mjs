@@ -82,7 +82,10 @@ test('rhythm studies use separate matched mixes and leave the written answer bar
       assert.equal(excerpt.from,1+i*length);
       assert.equal(excerpt.to,(i+1)*length);
       assert.equal(scoreMoment(band.recordedScore,band.start+.01,false).bar,excerpt.from);
-      if(i===2){
+      if(band.recordedScore.barFollowOnly){
+        assert.equal(band.guide,undefined);
+        assert.equal(band.recordedScore.noteEvents,undefined);
+      }else if(i===2){
         for(let bar=excerpt.from;bar<=excerpt.to;bar++){
           const events=band.recordedScore.noteEvents[bar] ?? [];
           assert.equal(events.length===0,(bar-excerpt.from)%4>=2);

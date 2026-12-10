@@ -714,3 +714,17 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
   .present-deck .reveal .slides section.opening-listen {padding:clamp(80px,21dvh,230px) 5vw 6px;background-position:top center;background-size:100% auto;}
   .present-deck .reveal .slides section.opening-listen::before {inset:clamp(72px,19dvh,210px) 0 0;}
 }
+
+/* Keep the primary target within reach while a player holds an instrument. */
+.band-controls .practice-play,.local-recording .practice-play {
+  display:inline-grid;place-items:center;flex:0 0 auto;width:56px;height:56px;
+  min-width:56px;min-height:56px;padding:0;border:0;border-radius:50%;
+  color:#fffdf6;background:var(--forest);cursor:pointer;touch-action:manipulation;
+}
+.practice-play:focus-visible,.transport-actions .play-button:focus-visible {outline:3px solid #aa572a;outline-offset:3px}
+.local-recording {display:flex;align-items:center;gap:10px;min-width:0}
+.local-recording audio {min-width:0;max-width:100%;flex:1}
+.adaptive-deck .reveal .transport-actions button.play-button,.transport-actions .play-button {
+  min-height:52px;padding:6px 16px;border-radius:26px;
+}
+.transport-actions .play-button svg {width:23px;height:23px;fill:currentColor}

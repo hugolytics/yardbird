@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import {PracticePlay} from './PracticePlay.jsx';
 import { Play } from 'lucide-react';
 import { embedLink, localMedia } from './model.mjs';
 import { formatTime } from './Practice.jsx';
@@ -13,8 +14,11 @@ export function SunoPlayer({props}) {
   const original = props.original && embedLink('https://suno.com/embed/'+props.original.id,'suno');
   const [short,setShort]=useState(false);
   useEffect(()=>setShort(false),[embed]);
-  if(file)return <audio controls data-lesson-audio src={file} preload="metadata" aria-label={props.label}
-    onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}}/>;
+  const localPlayer=useRef(null);
+  const [playError,setPlayError]=useState('');
+  if(file)return <div className="local-recording"><PracticePlay audioRef={localPlayer} label={'Play '+props.label}
+    onStart={()=>localPlayer.current.play().catch(()=>setPlayError('Tap Play to try again.'))}/><audio ref={localPlayer} controls data-lesson-audio src={file} preload="metadata" aria-label={props.label}
+    onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}}/>{playError && <p role="status">{playError}</p>}</div>;
   if(!embed)return null;
   return <div className="suno-media">
     <iframe className="suno-player" title={'Suno · '+props.label} src={short && original ? original : embed}
@@ -101,7 +105,8 @@ export function LessonTrack({props, active}) {
     <p className="media-label">{label}</p>
     {cue && <p className="media-cue">{cue}</p>}
     {active && embed && <SunoPlayer props={props} />}
-    {active && !embed && <audio ref={audio} data-lesson-audio controls preload="metadata" src={src}
+    {active && !embed && <div className="local-recording"><PracticePlay audioRef={audio} label={'Play '+label}
+      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><audio ref={audio} data-lesson-audio controls preload="metadata" src={src}
       aria-label={label}
       onPlay={event => {
         interruptTransport();
@@ -113,7 +118,7 @@ export function LessonTrack({props, active}) {
           event.currentTarget.pause();
         }
       }}
-      onError={() => setError('The local audio could not be loaded.')} />}
+      onError={() => setError('The local audio could not be loaded.')} /></div>}
     {!embed && startAt > 0 && <button className="media-button" disabled={!active} onClick={playExcerpt}>
       <Play size={18} aria-hidden="true" /> Play excerpt at {formatTime(startAt, 2)}
     </button>}
