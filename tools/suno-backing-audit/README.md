@@ -11,4 +11,6 @@ Install FFmpeg and Python 3.11 or later, then run `python -m pip install .` here
 
 3. Run `yardbird-audit take.m4a chart.json --out bars.json`. Read each row alongside the recording. The bass can play a fifth, and lead notes can obscure chord voicings. The report supplies pitch evidence. The lesson author chooses and auditions each practice passage.
 
+To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
+
 The [authoring skill](../../skills/checking-suno-backings/SKILL.md) covers remakes, written transpositions, repeat timing and optional sax layers.

@@ -46,7 +46,7 @@ function PracticeStep({label,values,current,onChange,previous,next}) {
   </div>;
 }
 export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt}) {
-  const [loop,setLoop]=useState(false);
+  const [loop,setLoop]=useState(Boolean(band.loopRange));
   const [clock,setClock]=useState(0);
   const [error,setError]=useState('');
   const [guide,setGuide]=useState(Boolean(band.startWithGuide));
@@ -75,12 +75,13 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
         const ratio=band.kind==='study'?old.tempo/band.tempo:band.kind==='workshop'?old.scale/band.scale:1;
         at=(pending.current?.at ?? a.currentTime)*ratio + mixOffset - (old.mixOffset ?? 0);
       }
-      if (old?.barTimes && band.barTimes && !sameBacking) {
+      if (old?.barTimes?.length>1 && band.barTimes?.length>1 && !sameBacking) {
         const previousAt=pending.current?.at ?? a.currentTime;
         const index=old.barTimes.findIndex((t,i)=>previousAt>=t && previousAt<old.barTimes[i+1]);
         if (index>=0) {
           const phase=(previousAt-old.barTimes[index])/(old.barTimes[index+1]-old.barTimes[index]);
-          at=band.barTimes[index]+phase*(band.barTimes[index+1]-band.barTimes[index]);
+          const nextIndex=index % (band.barTimes.length-1);
+          at=band.barTimes[nextIndex]+phase*(band.barTimes[nextIndex+1]-band.barTimes[nextIndex]);
         }
       }
       pending.current={at,play:pending.current?.play ?? Boolean(old && !a.paused)};
@@ -164,6 +165,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
     };
     return ()=>{playAt.current=null;};
   });
+  useEffect(()=>setLoop(Boolean(band.loopRange)),[band.loopRange,band.start,band.end]);
   function startHere(){playAt.current(start);}
   function resumeRange(){
     const a=audioRef.current;
@@ -177,6 +179,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
       <PracticePlay audioRef={audioRef} label={'Play '+(range || 'backing').toLowerCase()} onStart={resumeRange}/>
       <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} controls loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=cue.current.rate;if(p.play)void play();}}
+        onEnded={e=>{if(looping && end){e.currentTarget.currentTime=start;void play();}}}
         onTimeUpdate={e=>setClock(e.currentTarget.currentTime)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
       {band.recordings?.length>1 && <div className="band-mixes" role="group" aria-label="Relay recordings">{band.recordings.map(take=>
         <button key={take.file} aria-pressed={band.file===take.file} onClick={()=>setRecording(take.file)}>{take.label}</button>)}</div>}

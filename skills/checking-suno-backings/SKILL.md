@@ -11,6 +11,8 @@ Trace every playable choice, including the default, alternate, long version and 
 
 Reuse owned downloads. For an authorized public playlist, use Sudodownloader with its public playlist URL, a fresh output directory and `--no-mp3`. Preserve the playlist order and IDs at the time of download. Verify every file decodes and compare its duration to the source. For a numbered export, run `yardbird-check-export order.json audio/ --out files.json`. Store the snapshot with rows containing one-based `n`, clip `id`, `title`, and source `duration` in seconds. Use a fresh directory after a reorder. Save the original privately. Ask before making a private list shareable. Respect rate-limit responses. If an account export already includes direct audio URLs, the epem downloader also accepts a library export; limit the input to the lesson IDs. Official credit-bearing downloads need the musician's approval.
 
+To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
+
 ## Check the changes
 
 1. Transpose the full written chart to concert pitch. For E♭ alto, written E sounds concert G. Check the key intro, actual study and worksheet separately. Spell out repeats, mid-bar changes, count-in and pickup.
