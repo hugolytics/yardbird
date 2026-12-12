@@ -1,3 +1,4 @@
+import {SongInfo} from './SongInfo.jsx';
 import React, {lazy, Suspense, useContext} from 'react';
 import { MessageCircle, Music2 } from 'lucide-react';
 import {BandContext} from './SpineBand.jsx';
@@ -93,9 +94,8 @@ function BlockContent({block, lesson, active, visible, onPin, preview, practiceK
       if (video) return <LessonVideo props={{...props,url:video}} active={active}/>;
       return <div className="listening-block">
         <div className="record-mark" aria-hidden="true"><Music2 size={64} strokeWidth={1.1}/></div>
-        <div><p className="listening-credit">{props.label}</p>
-          {props.timestamps && <p className="listening-time">{props.timestamps}</p>}
-          <p>{recording?.cue ?? props.cue}</p>
+        <div><SongInfo name={props.label} detail={props.timestamps} notes={recording?.credit ?? props.credit}/>
+          <PracticeCue cue={recording?.cue ?? props.cue}/>
           {active && <SourcePreview props={{...props,...recording}}/>}
         </div>
       </div>;

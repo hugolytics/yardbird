@@ -627,15 +627,14 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
 .mode-present:has(.score-first.present) .present-header nav { grid-column:-2; }
 @media (min-width:800px) {
   .practice-dock .chapter-track:has(.suno-media) { display:flex; align-items:center; justify-content:center; gap:2vw; }
-  .practice-dock .chapter-track:has(.suno-media) > p { width:min(35%,48ch); margin:0; }
+  .practice-dock .chapter-track:has(.suno-media) > .song-info { width:min(35%,48ch); margin:0; }
   .practice-dock .chapter-track > .suno-media { width:min(60%,780px); margin:0; }
 }
-.compact-takes, .compact-take-notes { display:none; }
+.compact-takes { display:none; }
 @media (max-width:560px) {
-  .practice-dock > .take-choices, .chapter-track > .take-description { display:none; }
+  .practice-dock > .take-choices { display:none; }
   .compact-takes { display:flex; justify-content:space-between; align-items:center; background:#f7f5ea; border-block-start:1px solid var(--line); }
   .compact-takes button { display:grid; place-items:center; min-width:44px; min-height:44px; border:0; color:var(--forest); background:transparent; }
-  .compact-take-notes { display:block; font-size:14px; }
   .chapter-track .suno-media .suno-player { height:110px; }
   .present-deck .deck-footer { gap:2px; padding-inline:4px; }
   .present-deck :is(.deck-step,.deck-tools,.depth-nav) { gap:1px; }
@@ -779,9 +778,16 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
   .band-controls button:not(.practice-play) {padding:0 6px;font-size:14px}
   .playback-line {margin-inline:7px}
 }
+.playback-detail > span:last-child {display:none}
 @container playback (width < 490px) {
-  .playback-detail {max-width:none;flex-shrink:1}
-  .playback-info strong:has(+ .playback-detail:not(:empty)) {display:none}
+  .playback-detail > span:first-child,.playback-time > span {display:none}
+  .playback-detail > span:last-child {display:inline}
+  .playback-info {font-size:14px}
+  .playback-detail {font-size:13px}
+  .playback-info {gap:6px}
+  .playback-info strong {min-width:30%}
+  .playback-detail {max-width:45%;flex-shrink:1}
+  .playback-time b {display:none}
 }
 .playback-line {container:playback / inline-size}
 @media(max-width:720px) {
@@ -789,4 +795,25 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
   .band-controls .band-loop span {display:none}
   .band-controls .band-mixes {order:1}
   .playback-time b {display:none}
+}
+
+
+/* One line for the recording. Keep the exercise prompt separate. */
+.song-info {display:flex;align-items:center;min-width:0;max-width:100%;font-size:clamp(15px,1.55vw,21px)}
+.song-info > span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.song-info button {display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;border:0;background:transparent;color:inherit}
+.song-info dialog {max-width:min(440px,90vw);border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);padding:0;text-align:left}
+.song-info dialog::backdrop {background:#0d281d4d}
+.song-info dialog div {padding:20px;line-height:1.35}
+.song-info dialog button {float:right;margin:-10px -8px 0 8px}
+.song-info dialog p {margin:8px 0 0;font-size:17px}
+.lesson-media {grid-template-columns:minmax(0,1fr);width:100%}
+.lesson-media .local-recording {width:min(100%,800px)}
+@container playback (width < 310px) {
+  .playback-time {font-size:12px}
+  .playback-info strong {min-width:35%;font-size:14px}
+  .playback-detail {font-size:13px}
+}
+@container playback (width < 220px) {
+  .playback-detail {display:none}
 }

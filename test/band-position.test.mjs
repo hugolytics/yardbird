@@ -23,3 +23,10 @@ test('staff loop keeps both bar boundaries when changing take',()=>{
   assert.equal(matchingLoop(times,[0,1,2,3],loop),null);
   assert.equal(matchingLoop(times,undefined,loop),null);
 });
+
+test('transport names the printed bar through split chords, repeats and alternate vamps',()=>{
+  const band={barTimes:[0,1,2,3,4,5,6],chartBarNumbers:[50,51,51]};
+  assert.deepEqual(band.barTimes.map(t=>positionLabel(band,t)),
+    ['Bar 50','Bar 51','Bar 51','Bar 50','Bar 51','Bar 51','']);
+  assert.equal(positionLabel({...band,changeTimes:[0,1,2,3,4]},2.5),'Bar 50');
+});

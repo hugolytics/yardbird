@@ -1,3 +1,4 @@
+import {SongInfo} from './SongInfo.jsx';
 import {matchingLoop} from './band-position.mjs';
 import {chartBand} from './chord-practice.mjs';
 import {PracticeCue} from './PracticeCue.jsx';
@@ -332,8 +333,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
           </div>
         </>}
         {hostedTake && !nativeTake && <aside className="chapter-track" aria-label="Suno backing for this chapter">
-          <p className="take-description">{hostedTake.keyLabel && <strong>{hostedTake.keyLabel} · study chart. </strong>}{takeNotes}{currentSlide.bandRoom && ' Choose Score rehearsal for the printed hits and bar loops.'}</p>
-          <details className="compact-take-notes"><summary>{hostedTake.keyLabel || 'Take notes'}</summary><p>{takeNotes}</p></details>
+          <SongInfo name={hostedTake.title} detail={hostedTake.keyLabel} notes={takeNotes}/>
           <SunoPlayer props={{label:hostedTake.title,embed:'https://suno.com/embed/'+(longTake?.id ?? hostedTake.id),
             original:longTake && {id:hostedTake.id,seconds:longTake.originalSeconds}}} />
         </aside>}

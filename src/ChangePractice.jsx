@@ -2,7 +2,7 @@ import React,{Suspense,useState} from 'react';
 import {Repeat2} from 'lucide-react';
 import {PracticeCue} from './PracticeCue.jsx';
 import {BandContext} from './SpineBand.jsx';
-import {changeMap,changeWindow,validVamp} from './chord-practice.mjs';
+import {changeMap,changeWindow,staffSpan,validVamp} from './chord-practice.mjs';
 import {chordPractice,guideStudy} from './key-warmup.mjs';
 import './chord-practice.css';
 
@@ -35,13 +35,7 @@ export function ChangePractice({chart,props,band,slots,shift,ScoreExcerpt}) {
     band.playChartRange(span.index,span.label,span.endIndex,useVamp);
   }
   function selectStaff(range) {
-    if(!range) return band.setStaffLoop(null);
-    // Keep an editor selection in the current measured vamp pass. The
-    // normal cut instead follows slot indexes when the recording changes.
-    if(vamp) return band.setStaffLoop({...range,index:0,endIndex:1,vamp:true});
-    band.setStaffLoop({...range,
-      index:slots.findIndex(s=>s.bar===firstBar+range.first-1),
-      endIndex:slots.findLastIndex(s=>s.bar===firstBar+range.last-1)});
+    band.setStaffLoop(range ? staffSpan(slots,range,vamp) : null);
   }
   const instruction=generic
     ? 'Play each target on the change. Next pass, anticipate it by an eighth and leave the rests open.'

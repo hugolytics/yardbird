@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chartBand, chartSlots, changeWindow, changeMap, timedChart, validVamp} from '../src/chord-practice.mjs';
+import {chartBand, chartSlots, staffSpan, changeWindow, changeMap, timedChart, validVamp} from '../src/chord-practice.mjs';
 import {keyWarmup, guideStudy} from '../src/key-warmup.mjs';
 import {scoreMoment, recordedLoop} from '../src/recorded-score.mjs';
 
@@ -83,4 +83,18 @@ test('split chords keep their own audio boundary without inventing extra printed
   assert.deepEqual(map.bars,[[1,0,4,false],[2,1.5,4,false]]);
   assert.equal(scoreMoment(map,2.4,true).bar,2);
   assert.equal(chartBand({...take,staffLoop:{index:1}},props).staffLoop.end,2.3);
+});
+
+test('staff selections retain the measured pass and printed bar offset on a repeated chart',()=>{
+  const take={barTimes:[0,1.3,2,2.7,4.1,4.75,5.5],repeatBacking:true};
+  const slots=chartSlots([['D7'],['Em7','A7']],50);
+  const props={firstBar:50,changes:'D7 | Em7 A7'};
+  const span=staffSpan(slots,{first:2,last:2,start:4.1,end:5.5});
+  const selected=chartBand({...take,staffLoop:span},props);
+  assert.deepEqual(selected.chartBarNumbers,[50,51,51]);
+  assert.deepEqual(selected.staffLoop,{first:2,last:2,start:4.1,end:5.5,index:1,endIndex:2,label:'Bar 51'});
+  const both=staffSpan(slots,{first:1,last:2,start:2.7,end:5.5});
+  assert.equal(both.label,'Bars 50–51');
+  assert.equal(chartBand({...take,staffLoop:both},props).staffLoop.start,2.7);
+  assert.equal(chartBand({...take,staffLoop:{index:1,endIndex:2}},props).staffLoop.start,1.3);
 });

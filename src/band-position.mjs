@@ -12,6 +12,8 @@ export function positionLabel(band,time) {
   const times=band.changeTimes ?? band.barTimes;
   const index=times?.findIndex((t,i)=>time>=t && time<times[i+1]);
   if (index==null || index<0) return '';
+  const chart=band.chartBarNumbers;
+  if(chart?.length) return 'Bar '+chart[index%(band.changeTimes ? 2 : chart.length)];
   const count=band.changeTimes ? 2 : band.scoreCycle;
   return 'Bar '+(1+(count ? index%count : index));
 }

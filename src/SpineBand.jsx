@@ -184,6 +184,8 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
   const selectable=(band.bars && band.allowSynthHorn!==false) || (!hasMix && band.guide);
   const tempo=band.tempo ? Number((band.tempo*speed).toFixed(1))+' BPM' : speed!==1 ? Math.round(speed*100)+'%' : '';
   const detail=[band.keyName,tempo].filter(Boolean).join(' · ');
+  const writtenKey=band.keyName?.match(/alto [^·]+/i)?.[0].trim();
+  const compactDetail=[writtenKey,tempo].filter(Boolean).join(' · ');
   function toggleLoop(){
     if (band.staffLoop) band.setStaffLoop(null);
     if (!looping && (audioRef.current.currentTime<start || audioRef.current.currentTime>=end)) audioRef.current.currentTime=start;
@@ -196,7 +198,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       {end && <button className="band-loop" aria-label={'Loop '+range.toLowerCase()} title={'Loop '+range} aria-pressed={looping} onClick={toggleLoop}>
         <Repeat2 size={21}/><span>{band.staffLoop ? range : 'Loop'}</span>
       </button>}
-      <PlaybackLine audioRef={audioRef} title={band.recordings ? band.label.split(' · ')[0] : band.label} detail={detail} position={positionLabel(band,clock)}
+      <PlaybackLine audioRef={audioRef} title={band.recordings ? band.label.split(' · ')[0] : band.label} detail={detail} compactDetail={compactDetail} position={positionLabel(band,clock)}
         windowStart={looping?start:0} windowEnd={looping?end:undefined}/>
       <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=rate;if(p.play)void play();}}

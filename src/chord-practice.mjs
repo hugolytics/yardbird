@@ -8,6 +8,16 @@ export function chartSlots(bars,first=1) {
   })));
 }
 
+// Score coordinates start at 1 even when an excerpt starts later in the book.
+// Keep them intact for the staff and use the printed numbers on the transport.
+export function staffSpan(slots,range,vamp=false) {
+  const offset=slots[0].bar-1;
+  const first=range.first+offset,last=range.last+offset;
+  const label=first===last ? 'Bar '+first : 'Bars '+first+'–'+last;
+  if (vamp) return {...range,label,index:0,endIndex:1,vamp:true};
+  return {...range,label,index:slots.findIndex(s=>s.bar===first),endIndex:slots.findLastIndex(s=>s.bar===last)};
+}
+
 export function changeWindow(slots,anchor,count) {
   if (!slots[anchor] || count<1 || count>slots.at(-1).bar-slots[0].bar+1) return null;
   const first=Math.min(slots[anchor].bar,slots.at(-1).bar-count+1);
@@ -33,8 +43,12 @@ export function timedChart(band,slotCount) {
 // A chart loop is stored by slot so a new recording can bring its own timing.
 // A score loop already has exact times and must survive passing through here.
 export function chartBand(band,props,practiceKey=0) {
+  if (!props?.changes || !band.barTimes) return band;
+  const bars=props.changes.split('|').map(bar=>bar.trim().split(/\s+/));
+  const chartBarNumbers=chartSlots(bars,props.firstBar||1).map(slot=>slot.bar);
+  if (timedChart(band,chartBarNumbers.length)) band={...band,chartBarNumbers};
   const range=band.staffLoop;
-  if (!props || !range || !band.barTimes || !Object.hasOwn(range,'index')) return band;
+  if (!range || !Object.hasOwn(range,'index')) return band;
   const {index,endIndex=index}=range;
   const vamp=props.changeStudy?.vamp;
   if (range.vamp && (!band.keys || !practiceKey) && index===0 && endIndex===1 && validVamp(vamp)) {
@@ -43,6 +57,10 @@ export function chartBand(band,props,practiceKey=0) {
       guide:null,start,end,changeTimes:vamp.barTimes,
       staffLoop:range.first ? range : {...range,start,end}};
   }
+  // A staff selection already chose the pass nearest playback. Only remap
+  // from logical slots if those boundaries are absent in the new recording.
+  if (range.first && !range.vamp && band.barTimes.includes(range.start) &&
+      band.barTimes.includes(range.end)) return band;
   const start=band.barTimes[index ?? 0];
   const end=index==null ? band.barTimes.at(-1) : band.barTimes[endIndex+1];
   return {...band,staffLoop:end>start ? {...range,vamp:false,start,end} : null};

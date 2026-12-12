@@ -1,3 +1,4 @@
+import {SongInfo} from './SongInfo.jsx';
 import {PlaybackLine} from './PlaybackLine.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -18,7 +19,7 @@ export function SunoPlayer({props}) {
   const localPlayer=useRef(null);
   const [playError,setPlayError]=useState('');
   if(file)return <div className="local-recording"><PracticePlay audioRef={localPlayer} label={'Play '+props.label}
-    onStart={()=>localPlayer.current.play().catch(()=>setPlayError('Tap Play to try again.'))}/><PlaybackLine audioRef={localPlayer}/><audio ref={localPlayer} hidden data-lesson-audio src={file} preload="metadata" aria-label={props.label}
+    onStart={()=>localPlayer.current.play().catch(()=>setPlayError('Tap Play to try again.'))}/><PlaybackLine audioRef={localPlayer} title={props.label}/><audio ref={localPlayer} hidden data-lesson-audio src={file} preload="metadata" aria-label={props.label}
     onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}}/>{playError && <p role="status">{playError}</p>}</div>;
   if(!embed)return null;
   return <div className="suno-media">
@@ -44,7 +45,6 @@ export function SourcePreview({props}) {
     void audio.play().catch(() => setError('Tap the player to retry the excerpt.'));
   }
   return <div className="source-preview">
-    {props.credit && <small>{props.credit}</small>}
     <audio ref={ref} controls preload="metadata" data-lesson-audio src={src} aria-label={props.label}
       onPlay={event=>{interruptTransport();pauseLessonAudio(event.currentTarget);}}
       onTimeUpdate={({currentTarget:a})=>{if(loop && !a.seeking && !a.paused && a.currentTime>=end) a.currentTime=start;}}
@@ -103,11 +103,11 @@ export function LessonTrack({props, active}) {
     void current.play().catch(() => setError('Tap the audio player to start playback.'));
   }
   return <div className="lesson-media">
-    <p className="media-label">{label}</p>
+    {(!active || (embed && !localMedia(file))) && <SongInfo name={label}/>}
     {cue && <p className="media-cue">{cue}</p>}
     {active && embed && <SunoPlayer props={props} />}
     {active && !embed && <div className="local-recording"><PracticePlay audioRef={audio} label={'Play '+label}
-      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><PlaybackLine audioRef={audio}/><audio ref={audio} data-lesson-audio hidden preload="metadata" src={src}
+      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><PlaybackLine audioRef={audio} title={label}/><audio ref={audio} data-lesson-audio hidden preload="metadata" src={src}
       aria-label={label}
       onPlay={event => {
         interruptTransport();
@@ -130,7 +130,7 @@ export function LessonTrack({props, active}) {
 export function LessonVideo({props, active}) {
   const source = embedLink(props.url, 'youtube');
   return <div className="lesson-media lesson-video">
-    <p className="media-label">{props.label}</p>
+    <SongInfo name={props.label}/>
     <p className="media-cue">{props.cue}</p>
     {active && source && <iframe title={props.label} src={source}
       allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
