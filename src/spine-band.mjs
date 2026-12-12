@@ -151,15 +151,16 @@ export function spineBand(lesson,column,slide,key,setting) {
   if (spine.workshop) {
     const first=p?.from ? lesson.measures[p.from-1] : lesson.measures[0];
     const last=p?.to ? lesson.measures[p.to-1] : lesson.measures.at(-1);
-    const tempos=[first.bpm,first.bpm*.75];
+    const tempos=lesson.nativeWorkshopOnly ? [first.bpm] : [first.bpm,first.bpm*.75];
     const tempo=first.bpm*(setting.group===group ? setting.speed ?? 1 : 1);
     const speed=tempo/first.bpm;
+    if (lesson.nativeWorkshopOnly) key=0;
     const version=lesson.practiceKeys.find(k=>k.semitones===key);
     const quality=first.group==='minor'?'minor':'major';
     const chords=lesson.measures.slice(first.number-1,last.number).map(m=>m.chord);
     const tracks=speed===1 ? version.tracks : version.slowTracks;
-    return {...base,kind:'workshop',tempo,tempos,rate:1,file:tracks.backing,guide:tracks.demonstration,guideLabel:'Sax guide',backingLabel:'Backing only',
-      keys:lesson.practiceKeys.map(k=>[k.semitones,k[quality].written+' · concert '+k[quality].concert]),
+    return {...base,kind:'workshop',tempo,tempos,rate:1,file:tracks.backing,guide:lesson.allowSynthHorn === false ? undefined : tracks.demonstration,guideLabel:'Sax guide',backingLabel:'Backing only',
+      keys:lesson.nativeWorkshopOnly ? undefined : lesson.practiceKeys.map(k=>[k.semitones,k[quality].written+' · concert '+k[quality].concert]),
       keyName:'Alto '+version[quality].written+' · Concert '+version[quality].concert,
       chords:p?.from ? 'Alto '+chords.map(c=>transposeChord(c,key)).join(' | ')+' · Concert '+chords.map(c=>transposeChord(c,key-9)).join(' | ') : 'Major, minor and 6/8 · see chart',
       start:first.start/speed,end:last.end/speed,scale:speed,range:'Bars '+first.number+'–'+last.number};
@@ -167,4 +168,17 @@ export function spineBand(lesson,column,slide,key,setting) {
   const cue=slide.audioCue ?? spine.cue;
   return {...base,kind:'recording',cueWhilePaused:spine.cueWhilePaused,startWithGuide:spine.startWithGuide,recordedScore:spine.recordedScore && slide.blocks.some(b=>b.type==='keyWarmup' && b.props.phraseScore===spine.recordedScore.score || b.type==='scoreViewer' || b.type==='engravedExcerpt' && b.props.from>=spine.recordedScore.bars[0][0]) ? spine.recordedScore : undefined,guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,file:block?.type==='track' ? p.file : spine.file,rate:1,tempo:spine.tempo,keyName:spine.keyName,chords:spine.chords,
     start:cue?.start ?? p?.startAt ?? 0,end:cue?.end ?? (p?.stopAt || undefined),range:cue?.label ?? (p?.stopAt?'Listening excerpt':'Opening')};
+}
+
+// A take's map follows the recorded performance, in seconds from its first sample.
+export function nativeTakeBand(take, phrase) {
+  if (!take?.file) return null;
+  let times=take.barTimes;
+  if (phrase && times && phrase.first >= 1 && phrase.last >= phrase.first && phrase.last < times.length)
+    times=times.slice(phrase.first-1,phrase.last+1);
+  const bounded=times && times!==take.barTimes;
+  return {group:take.id,kind:'recording',rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
+    chords:take.description,tempo:take.tempo,barTimes:times,wholeLabel:'Whole passage',
+    repeatBacking:!bounded && take.repeatBacking,start:bounded ? times[0] : take.start ?? 0,
+    end:bounded ? times.at(-1) : take.end,range:bounded ? 'Bars '+phrase.first+'–'+phrase.last : take.range || 'Practice passage'};
 }

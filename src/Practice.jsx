@@ -134,7 +134,7 @@ export function Practice({lesson, props, active, onPin, preview = false, visible
       {cue && <p className="practice-cue">{cue}</p>}
       <ScoreRow key={from + ':' + to} measures={measures} position={clock.band ? clock.position : active ? position : null} onPin={onPin} unit={unit}
         file={lesson.musicXml} complete={props.complete} labels={props.phraseLabels} visible={visible} transpose={clock.band?.transpose ?? version[quality]?.transpose} />
-      {!clock.band && <div className="transport">
+      {!clock.band && !(streamPractice && lesson.allowSynthHorn === false) && <div className="transport">
         {!streamPractice && (lesson.slowTracks || keys) && <div className="practice-settings">
           {lesson.slowTracks && <label>Tempo <select value={speed} onChange={event => {
             stop();

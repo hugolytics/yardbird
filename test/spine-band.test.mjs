@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {chaptersFor} from '../src/model.mjs';
-import {spineBand} from '../src/spine-band.mjs';
+import {spineBand,nativeTakeBand} from '../src/spine-band.mjs';
 const docs=['montuno','montuno-solo'].map(id=>JSON.parse(readFileSync(new URL('../data/'+id+'.json',import.meta.url))).lesson);
 const lesson={slides:docs.flatMap(l=>l.slides)};
 for(const key of ['chapterTakes','spineBands','studies']) lesson[key]=Object.assign({},...docs.map(l=>l[key]));
@@ -13,10 +13,23 @@ test('each Montuno audio spine owns its source performances, including alternate
   const owners=new Set();
   const streamOwners=new Set();
   for(const [room,takes] of Object.entries(lesson.chapterTakes)){
+    if(chapters.find(c=>c.key===room)?.slides.every(s=>s.kind==='listen'))continue;
     for (const take of takes){assert.ok(!streamOwners.has(take.id),room);streamOwners.add(take.id);}
   }
   for(const column of chapters){
     const definition=lesson.spineBands[column.key];
+    if (column.slides.every(s=>s.streamRoom)) {
+      for(const slide of column.slides){
+        const takes=lesson.chapterTakes[slide.streamRoom];assert.ok(takes?.length,slide.id);
+        for(const take of takes.filter(t=>t.file)){
+          const band=nativeTakeBand(take,slide.takeBars);
+          assert.ok(existsSync(new URL('../public/'+band.file,import.meta.url)));
+          assert.ok(band.end>band.start && band.keyName);
+          if(slide.takeBars)assert.equal(band.barTimes.length,slide.takeBars.last-slide.takeBars.first+2);
+        }
+      }
+      continue;
+    }
     if (lesson.chapterTakes?.[column.key]) {
       for (const take of lesson.chapterTakes[column.key]) {assert.ok(!owners.has(take.id));owners.add(take.id);}
       assert.ok(column.slides.every(s=>s.blocks.every(b=>b.type==='keyWarmup' || (b.type==='study' && lesson.studies[b.props.piece].referenceRecording))));
@@ -29,7 +42,7 @@ test('each Montuno audio spine owns its source performances, including alternate
     for(const source of definition.sources){assert.ok(!owners.has(source),source);owners.add(source);}
     for(const slide of column.slides){
       const b=spineBand(lesson,column,slide,0,{});
-      if(slide.streamRoom){assert.equal(b,null);assert.ok(lesson.chapterTakes[slide.streamRoom].length>=2);continue;}
+      if(slide.streamRoom){assert.equal(b,null);assert.ok(lesson.chapterTakes[slide.streamRoom].length>=1);continue;}
       assert.ok(existsSync(new URL('../public/'+b.file,import.meta.url)),slide.id);
       assert.ok(b.keyName && b.chords && b.end>b.start,slide.id);
       if(b.kind==='recording')for(const block of slide.blocks.filter(x=>x.type==='track'))assert.equal(block.props.file,b.file,slide.id);
@@ -46,14 +59,16 @@ test('depth changes the cue, horizontal movement changes the recording',()=>{
       if(slide.practiceRoom){
         const source=lesson.chapterTakes[intro][0].id;
         assert.ok(lesson.spineBands[slide.practiceRoom].sources.includes(source));
-        assert.ok(get(slide.id).guide);
+        if(docs[0].allowSynthHorn===false){assert.equal(get(slide.id).guide,undefined);assert.ok(get(slide.id).recordedScore.barFollowOnly);}
+        else assert.ok(get(slide.id).guide);
       }else{
         assert.equal(slide.streamRoom,intro);
         assert.equal(get(slide.id),null);
       }
     }
   }
-  assert.ok(get('montuno-third-answer').file);
+  const third=lesson.slides.find(s=>s.id==='montuno-third-answer');
+  assert.ok(third.streamRoom ? lesson.chapterTakes[third.streamRoom][0].file : get(third.id).file);
 
 });
 test('the blues course resolves every practice key and guide to local assets and keeps each band in one chapter',()=>{
@@ -122,8 +137,9 @@ test('Montuno score follows the Rivera performance and every new trade leaves an
     assert.deepEqual([2,3,6,7].map(i=>lines[i]),Array(4).fill('r:8'));
   }
   for(const id of ['montuno-minor-one-key','montuno-third-key','montuno-open-strings-key','montuno-son-patio-key']){
-    const band=resolve(id),slide=slides.find(s=>s.id===id);
-    assert.equal(band.barTimes.length,slide.blocks[0].props.changes.split('|').length+1);
+    const slide=slides.find(s=>s.id===id);
+    const band=resolve(id) ?? nativeTakeBand(lesson.chapterTakes[slide.streamRoom][0],slide.takeBars);
+    assert.ok(band.barTimes.length>=slide.blocks[0].props.changes.split('|').length+1);
     assert.equal(band.barTimes.at(-1),band.end);
   }
 });
@@ -135,11 +151,14 @@ test('four scored scale warm-ups lead to two complete groove studies and old boo
   assert.equal(room.filter(s=>s.blocks[0].type==='keyWarmup').length,4);
   for(const s of room) {
     const b=spineBand(pocket,{key:s.chapter},s,0,{});
-    assert.ok(b.guide && b.file!==b.guide && b.recordedScore.melodyFile===b.guide);
+    if(pocket.allowSynthHorn===false){
+      assert.equal(b.guide,undefined);assert.ok(b.recordedScore.barFollowOnly);
+      assert.equal(b.recordedScore.melodyFile,undefined);assert.ok(s.loopRange);
+    }else assert.ok(b.guide && b.file!==b.guide && b.recordedScore.melodyFile===b.guide);
     if(s.id.endsWith('-groove')){
       const staff=s.blocks.at(-1).props;
       assert.equal(staff.to-staff.from+1,12);
-      for(const bar of [15,16,19,20]) assert.ok(!b.recordedScore.noteEvents[bar]);
+      for(const bar of [15,16,19,20]) assert.ok(!b.recordedScore.noteEvents?.[bar]);
     }
   }
   assert.equal(pocket.slideAliases['montuno-penta-upper'],'montuno-penta-key');

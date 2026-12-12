@@ -1,3 +1,4 @@
+import {nativeTakeBand} from './spine-band.mjs';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {useStageGestures} from './use-stage-gestures.js';
 import Reveal from 'reveal.js';
@@ -69,9 +70,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const [pickedTake, setPickedTake] = useState(null);
   const selection = pickedTake?.group === takeGroup ? pickedTake.id : undefined;
   const hostedTake = takes?.find(take => take.id === selection) ?? ((!localBand || (currentSlide.preferSuno && selection === undefined)) ? takes?.[0] : null);
-  const nativeTake = hostedTake?.file && {group:hostedTake.id,kind:'recording',rate:1,file:hostedTake.file,
-    label:hostedTake.title,keyName:hostedTake.keyLabel,chords:hostedTake.description,
-    barTimes:hostedTake.barTimes,wholeLabel:'Whole passage',tempo:hostedTake.tempo,start:hostedTake.start ?? 0,end:hostedTake.end,range:hostedTake.range || 'Practice passage'};
+  const nativeTake=nativeTakeBand(hostedTake,currentSlide.takeBars);
   const resolvedBand = nativeTake || (hostedTake ? null : localBand);
   const longTake = !nativeTake && hostedTake && longSunoTakes[hostedTake.id];
   const takeNotes = longTake?.notes ?? hostedTake?.description;
@@ -88,7 +87,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     const times=resolvedBand.barTimes;
     range={...range,start:times[range.index ?? 0],end:range.index==null?times.at(-1):times[range.index+1]};
   }
-  const band=resolvedBand && {...resolvedBand,
+  const band=resolvedBand && {...resolvedBand,loopRange:currentSlide.loopRange,allowSynthHorn:lesson.allowSynthHorn !== false,
     staffLoop:range,
     setStaffLoop:range=>setPickedLoop(range ? {...range,scope:loopScope} : null)};
   function playChartRange(index, label) {
@@ -305,7 +304,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
         </div>
       </div>
       {!showingCover && (band || hostedTake) && <div className="practice-dock">
-        {choices.length > 0 && <>
+        {choices.length > 1 && <>
           <div className="take-choices" role="group" aria-label="Choose accompaniment">
             {choices.map(t=><button key={t.id ?? 'rehearsal'} aria-pressed={t.id===(hostedTake?.id ?? null)}
               onClick={()=>pickAccompaniment(t.id)}>{t.label}</button>)}

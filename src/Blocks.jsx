@@ -126,12 +126,12 @@ function BlockContent({block, lesson, active, visible, onPin, preview, practiceK
       return <BluesForm {...{lesson,props,active}} />;
     case 'study': {
       const study=lesson.studies[props.piece];
-      const exercise=<IdeaPractice key={props.piece+props.part} {...{study,props,active,visible,practiceKey,setPracticeKey,streamPractice}} />;
+      const exercise=<IdeaPractice allowSynthHorn={lesson.allowSynthHorn !== false} key={props.piece+props.part} {...{study,props,active,visible,practiceKey,setPracticeKey,streamPractice}} />;
       // An original answer to a master recording has a separate rehearsal clock.
       return study.referenceRecording || (study.hosted && band?.kind==='charted-take') ? <BandContext.Provider value={null}>{exercise}</BandContext.Provider> : exercise;
     }
     case 'idea':
-      return <IdeaPractice {...{props, active, visible, practiceKey, setPracticeKey, streamPractice}} />;
+      return <IdeaPractice allowSynthHorn={lesson.allowSynthHorn !== false} {...{props, active, visible, practiceKey, setPracticeKey, streamPractice}} />;
     case 'practice':
       return <Practice {...{lesson, props, active, onPin, preview, visible, practiceKey, setPracticeKey, streamPractice}} />;
     default:
