@@ -78,6 +78,8 @@ Run `npm run lesson:check -- quick-change` to validate the lesson structure. Sto
 
 Reveal.js handles sideways and deeper navigation, Verovio engraves MusicXML, and BlockNote powers the editor in the authoring app. Start from the [playable lesson manifest](examples/side-door/lesson.json) or explore the [desktop and iOS agent-pairing proposal](https://github.com/hugolytics/yardbird/issues/7).
 
+See [Contributing](CONTRIBUTING.md) for the branch and pull-request workflow.
+
 ## Credits and license
 
 Yardbird’s code is [MIT licensed](LICENSE). The listening examples are excerpts of Suno recordings. The montuno pairs a sax call from one take with the rhythm section from another. Relay uses a continuous excerpt of a chord-guided swing performance. Verovio and the other dependencies retain their respective licenses.
