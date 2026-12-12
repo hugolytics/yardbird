@@ -229,7 +229,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
         {!band.tempos?.length && !band.bars && <PracticeStep label={'Speed · '+Math.round(speed*100)+'%'}
           values={[.5,.6,.7,.75,.8,.85,.9,.95,1,1.05,1.1,1.15,1.2,1.25]} current={speed}
           onChange={setSpeed} previous="Slower playback" next="Faster playback"/>}
-        {band.scoreCycle || band.recordedScore ? <p>Tap a note or rest to cue it. Hold a bar, then drag to the last bar to loop.</p> : null}
+        {band.scoreCycle || band.recordedScore ? <p>Double-tap a note or rest to play from there. Drag across bars to loop. On touchscreens, hold the first bar until it lights up.</p> : null}
       </div>
     </dialog>
     {error && <p role="alert">{error}</p>}

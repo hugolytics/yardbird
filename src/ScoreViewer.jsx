@@ -215,7 +215,13 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   const map = band?.recordedScore?.score === (file || 'inline-changes') ? band.recordedScore : takeMap;
   const [cursor,setCursor]=useState(null);
   const hold=useRef(null);
-  const ignoreClick=useRef(0);
+  const suppressClick=useRef(false);
+  const [hint,setHint]=useState('');
+  useEffect(()=>{
+    if (!cursor) {setHint('');return;}
+    const timer=setTimeout(()=>setHint(''),3500);
+    return ()=>clearTimeout(timer);
+  },[cursor]);
 
   const beats = useMemo(() => map && source ? scoreNoteBeats(source.xml,!map.straight) : null,[map,source]);
   const [following, setFollowing] = useState(null);
@@ -297,11 +303,10 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     const interval=intervalFor(first,last);
     if (!interval) {setLoopError('Choose bars in the same pass of the score.');setPick({});return;}
     band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last});
-    audio.currentTime=interval.start+offset;
-    void audio.play().catch(()=>setLoopError('Tap Play to start the selected bars.'));
+    band.playAt(interval.start+offset);
     setAnchor(first);setPick(null);
   }
-  function placeCursor(target,x) {
+  function placeCursor(target,x,action) {
     const bar=barOf(target);
     if (!canLoop || !bar || !band.ref.current) return;
     if (pick) return chooseBar(bar);
@@ -334,30 +339,51 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
     const at=cueTime(interval,beat,written?.beats,measured)+offset;
     if (band.staffLoop && (at-offset<band.staffLoop.start || at-offset>=band.staffLoop.end)) band.setStaffLoop(null);
-    if (band.cueAt) band.cueAt(at);
-    else {audio.pause();audio.currentTime=at;}
-    setCursor({bar,index,at});setAnchor(bar);setLoopError('');
+    setAnchor(bar);setLoopError('');
+    const now=performance.now();
+    // Two taps can land on different SVG elements of the same note. Match
+    // the musical event, not the DOM element or the browser's click count.
+    if (action==='play' || (action && cursor?.bar===bar && cursor.index===index &&
+        (action==='double' || now-cursor.when<400))) {
+      setCursor(null);
+      band.playAt(at);
+      return;
+    }
+    band.cueAt(at);
+    setCursor({bar,index,at,when:now});
+    setHint(action==='touch' ? 'Double-tap to play · Hold and drag to loop' :
+      action ? 'Double-click to play · Drag across bars to loop' : 'Press Enter to play');
+  }
+  function activateGrip(grip) {
+    const box=host.current;
+    if (!box?.isConnected || hold.current!==grip || grip.active) return;
+    clearTimeout(grip.timer);
+    grip.active=true;
+    box.dataset.scoreHold='true';
+    setAnchor(grip.first);setCursor(null);setPick({first:grip.first});setLoopError('');
   }
   function beginHold(e) {
-    if (!canLoop || e.button!==0 || !e.isPrimary || pick || !barOf(e.target)) return;
-    const box=host.current, first=barOf(e.target);
-    const grip={x:e.clientX,y:e.clientY,first,pointer:e.pointerId};
-    grip.timer=setTimeout(()=>{
-      if (!box.isConnected) return;
-      try {box.setPointerCapture?.(grip.pointer);}
-      catch {return;} // A mouse can leave the slide before the hold timer fires.
-      grip.active=true;
-      box.dataset.scoreHold='true';
-      setAnchor(first);setCursor(null);setPick({first});setLoopError('');
-    },420);
+    suppressClick.current=false;
+    const first=barOf(e.target);
+    if (!canLoop || e.button!==0 || !e.isPrimary || !first) return;
+    const grip={x:e.clientX,y:e.clientY,first,pointer:e.pointerId,touch:e.pointerType==='touch'};
     hold.current=grip;
+    // Keep targeting the original glyph until release, even across staff lines.
+    e.target.setPointerCapture?.(e.pointerId);
+    grip.timer=setTimeout(()=>activateGrip(grip),350);
   }
   function moveHold(e) {
     const grip=hold.current;
     if (!grip || grip.pointer!==e.pointerId) return;
     if (!grip.active) {
-      if (Math.hypot(e.clientX-grip.x,e.clientY-grip.y)>10) finishHold(e,true);
-      return;
+      const distance=Math.hypot(e.clientX-grip.x,e.clientY-grip.y);
+      if (grip.touch) {
+        // A quick finger swipe still belongs to the lesson.
+        if (distance>14) finishHold(e,true);
+        return;
+      }
+      if (distance<5) return;
+      activateGrip(grip);
     }
     const node=document.elementFromPoint(e.clientX,e.clientY);
     const last=barOf(node);
@@ -369,14 +395,19 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   function finishHold(e,cancelled=false) {
     const grip=hold.current;
     if (!grip || grip.pointer!==e.pointerId) return;
-    clearTimeout(grip.timer);hold.current=null;
-    if (!grip.active) return;
+    clearTimeout(grip.timer);
+    if (!cancelled && grip.active) moveHold(e);
+    hold.current=null;
+    suppressClick.current=cancelled || grip.active || grip.touch;
+    if (!grip.active) {
+      if (grip.touch && !cancelled) placeCursor(e.target,e.clientX,'touch');
+      return;
+    }
     const box=host.current;
     // The deck's touchend handler must see this flag even after pointerup.
-    setTimeout(()=>box.removeAttribute('data-score-hold'),80);
-    ignoreClick.current=performance.now()+240;
+    setTimeout(()=>{if (!hold.current?.active) box.removeAttribute('data-score-hold');},80);
     if (cancelled) setPick(null);
-    else if (grip.last && grip.last!==grip.first) chooseBar(grip.last,grip.first);
+    else chooseBar(grip.last ?? grip.first,grip.first);
   }
   const pages = engraving?.pages ?? [];
   const index = Math.max(0, pages.findIndex(page => page.first <= focusBar && page.last >= focusBar));
@@ -468,7 +499,10 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
           onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars - 1);}}><Plus size={18}/></button>
       </div>}
     </div>}
-    {pick && !loopError && <small role="status">{pick.first==null?'Tap the first bar.':'Tap the last bar, or the same bar to loop it.'}</small>}
+    {cursor && hint && !pick && !loopError && <small role="status">{hint}</small>}
+    {pick && !loopError && <small role="status">{hold.current?.active
+      ? 'Release to loop '+(pick.last && pick.first!==pick.last ? 'bars '+Math.min(pick.first,pick.last)+'–'+Math.max(pick.first,pick.last) : 'bar '+pick.first)
+      : pick.first==null?'Tap the first bar.':'Tap the last bar, or the same bar to loop it.'}</small>}
     {loopError && <small role="status">{loopError}</small>}
     {error && <p role="alert">{error}</p>}
     {!page && !error && <p>Opening notation…</p>}
@@ -478,10 +512,10 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       onPointerDown={beginHold} onPointerMove={moveHold}
       onPointerUp={e=>finishHold(e)} onPointerCancel={e=>finishHold(e,true)}
       onContextMenu={e=>{if(canLoop && barOf(e.target)) e.preventDefault();}}
-      onClick={e=>{if(performance.now()>=ignoreClick.current) placeCursor(e.target,e.clientX);}}
+      onClick={e=>{if(!suppressClick.current) placeCursor(e.target,e.clientX,e.detail===2?'double':'mouse');}}
       onKeyDown={e=>{
         if(e.key==='Escape' && pick){e.stopPropagation();setPick(null);}
-        if(canLoop && ['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();placeCursor(e.target);}
+        if(canLoop && ['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();placeCursor(e.target,undefined,e.key==='Enter'?'play':undefined);}
       }}
       aria-label={label} data-rows={page && page.lineStarts.length + 1}/>
   </div>;

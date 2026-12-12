@@ -313,7 +313,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   }
 
   return (
-    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy) ? {...band,ref:audioRef,playChartRange,cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band || hostedTake) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
+    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy) ? {...band,ref:audioRef,playChartRange,playAt:seconds=>playAt.current?.(seconds),cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band || hostedTake) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
       <div ref={root} className="reveal" tabIndex={0} aria-label="Slide stage">
         <div className="slides">
           {chapters.map(chapter => chapter.slides.length === 1 ? renderSlide(chapter.slides[0], chapter.slides[0].title) :
