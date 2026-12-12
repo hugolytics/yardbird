@@ -13,6 +13,12 @@ Reuse owned downloads. For an authorized public playlist, use Sudodownloader wit
 
 To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
 
+## Check playable length
+
+For each open-practice backing, require **at least 240 continuous seconds** at native tempo. Resolve the default player choice and each alternate separately. Measure the actual delivery file with `ffprobe -v error -show_entries format=duration -of csv=p=0 FILE`. Verify stream length in its player when no file is available. Record asset length, default start, forced stop or automatic loop, optional cue range and usable uninterrupted time separately. Exclude count-ins, silence and material that drifts from the chart. A four-minute file alone does not establish four playable minutes. Treat an unmeasured stream as pending.
+
+Never use padding, speed changes, repeated audio or loop counts to meet the minimum. Keep short source listening, melody demonstrations, matched étude mixes and intentional chord loops distinct from open practice. Offer the full backing in one tap alongside a short exercise cue. For a short default, check the full source, extend with fresh playing or generate a longer performance. Audition transitions, remeasure the exported audio and verify the full harmony before promotion.
+
 ## Check the changes
 
 1. Transpose the full written chart to concert pitch. For E♭ alto, written E sounds concert G. Check the key intro, actual study and worksheet separately. Spell out repeats, mid-bar changes, count-in and pickup.
