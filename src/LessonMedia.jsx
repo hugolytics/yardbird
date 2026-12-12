@@ -1,3 +1,4 @@
+import {PlaybackLine} from './PlaybackLine.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {PracticePlay} from './PracticePlay.jsx';
@@ -17,7 +18,7 @@ export function SunoPlayer({props}) {
   const localPlayer=useRef(null);
   const [playError,setPlayError]=useState('');
   if(file)return <div className="local-recording"><PracticePlay audioRef={localPlayer} label={'Play '+props.label}
-    onStart={()=>localPlayer.current.play().catch(()=>setPlayError('Tap Play to try again.'))}/><audio ref={localPlayer} controls data-lesson-audio src={file} preload="metadata" aria-label={props.label}
+    onStart={()=>localPlayer.current.play().catch(()=>setPlayError('Tap Play to try again.'))}/><PlaybackLine audioRef={localPlayer}/><audio ref={localPlayer} hidden data-lesson-audio src={file} preload="metadata" aria-label={props.label}
     onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}}/>{playError && <p role="status">{playError}</p>}</div>;
   if(!embed)return null;
   return <div className="suno-media">
@@ -106,7 +107,7 @@ export function LessonTrack({props, active}) {
     {cue && <p className="media-cue">{cue}</p>}
     {active && embed && <SunoPlayer props={props} />}
     {active && !embed && <div className="local-recording"><PracticePlay audioRef={audio} label={'Play '+label}
-      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><audio ref={audio} data-lesson-audio controls preload="metadata" src={src}
+      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><PlaybackLine audioRef={audio}/><audio ref={audio} data-lesson-audio hidden preload="metadata" src={src}
       aria-label={label}
       onPlay={event => {
         interruptTransport();

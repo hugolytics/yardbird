@@ -1,3 +1,6 @@
+import {PlaybackLine} from './PlaybackLine.jsx';
+import {matchingTime,positionLabel} from './band-position.mjs';
+import {SkipBack,Repeat2,SlidersHorizontal,X} from 'lucide-react';
 import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {PracticePlay} from './PracticePlay.jsx';
 import {sourceCycleTime} from './spine-band.mjs';
@@ -12,7 +15,7 @@ export function useBandClock(active,measures,repeatChorus=false) {
   const current=useRef(measures);
   current.current=measures;
   useEffect(()=>{
-    if (!active || !band) return;
+    if (!active || !band || band.scoreCycle) return;
     let frame;
     function tick(){
       const a=band.ref.current;
@@ -34,7 +37,7 @@ export function useBandClock(active,measures,repeatChorus=false) {
       frame=requestAnimationFrame(tick);
     }
     tick();return ()=>cancelAnimationFrame(frame);
-  },[active,band?.file,band?.start,band?.end,band?.rate,band?.scale,band?.cycleSeconds,band?.cycleOrigin,band?.formEnd,repeatChorus]);
+  },[active,band?.scoreCycle,band?.file,band?.start,band?.end,band?.rate,band?.scale,band?.cycleSeconds,band?.cycleOrigin,band?.formEnd,repeatChorus]);
   return {band:active?band:null,position:active?position:null};
 }
 function PracticeStep({label,values,current,onChange,previous,next}) {
@@ -45,21 +48,23 @@ function PracticeStep({label,values,current,onChange,previous,next}) {
     <button aria-label={next} disabled={at<0 || at===values.length-1} onClick={()=>onChange(values[at+1])}>+</button>
   </div>;
 }
-export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt}) {
+export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,cueAt,takes,takeIndex,onTake}) {
   const [loop,setLoop]=useState(Boolean(band.loopRange));
   const [clock,setClock]=useState(0);
+  const [speed,setSpeed]=useState(1);
+  const rate=band.rate*speed;
   const [error,setError]=useState('');
   const [guide,setGuide]=useState(Boolean(band.startWithGuide));
   const [writtenGuide,setWrittenGuide]=useState(false);
   const context=useRef(null);
   const pending=useRef(null);
   const previous=useRef(null);
-  const cue=useRef(band);
-  const mixOffset=band.recordedScore && !guide ? band.recordedScore.bandOffset : 0;
+
+  const mixOffset=guide ? 0 : band.recordedScore?.bandOffset ?? 0;
   const start=(band.staffLoop?.start ?? band.start)+mixOffset, end=(band.staffLoop?.end ?? band.end)+mixOffset;
-  const range=band.staffLoop?.label ?? band.range;
+  const range=band.staffLoop?.label ?? band.range ?? 'Backing';
   const looping=Boolean(band.staffLoop) || loop;
-  cue.current=band;
+
   const selectedFile=guide && band.guide ? band.guide : band.file;
   const src=localMedia(selectedFile);
   useLayoutEffect(()=>{
@@ -75,22 +80,17 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
         const ratio=band.kind==='study'?old.tempo/band.tempo:band.kind==='workshop'?old.scale/band.scale:1;
         at=(pending.current?.at ?? a.currentTime)*ratio + mixOffset - (old.mixOffset ?? 0);
       }
-      if (old?.barTimes?.length>1 && band.barTimes?.length>1 && !sameBacking) {
-        const previousAt=pending.current?.at ?? a.currentTime;
-        const index=old.barTimes.findIndex((t,i)=>previousAt>=t && previousAt<old.barTimes[i+1]);
-        if (index>=0) {
-          const phase=(previousAt-old.barTimes[index])/(old.barTimes[index+1]-old.barTimes[index]);
-          const nextIndex=index % (band.barTimes.length-1);
-          at=band.barTimes[nextIndex]+phase*(band.barTimes[nextIndex+1]-band.barTimes[nextIndex]);
-        }
+      const switchingVamp=Boolean(old?.staffLoop?.vamp)!==Boolean(band.staffLoop?.vamp);
+      if (!sameBacking && old && !switchingVamp) {
+        at=matchingTime(old.barTimes,band.barTimes,pending.current?.at ?? a.currentTime) ?? at;
       }
-      pending.current={at,play:pending.current?.play ?? Boolean(old && !a.paused)};
+      pending.current={at:switchingVamp?start:at,play:(switchingVamp && Boolean(band.staffLoop)) || (pending.current?.play ?? Boolean(old && !a.paused))};
       a.src=src; a.load();
       setError('');
     }
-    a.playbackRate=band.rate;
+    a.playbackRate=rate;
     previous.current={...band,selectedFile,mixOffset};
-  },[src,band.rate,band.tempo]);
+  },[src,rate,band.tempo]);
   useEffect(()=>{
     const a=audioRef.current;
     if (band.cueWhilePaused && a.paused && !pending.current && a.readyState>=1) a.currentTime=start;
@@ -163,41 +163,73 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt})
       if (audioRef.current.readyState>=1) audioRef.current.currentTime=at;
       void play();
     };
-    return ()=>{playAt.current=null;};
+    cueAt.current=at=>{
+      const a=audioRef.current;
+      a.pause();
+      if (pending.current) pending.current={at,play:false};
+      if (a.readyState>=1) a.currentTime=at;
+    };
+    return ()=>{playAt.current=null;cueAt.current=null;};
   });
   useEffect(()=>setLoop(Boolean(band.loopRange)),[band.loopRange,band.start,band.end]);
   function startHere(){playAt.current(start);}
   function resumeRange(){
     const a=audioRef.current;
-    if (pending.current || a.ended || a.currentTime < start || (end && a.currentTime >= end)) startHere();
+    if (pending.current) playAt.current(pending.current.at);
+    else if (a.ended || (looping && (a.currentTime < start || a.currentTime >= end))) startHere();
     else void play();
   }
+  const settings=useRef(null);
+  const hasMix=(band.recordedScore || band.guideLabel) && band.guide;
+  const selectable=(band.bars && band.allowSynthHorn!==false) || (!hasMix && band.guide);
+  const tempo=band.tempo ? Number((band.tempo*speed).toFixed(1))+' BPM' : speed!==1 ? Math.round(speed*100)+'%' : '';
+  const detail=[band.keyName,tempo].filter(Boolean).join(' · ');
+  function toggleLoop(){
+    if (band.staffLoop) band.setStaffLoop(null);
+    if (!looping && (audioRef.current.currentTime<start || audioRef.current.currentTime>=end)) audioRef.current.currentTime=start;
+    setLoop(!looping);
+  }
   return <aside className="chapter-track spine-band" aria-label="Backing for this spine">
-    <div className="band-details"><strong>{band.label}</strong><span>{band.keyName}{band.tempo?' · '+band.tempo+' BPM':''}</span>{band.playingAt && <span className="band-now">{band.playingAt(clock)}</span>}</div>
-    <div className="band-chords">{band.chords}{band.mixNote && guide ? " · "+band.mixNote : ""}</div>
     <div className="band-controls">
       <PracticePlay audioRef={audioRef} label={'Play '+(range || 'backing').toLowerCase()} onStart={resumeRange}/>
-      <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} controls loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
-        onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=cue.current.rate;if(p.play)void play();}}
+      <button className="band-restart" onClick={startHere} aria-label={'Restart '+range.toLowerCase()} title="Restart"><SkipBack size={20} fill="currentColor"/></button>
+      {end && <button className="band-loop" aria-label={'Loop '+range.toLowerCase()} title={'Loop '+range} aria-pressed={looping} onClick={toggleLoop}>
+        <Repeat2 size={21}/><span>{band.staffLoop ? range : 'Loop'}</span>
+      </button>}
+      <PlaybackLine audioRef={audioRef} title={band.recordings ? band.label.split(' · ')[0] : band.label} detail={detail} position={positionLabel(band,clock)}
+        windowStart={looping?start:0} windowEnd={looping?end:undefined}/>
+      <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
+        onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=rate;if(p.play)void play();}}
         onEnded={e=>{if(looping && end){e.currentTarget.currentTime=start;void play();}}}
         onTimeUpdate={e=>setClock(e.currentTarget.currentTime)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
+      {takes.length>1 && <div className="band-mixes" role="group" aria-label="Choose accompaniment">
+        {takes.map((take,i)=><button key={take.id ?? 'default'} aria-pressed={takeIndex===i}
+          onClick={()=>onTake(take.id)}>{take.label}</button>)}
+      </div>}
       {band.recordings?.length>1 && <div className="band-mixes" role="group" aria-label="Relay recordings">{band.recordings.map(take=>
         <button key={take.file} aria-pressed={band.file===take.file} onClick={()=>setRecording(take.file)}>{take.label}</button>)}</div>}
-      {!band.chartPage && <button onClick={startHere} aria-label={'Restart '+range.toLowerCase()}>Restart</button>}
-      {band.end && !band.chartPage && <button aria-pressed={looping} onClick={()=>{
-        if (band.staffLoop) band.setStaffLoop(null);
-        if (!looping) audioRef.current.currentTime=start;
-        setLoop(!looping);
-      }}>Loop {range.toLowerCase()}</button>}
-      {(band.recordedScore || band.guideLabel) && band.guide && <div className="band-mixes" role="group" aria-label="Étude recording">
+      {hasMix ? <div className="band-mixes" role="group" aria-label="Étude recording">
         <button aria-pressed={guide} onClick={()=>setGuide(true)}>{band.guideLabel ?? "With sax"}</button>
         <button aria-pressed={!guide} onClick={()=>setGuide(false)}>{band.backingLabel ?? "Backing only"}</button>
-      </div>}
-      {((band.bars && band.allowSynthHorn !== false) || (!band.guideLabel && !band.recordedScore && band.guide)) && <button aria-pressed={band.bars ? writtenGuide : guide} onClick={hearScore}>Hear score</button>}
+      </div> : selectable && <button aria-pressed={band.bars ? writtenGuide : guide} onClick={hearScore}>Hear score</button>}
+      <button type="button" className="band-options" aria-label="Playback settings" aria-haspopup="dialog"
+        onClick={()=>settings.current.showModal()}><SlidersHorizontal size={21}/></button>
+    </div>
+    <dialog ref={settings} className="playback-options" aria-label="Playback settings" onClick={e=>{if(e.target===settings.current)settings.current.close();}}>
+      <div>
+        <header><strong>{band.label}</strong><button aria-label="Close settings" onClick={()=>settings.current.close()}><X size={21}/></button></header>
+        <p>{detail}</p>
+        <p>{band.chords}{band.mixNote && guide ? " · "+band.mixNote : ""}</p>
       {band.keys?.length>1 && <PracticeStep label="Key" values={band.keys.map(([n])=>n)} current={band.key}
         onChange={setKey} previous="Lower key one semitone" next="Raise key one semitone"/>}
       {band.tempos?.length>1 && <PracticeStep label="Tempo" values={[...band.tempos].sort((a,b)=>a-b)} current={band.tempo}
         onChange={setTempo} previous="Slower tempo" next="Faster tempo"/>}
-    </div>{error && <p role="alert">{error}</p>}
+        {!band.tempos?.length && !band.bars && <PracticeStep label={'Speed · '+Math.round(speed*100)+'%'}
+          values={[.5,.6,.7,.75,.8,.85,.9,.95,1,1.05,1.1,1.15,1.2,1.25]} current={speed}
+          onChange={setSpeed} previous="Slower playback" next="Faster playback"/>}
+        {band.scoreCycle || band.recordedScore ? <p>Tap a note or rest to cue it. Hold a bar, then drag to the last bar to loop.</p> : null}
+      </div>
+    </dialog>
+    {error && <p role="alert">{error}</p>}
   </aside>;
 }

@@ -88,3 +88,24 @@ export function chordPractice(symbol) {
   return {...keyWarmup({tonic,scale,changes:symbol}),scale,
     cue:'Play the scale across two passes. On the next pass, land on a different chord tone each time the bar returns.'};
 }
+
+// Give the player one target per change. Stay near the previous third or
+// seventh. A marked bass movement is a single note, never an inferred chord.
+export function guideStudy(bars) {
+  let previous;
+  const distance=note=>Math.abs(((note.midi-previous.midi+126)%12)-6);
+  const targets=[];
+  const line=bars.map(bar=>({notes:bar.map((symbol,i)=>{
+    const pitches=chordPitches(parse(normalize(symbol)));
+    const candidates=[pitches[1] ?? pitches[0],pitches[3]].filter(Boolean);
+    if(previous) candidates.sort((a,b)=>distance(a)-distance(b));
+    const pitch=candidates[0];
+    const octaves=Math.round(((previous?.midi ?? 69)-pitch.midi)/12);
+    previous={...pitch,midi:pitch.midi+octaves*12,octave:pitch.octave+octaves};
+    if(previous.midi<60){previous.midi+=12;previous.octave++;}
+    if(previous.midi>81){previous.midi-=12;previous.octave--;}
+    targets.push(previous.name);
+    return {...previous,beat:4*i/bar.length,length:2/bar.length};
+  })}));
+  return {targets,xml:ideaScore(line)};
+}

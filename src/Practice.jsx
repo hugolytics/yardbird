@@ -1,3 +1,4 @@
+import {PracticeCue} from './PracticeCue.jsx';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {useBandClock} from './SpineBand.jsx';
 import { AudioLines, Headphones, Play, Repeat2, Square } from 'lucide-react';
@@ -131,7 +132,7 @@ export function Practice({lesson, props, active, onPin, preview = false, visible
   const progress = position ? Math.max(0, Math.min(1, (position.trackTime - windowStart) / (windowEnd - windowStart))) : 0;
   return (
     <div className={'practice-block' + (lesson.musicXml ? ' has-engraving' : '')}>
-      {cue && <p className="practice-cue">{cue}</p>}
+      {cue && <PracticeCue cue={cue}/>}
       <ScoreRow key={from + ':' + to} measures={measures} position={clock.band ? clock.position : active ? position : null} onPin={onPin} unit={unit}
         file={lesson.musicXml} complete={props.complete} labels={props.phraseLabels} visible={visible} transpose={clock.band?.transpose ?? version[quality]?.transpose} />
       {!clock.band && !(streamPractice && lesson.allowSynthHorn === false) && <div className="transport">

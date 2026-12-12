@@ -1,3 +1,4 @@
+import {PracticeCue} from './PracticeCue.jsx';
 import React, {lazy, Suspense, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {BandContext,useBandClock} from './SpineBand.jsx';
 import {Headphones, Play, Repeat2, Square} from 'lucide-react';
@@ -58,9 +59,9 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
   }
   if (!visible) return null;
   return <div className="practice-block has-engraving">
-    <p className="practice-cue">{cue}</p>
+    <PracticeCue cue={cue}/>
     {form && <p className="media-label">Concert form · {study.formCaption ?? form.join('　/　')}</p>}
-    {hosted && study && !study.fixedBacking && !study.parts[props.part].byEar && <p className="media-label">Bars {study.parts[props.part].start+1}–{study.parts[props.part].start+bars.length} · Concert {study.chart.slice(study.parts[props.part].start,study.parts[props.part].start+bars.length).map(c=>transposeChord(c,study.shift-9)).join(' | ')}</p>}
+    {hosted && study && study.rhythmOnly && !study.fixedBacking && !study.parts[props.part].byEar && <p className="media-label">Bars {study.parts[props.part].start+1}–{study.parts[props.part].start+bars.length} · Concert {study.chart.slice(study.parts[props.part].start,study.parts[props.part].start+bars.length).map(c=>transposeChord(c,study.shift-9)).join(' | ')}</p>}
     {altoNotes && <p className="media-label">Alto notes · {altoNotes}</p>}
     <Suspense fallback={<p>Opening notation…</p>}>
       <Score inlineXml={xml} from={1} to={bars.length} complete={bars.length>=7 && bars.length<=12} labels={study?.parts[props.part].labels ?? props.phraseLabels} label="Written E-flat alto part" position={clock.band ? clock.position : position} measures={measures}/>

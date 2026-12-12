@@ -728,3 +728,65 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
   min-height:52px;padding:6px 16px;border-radius:26px;
 }
 .transport-actions .play-button svg {width:23px;height:23px;fill:currentColor}
+
+/* Keep the pulse, the passage and its controls in one thumb-height strip. */
+.present-deck .sheet-slide h1 {font-size:clamp(23px,3.8dvh,36px);line-height:1.13}
+.present-deck .reveal .practice-steps {
+  display:flex; flex-wrap:wrap; gap:3px 1.4em; padding:0; margin:2px 0 6px;
+  list-style:none; color:var(--ink); font-size:clamp(16px,1.52vw,20px); line-height:1.26;
+}
+.present-deck .practice-steps li {display:flex;align-items:baseline;gap:.45em;margin:0;padding:0}
+.present-deck .practice-steps li::before {content:'';flex:none;width:.38em;height:.38em;border-radius:50%;background:#aa502b;align-self:flex-start;margin-top:.45em}
+.present-deck .practice-block.has-engraving > .practice-steps {flex-shrink:0}
+.spine-band.chapter-track {padding:8px max(16px,2.4vw);background:#f1f0e5}
+.spine-band .band-controls {width:100%;max-width:1520px;gap:6px;flex-wrap:nowrap}
+.band-controls button:not(.practice-play),.playback-options button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;
+  padding:0 10px;border:0;border-radius:10px;font:inherit;font-weight:650;font-size:15px;
+  background:transparent;color:var(--forest);cursor:pointer;touch-action:manipulation;
+}
+.band-controls .practice-play,.local-recording .practice-play {width:58px;min-width:58px;height:58px;box-shadow:0 3px 0 #12291e}
+.band-controls button:active,.local-recording .practice-play:active {transform:translateY(2px);box-shadow:none}
+.band-controls .band-loop:not(.practice-play) {background:#e2e5d8}
+.band-controls button:not(.practice-play)[aria-pressed=true] {background:var(--forest);color:#fffdf6}
+.band-controls .band-mixes {background:#e2e5d8;border-radius:11px;font-size:14px}
+.band-controls .band-mixes button {max-width:16ch;line-height:1.1}
+.band-controls .band-loop span {max-width:13ch;line-height:1.1}
+.band-controls button:focus-visible,.playback-line input:focus-visible,.playback-options button:focus-visible {outline:3px solid #aa572a;outline-offset:2px}
+.playback-line {position:relative;flex:1;min-width:116px;height:56px;margin-inline:12px;color:var(--forest);font-size:15px}
+.playback-info {position:absolute;inset:2px 0 auto;display:flex;align-items:baseline;gap:12px;line-height:1.25;white-space:nowrap;pointer-events:none}
+.playback-info strong,.playback-detail {overflow:hidden;text-overflow:ellipsis}
+.playback-info strong {font-weight:750;letter-spacing:-.02em}
+.playback-detail {font-size:14px;flex-shrink:0;max-width:65%}
+.playback-time {font-variant-numeric:tabular-nums;margin-left:auto;font-size:14px}
+.playback-time b {margin-right:8px}
+.playback-line input {
+  position:absolute;bottom:-6px;left:0;width:100%;height:44px;cursor:pointer;margin:0;appearance:none;
+  background:linear-gradient(to right,#a84922 var(--progress),#cdd1c4 var(--progress)) center / 100% 6px no-repeat;
+  touch-action:pan-y;
+}
+.playback-line input::-webkit-slider-thumb {appearance:none;width:17px;height:17px;border-radius:50%;background:#a84922}
+.playback-line input::-moz-range-thumb {width:17px;height:17px;border:0;border-radius:50%;background:#a84922}
+.spine-band .playback-options {width:min(420px,90vw);border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--forest);padding:0}
+.playback-options::backdrop {background:#0d281d4d}
+.playback-options > div {padding:16px 20px 20px;display:grid;gap:10px}
+.playback-options header,.playback-options .practice-step {display:flex;justify-content:space-between;align-items:center}
+.playback-options .practice-step button {background:#e2e5d8;font-size:22px}
+.playback-options .practice-step span {font-size:16px}
+@media(max-width:980px) {
+  .spine-band.chapter-track {padding-inline:10px}
+  .spine-band .band-controls {gap:3px}
+  .band-controls button:not(.practice-play) {padding:0 6px;font-size:14px}
+  .playback-line {margin-inline:7px}
+}
+@container playback (width < 490px) {
+  .playback-detail {max-width:none;flex-shrink:1}
+  .playback-info strong:has(+ .playback-detail:not(:empty)) {display:none}
+}
+.playback-line {container:playback / inline-size}
+@media(max-width:720px) {
+  .spine-band .band-controls {flex-wrap:wrap;justify-content:center}
+  .band-controls .band-loop span {display:none}
+  .band-controls .band-mixes {order:1}
+  .playback-time b {display:none}
+}
