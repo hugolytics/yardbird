@@ -152,6 +152,12 @@ export function validateProject(project) {
   }
   for (const spine of Object.values(lesson.spineBands ?? {})) {
     const map = spine.recordedScore;
+    if (map?.backingTimes) {
+      const t=map.backingTimes;
+      requireValue(Array.isArray(t) && t.length===map.bars.length+1 &&
+        t.every((s,i)=>Number.isFinite(s) && s>=0 && (!i || t[i-1]<s)),
+        'Supply one measured backing downbeat per score visit and one end boundary.');
+    }
     if (!map?.sections) continue;
     const visits = performedBars(map.sections, map.bars.map(([, time]) => time));
     requireValue(visits.every(([bar], i) => bar === map.bars[i][0]) && map.end > visits.at(-1)[1],

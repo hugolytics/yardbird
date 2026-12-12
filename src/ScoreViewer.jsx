@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus, ScanLine, X } from 'lucide-react';
 import { localMedia } from './model.mjs';
 import {useContext, useMemo} from 'react';
 import {BandContext} from './SpineBand.jsx';
-import {recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
+import {recordingToScore, scoreToRecording, recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
 import './score-interaction.css';
 import { cueTime, fitScore, scorePages, takeBarMap } from './score-layout.mjs';
 
@@ -225,6 +225,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
 
   const beats = useMemo(() => map && source ? scoreNoteBeats(source.xml,!map.straight) : null,[map,source]);
   const [following, setFollowing] = useState(null);
+  const followScore=useRef(null);
+  followScore.current=band?.staffLoop ? null : band?.followScore;
   const lastFollow = useRef(from);
   const [pick,setPick]=useState(null);
   const pickingRef=useRef(false);
@@ -234,11 +236,12 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       setFollowing(null);
       return;
     }
-    let frame;
+    let frame,playingHere=false;
     function tick() {
       const audio = band.ref.current;
       const moment = audio && !audio.paused && scoreMoment(map,audio.currentTime,audio.dataset.scoreMix === 'backing');
       if (moment && moment.bar >= from && (to == null || moment.bar <= to)) {
+        playingHere=true;
         const {bar,beat} = moment;
         let note=-1;
         if (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly) {
@@ -249,24 +252,34 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         lastFollow.current = bar;
         setFollowing(old => old?.bar === bar && old.note === note ? old : {bar,note});
       } else {
+        // Only travel when playback actually leaves this phrase. Browsing
+        // another slide during the same recording must not snap back.
+        if (playingHere && moment && moment.bar>to && !pickingRef.current &&
+            audio.dataset.looping!=='true' && !document.querySelector('dialog[open]')) {
+          followScore.current?.(moment.bar);
+        }
+        playingHere=false;
         setFollowing(null);
       }
       frame = requestAnimationFrame(tick);
     }
     const audio = band.ref.current;
-    const retainPage = () => setAnchor(lastFollow.current);
+    const retainPage = () => {playingHere=false;setAnchor(lastFollow.current);};
     const seekPage = () => {
       const current=scoreMoment(map,audio.currentTime,audio.dataset.scoreMix==='backing');
       if (current && current.bar>=from && (to==null || current.bar<=to)) {
         lastFollow.current=current.bar;setAnchor(current.bar);
       }
     };
+    if (audio) seekPage();
+    audio?.addEventListener('yardbird-score-return',seekPage);
     audio?.addEventListener('seeked',seekPage);
     audio?.addEventListener('pause',retainPage);
     audio?.addEventListener('ended',retainPage);
     tick();
     return () => {
       cancelAnimationFrame(frame);
+      audio?.removeEventListener('yardbird-score-return',seekPage);
       audio?.removeEventListener('seeked',seekPage);
       audio?.removeEventListener('pause',retainPage);
       audio?.removeEventListener('ended',retainPage);
@@ -285,8 +298,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   const focusBar=pick ? anchor : followingBar ?? anchor;
   function intervalFor(first,last) {
     const audio=band.ref.current;
-    const offset=map && audio.dataset.scoreMix==='backing' ? map.bandOffset : 0;
-    if (map) return recordedLoop(map,first,last,audio.currentTime-offset);
+    const backing=audio.dataset.scoreMix==='backing';
+    if (map) return recordedLoop(map,first,last,recordingToScore(map,audio.currentTime,backing) ?? map.bars[0][1]);
     const a=measures.find(m=>m.number===first),b=measures.find(m=>m.number===last);
     if (!a || !b) return;
     if (band.kind==='chorus') return {start:a.start,end:b.end};
@@ -299,11 +312,11 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     if (!firstBar) {setPick({first:bar});return;}
     const first=Math.min(bar,firstBar),last=Math.max(bar,firstBar);
     const audio=band.ref.current;
-    const offset=map && audio.dataset.scoreMix==='backing' ? map.bandOffset : 0;
+    const backing=audio.dataset.scoreMix==='backing';
     const interval=intervalFor(first,last);
     if (!interval) {setLoopError('Choose bars in the same pass of the score.');setPick({});return;}
     band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last});
-    band.playAt(interval.start+offset);
+    band.playAt(scoreToRecording(map,interval.start,backing));
     setAnchor(first);setPick(null);
   }
   function placeCursor(target,x,action) {
@@ -324,7 +337,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     const written=staff.bars[bar-1];
     const event=written?.events[index];
     const audio=band.ref.current;
-    const offset=map && audio.dataset.scoreMix==='backing' ? map.bandOffset : 0;
+    const backing=audio.dataset.scoreMix==='backing';
     let beat=event?.beat ?? 0;
     let measured;
     if (event && !event.rest) {
@@ -337,8 +350,9 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         if (note) measured=interval.start+(note.start-measure.start)*(interval.end-interval.start)/(measure.end-measure.start);
       }
     } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
-    const at=cueTime(interval,beat,written?.beats,measured)+offset;
-    if (band.staffLoop && (at-offset<band.staffLoop.start || at-offset>=band.staffLoop.end)) band.setStaffLoop(null);
+    const scoreTime=cueTime(interval,beat,written?.beats,measured);
+    const at=scoreToRecording(map,scoreTime,backing);
+    if (band.staffLoop && (scoreTime<band.staffLoop.start || scoreTime>=band.staffLoop.end)) band.setStaffLoop(null);
     setAnchor(bar);setLoopError('');
     const now=performance.now();
     // Two taps can land on different SVG elements of the same note. Match

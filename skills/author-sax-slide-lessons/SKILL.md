@@ -1,6 +1,6 @@
 ---
 name: author-sax-slide-lessons
-description: Build a local Reveal.js sax practice lesson from the personal Notion music library, with playable repertoire, Verovio scores and continuous accompaniment.
+description: Use when building or revising a Reveal.js sax practice lesson, including solo transcription, score follow, backing tracks and phrase exercises.
 ---
 
 Read the live session, related songs and études, printed-chart checks and accepted recording notes. Keep the existing Notion pages intact. Work on the local lesson JSON and media. Use the existing blocks in the editor.
@@ -48,3 +48,12 @@ Follow elementary pulse work with full saxophone rhythm studies. Write an indepe
 For open sax practice, require at least 240 seconds of continuous playable backing at native tempo from the default start. Apply the same minimum to every offered practice take. Measure the actual file or stream the player receives. Exclude count-ins, silence and unusable sections. Never pad, slow down, tile a recording or count automatic repeats toward the minimum. Keep short melody-guided examples, matched étude mixes and listening excerpts separate from open practice. A deliberate short loop or score cue may use a longer checked file. Make the full band reachable in one tap. If a practice take falls short, use the verified full performance, extend with new playing or commission a longer take. Recheck the join, timing, harmony and room for the horn. Flag unresolved material before publication.
 
 For a Suno practice band, follow [Checking Suno backings](../checking-suno-backings/SKILL.md) before attaching the recording to a chart.
+
+## Learning a written solo
+
+Give the player a route from the original performance through the complete available solo to a phrase, a variation and a chance to improvise. Label reductions and incomplete transcriptions. Offer **Original** and a clean **Practice band** on the same transport. A faint solo still gives away the answer. Keep audible separation attempts out of practice. If no clean matching band exists, keep the original playable and mark the accompaniment as pending.
+
+- Follow performance order. Map each printed bar visit, repeats, pickups and the end boundary in both recordings. Use `recordedScore.backingTimes` for a different band's measured downbeats. A constant `bandOffset` only works for aligned mixes. Preserve the visit, beat and selected bars when switching. In backing-only mode follow bars and suppress note highlights.
+- At a phrase boundary, carry playback to the next matching staff or full score. For example, when bars 40–43 finish, show 44 on the full score even if the next teaching slide is a flute reduction from elsewhere. Respect loops, pauses and manual browsing. Return to the playing bar without seeking.
+- Give each selected passage a link to a related exercise and a way back. Reuse its player and loop when the harmony and timing match. Identify the source bar and one audible feature. Have the player copy it, change one target or entrance, then trade four bars and leave the last beat free. Let the student release the loop and jam over the full take. Label a reharmonized variation separately.
+- Check every change, including the bridge, against the downloaded audio. The right key alone cannot qualify a backing. Audition for competing leads throughout. In the actual lesson, test direct entry, a repeat, the last note into the next page, a mid-loop switch in each direction and returning to the staff after browsing. Verify that the player clock advances continuously.

@@ -746,6 +746,7 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
 }
 .band-controls .practice-play,.local-recording .practice-play {width:58px;min-width:58px;height:58px;box-shadow:0 3px 0 #12291e}
 .band-controls button:active,.local-recording .practice-play:active {transform:translateY(2px);box-shadow:none}
+.band-controls .band-locate:disabled {opacity:.35;cursor:default}
 .band-controls .band-loop:not(.practice-play) {background:#e2e5d8}
 .band-controls button:not(.practice-play)[aria-pressed=true] {background:var(--forest);color:#fffdf6}
 .band-controls .band-mixes {background:#e2e5d8;border-radius:11px;font-size:14px}

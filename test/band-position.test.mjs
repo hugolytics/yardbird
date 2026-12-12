@@ -30,3 +30,12 @@ test('transport names the printed bar through split chords, repeats and alternat
     ['Bar 50','Bar 51','Bar 51','Bar 50','Bar 51','Bar 51','']);
   assert.equal(positionLabel({...band,changeTimes:[0,1,2,3,4]},2.5),'Bar 50');
 });
+
+test('full playback can start at zero while keeping a measured phrase for looping',async()=>{
+  const {nativeTakeBand}=await import('../src/spine-band.mjs');
+  const band=nativeTakeBand({file:'media/test.mp3',barTimes:[28,30,32,34,36],fromStart:true},{first:2,last:3});
+  assert.equal(band.fromStart,true);
+  assert.deepEqual(band.barTimes,[30,32,34]);
+  assert.equal(band.start,30);
+  assert.equal(band.end,34);
+});

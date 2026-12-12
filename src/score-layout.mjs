@@ -21,6 +21,7 @@ export function fitScore({width,height,length,density,manual}) {
   const perBar=128 + 12*Math.min(15,density);
   let bars=Math.max(1,Math.min(maxBars,Math.floor((width-52)/perBar)));
   if (manual) bars=Math.min(maxBars,manual);
+  else if (length<=4 && density>=9 && width<height && height>=170*length) bars=1;
   else if (length<=16) {
     for(let n=bars-1;n>=2;n--){
       if (length%n===0 && (length/n===Math.ceil(length/bars) ||

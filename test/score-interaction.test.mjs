@@ -1,3 +1,4 @@
+import {scoreRoute} from '../src/score-route.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fitScore, takeBarMap, cueTime} from '../src/score-layout.mjs';
@@ -5,6 +6,8 @@ import {recordedLoop} from '../src/recorded-score.mjs';
 
 test('balance whole phrases across landscape and portrait, zoom wins over automatic fitting',()=>{
   const fit=(length,width,height,extra)=>fitScore({width,height,length,density:6,...extra});
+  assert.equal(fit(4,720,810,{density:10}).bars,1);
+  assert.equal(fit(4,720,810,{density:10,manual:2}).bars,2);
   assert.equal(fit(8,1080,415).bars,4);
   assert.equal(fit(8,730,810).bars,2);
   assert.equal(fit(12,1100,390).bars,4);
@@ -41,4 +44,61 @@ test('a later exercise maps only its own excerpt on subsequent choruses',()=>{
   const map=takeBarMap([0,2,4,6,8,10,12,14,16],1,2,1,4);
   assert.deepEqual(map.bars.map(x=>x[0]),[0,1,2,0,0,1,2,0]);
   assert.deepEqual(recordedLoop(map,1,2,12),{start:10,end:14});
+});
+
+
+function hornRoute(current,bandOffset=1){
+  const map={score:'horn.xml',bars:Array.from({length:40},(_,i)=>[i+13,138+i*2]),end:218,bandOffset};
+  const source={file:'band.mp3',group:'horn',guide:'guide.mp3',recordedScore:map};
+  const slides=[['b',20,22],['a',17,20],['c',40,43],['flute',7,8],['score']].map(([id,from,to])=>({
+    id,blocks:[{type:from?'engravedExcerpt':'scoreViewer',props:{file:map.score,from,to}}]
+  }));
+  return scoreRoute(slides,current,current==='flute'?{...source,recordedScore:null}:source,()=>source);
+}
+test('follow consecutive written excerpts regardless of teaching order, then use the full score',()=>{
+  assert.equal(hornRoute('a').next(21),'b');
+  assert.equal(hornRoute('b').next(23),'score');
+  assert.equal(hornRoute('c').next(44),'score');
+  assert.equal(hornRoute('c').next(43),undefined);
+  assert.equal(hornRoute('score').next(44),undefined);
+  assert.equal(hornRoute('flute').next(44),undefined);
+});
+test('return to the recorded bar from an unmapped excerpt only during a mapped visit',()=>{
+  const route=hornRoute('flute');
+  assert.equal(route.at(137,false),undefined);
+  assert.equal(route.at(138,true),undefined);
+  assert.equal(route.at(139,true),'score');
+  assert.equal(route.at(216,false),'score');
+  assert.equal(route.at(218,false),undefined);
+  assert.equal(route.at(NaN,false),undefined);
+  const clipped=hornRoute('c',-130);
+  assert.equal(clipped.at(7.99,true),undefined);
+  assert.equal(clipped.at(8,true),'score');
+  assert.equal(clipped.at(88,true),undefined);
+  assert.equal(clipped.at(8,false),undefined);
+});
+test('do not transfer across unmatched audio, a different score, or a gap',()=>{
+  const source={file:'a.mp3',group:'study',recordedScore:{score:'a.xml',bars:[[1,0],[2,1],[3,2],[4,3]],end:4,bandOffset:0}};
+  const slides=['opening','other','unrelated','later'].map((id,i)=>({
+    id,blocks:[{type:'engravedExcerpt',props:{file:id==='unrelated'?'b.xml':'a.xml',from:[1,3,3,4][i],to:i===0?2:4}}]
+  }));
+  const route=scoreRoute(slides,'opening',source,s=>s.id==='other'?{...source,file:'b.mp3'}:source);
+  assert.equal(route.next(3),undefined);
+  assert.equal(route.next(4),undefined);
+  assert.equal(route.at(3.4,false),'later');
+});
+
+test('alternate bands retain each printed visit and fractional beat, including loops',async()=>{
+  const {recordingToScore,scoreToRecording,scoreMoment}=await import('../src/recorded-score.mjs');
+  const map={bars:[[1,10],[2,12],[1,15]],end:17,bandOffset:0,backingTimes:[1,4,6,9]};
+  assert.equal(recordingToScore(map,5,true),13.5);
+  assert.equal(scoreToRecording(map,13.5,true),5);
+  assert.equal(scoreToRecording(map,17,true),9);
+  assert.equal(scoreToRecording(map,16,false),16);
+  assert.deepEqual(scoreMoment(map,7.5,true),{bar:1,beat:2,sounds:true});
+  assert.equal(scoreMoment(map,10,true),null);
+  assert.equal(scoreMoment(map,.25,true),null);
+  assert.equal(scoreToRecording(map,4,true),undefined);
+  assert.equal(recordingToScore({bandOffset:-5},7,true),12);
+  assert.equal(scoreToRecording({bandOffset:-5},12,true),7);
 });

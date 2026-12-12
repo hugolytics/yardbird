@@ -1,4 +1,5 @@
 import {SongInfo} from './SongInfo.jsx';
+import {scoreRoute} from './score-route.mjs';
 import {matchingLoop} from './band-position.mjs';
 import {chartBand} from './chord-practice.mjs';
 import {PracticeCue} from './PracticeCue.jsx';
@@ -42,7 +43,8 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const presenting = mode === 'present';
   const adaptive = presenting || compact;
   selectionCallback.current = selectSlide;
-  const chapters = presenting ? presentationChapters(lesson.slides,selectedId) : chaptersFor(lesson.slides);
+  const chapters=React.useMemo(()=>presenting ? presentationChapters(lesson.slides) : chaptersFor(lesson.slides),
+    [presenting,lesson.slides]);
   const nav = slideCoordinates(chapters, selectedId);
   const column = chapters[nav.horizontal];
   const audioRef=useRef(null);
@@ -70,8 +72,13 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   }
   useEffect(()=>{if(selectedId!==firstSlide.id) setOpenedCover(null);},[selectedId,firstSlide.id]);
   const takeGroup=currentSlide.streamRoom ?? currentSlide.bandRoom ?? column.key;
-  const localBand=presenting && !currentSlide.streamRoom && spineBand(lesson,column,currentSlide,practiceKey,bandSetting);
-  const takes = presenting ? lesson.chapterTakes?.[takeGroup] : undefined;
+  const localBand=React.useMemo(()=>presenting && !currentSlide.streamRoom &&
+    spineBand(lesson,column,currentSlide,practiceKey,bandSetting),
+    [presenting,lesson,column,currentSlide,practiceKey,bandSetting]);
+  // An exercise can borrow another room's full recording on a verified
+  // passage without replacing the default player on adjacent slides.
+  const takes = presenting ? [...(lesson.chapterTakes?.[takeGroup] ?? []),
+    ...(currentSlide.extraTakes ?? [])] : [];
   const [pickedTake, setPickedTake] = useState(null);
   const selection = pickedTake?.group === takeGroup ? pickedTake.id : undefined;
   const hostedTake = takes?.find(take => take.id === selection) ?? ((!localBand || (currentSlide.preferSuno && selection === undefined)) ? takes?.[0] : null);
@@ -99,14 +106,44 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const studyProps=currentSlide.blocks.find(b=>b.type==='study')?.props;
   const study=lesson.studies?.[studyProps?.piece];
   const part=study?.parts[studyProps?.part];
+  const mappedPractice=nativeTake?.fromStart && nativeTake.barTimes &&
+    currentSlide.blocks.some(b=>b.type==='practice' && b.props.to-b.props.from+1===nativeTake.barTimes.length-1);
   const mappedStudy=nativeTake?.barTimes && part && !study.referenceRecording &&
     (nativeTake.barTimes.length-1)%study.chart.length===0;
-  const band=resolvedBand && chartBand({...resolvedBand,loopRange:currentSlide.loopRange,
+  const activeBand=resolvedBand && chartBand({...resolvedBand,loopRange:currentSlide.loopRange,
     allowSynthHorn:lesson.allowSynthHorn!==false,
     scoreOffset:mappedStudy ? part.start : 0,scoreCycle:mappedStudy ? study.chart.length : undefined,
     staffLoop:pickedLoop?.scope===loopScope ? pickedLoop : null,
     setStaffLoop:range=>setPickedLoop(range ? {...range,scope:loopScope} : null)},
     warmup,practiceKey);
+  // A staff selection changes the playback window, not the written route.
+  // Resolve sibling recordings only when the chapter or performance changes.
+  const source=!hostedTake && !overview && !showingCover && activeBand?.file===localBand?.file && localBand;
+  const route=React.useMemo(()=>source &&
+    scoreRoute(column.slides,selectedId,source,s=>spineBand(lesson,column,s,practiceKey,bandSetting)),
+    [source,column,selectedId,lesson,practiceKey,bandSetting]);
+  const arriving=useRef(null);
+  const onScoreSlide=arriving.current===selectedId;
+  useEffect(()=>{if (!onScoreSlide) arriving.current=null;},[selectedId]);
+  function showScore(id) {
+    if (!id || !audioRef.current) return;
+    if (id===selectedId) {
+      audioRef.current.dispatchEvent(new Event('yardbird-score-return'));
+      return;
+    }
+    // Only the slide changes. The dock stays mounted on the same audio ref.
+    arriving.current=id;
+    selectionCallback.current(id);
+  }
+  const band=route ? {...activeBand,
+    cueWhilePaused:onScoreSlide ? false : activeBand.cueWhilePaused,
+    followScore:bar=>showScore(route.next(bar)),
+    canReturnAt:(seconds,backing)=>Boolean(route.at(seconds,backing)),
+    returnToScore:()=>{
+      const audio=audioRef.current;
+      if (audio) showScore(route.at(audio.currentTime,audio.dataset.scoreMix==='backing',audio.dataset.looping==='true'));
+    },
+  } : activeBand;
   function playChartRange(index,label,endIndex=index,vamp=false) {
     if (!band?.barTimes || !audioRef.current) return;
     const start=index==null ? band.barTimes[0] : band.barTimes[index];
@@ -268,7 +305,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
             const title = practiceKey && idea?.harmony.startsWith('montuno-') && idea.pattern === 'tones'
               ? scaleTitle(idea.harmony,practiceKey) : slide.title;
             const sheet = slide.blocks.filter(b=>['engravedExcerpt','scoreViewer','study','practice'].includes(b.type)).length === 1
-              && slide.blocks.every(b=>['engravedExcerpt','scoreViewer','study','practice','paragraph','columns'].includes(b.type));
+              && slide.blocks.every(b=>(['engravedExcerpt','scoreViewer','study','practice','paragraph','columns'].includes(b.type) || (active && band && b.type==='track')));
             const pins = mode === 'review' && active ? onPin : undefined;
             const countPins = blockId => comments.filter(comment =>
               comment.slideId === slide.id && comment.blockId === blockId && comment.status === 'open'
@@ -313,7 +350,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   }
 
   return (
-    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy) ? {...band,ref:audioRef,playChartRange,playAt:seconds=>playAt.current?.(seconds),cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band || hostedTake) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
+    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy || mappedPractice) ? {...band,ref:audioRef,playChartRange,playAt:seconds=>playAt.current?.(seconds),cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band || hostedTake) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
       <div ref={root} className="reveal" tabIndex={0} aria-label="Slide stage">
         <div className="slides">
           {chapters.map(chapter => chapter.slides.length === 1 ? renderSlide(chapter.slides[0], chapter.slides[0].title) :

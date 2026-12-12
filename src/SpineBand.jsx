@@ -1,6 +1,7 @@
+import {recordingToScore,scoreToRecording} from './recorded-score.mjs';
 import {PlaybackLine} from './PlaybackLine.jsx';
 import {matchingTime,positionLabel} from './band-position.mjs';
-import {SkipBack,Repeat2,SlidersHorizontal,X} from 'lucide-react';
+import {LocateFixed,SkipBack,Repeat2,SlidersHorizontal,X} from 'lucide-react';
 import React,{createContext,useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {PracticePlay} from './PracticePlay.jsx';
 import {sourceCycleTime} from './spine-band.mjs';
@@ -60,8 +61,9 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
   const pending=useRef(null);
   const previous=useRef(null);
 
-  const mixOffset=guide ? 0 : band.recordedScore?.bandOffset ?? 0;
-  const start=(band.staffLoop?.start ?? band.start)+mixOffset, end=(band.staffLoop?.end ?? band.end)+mixOffset;
+  const mixMap=band.recordedScore ?? band.mixMap;
+  const start=scoreToRecording(mixMap,band.staffLoop?.start ?? band.start,!guide) ?? 0;
+  const end=scoreToRecording(mixMap,band.staffLoop?.end ?? band.end,!guide);
   const range=band.staffLoop?.label ?? band.range ?? 'Backing';
   const looping=Boolean(band.staffLoop) || loop;
 
@@ -75,10 +77,11 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       const sameBacking=old?.file===band.file;
       const sameArrangement=sameBacking || old?.kind===band.kind && (['study','form-study','workshop','repertoire','chorus'].includes(band.kind) ||
         (band.kind==='scale' && old.file.replace(/-[-\d]+\.mp3$/,'')===band.file.replace(/-[-\d]+\.mp3$/,'')));
-      let at=start;
+      let at=band.fromStart && !looping ? 0 : start;
       if(sameArrangement){
         const ratio=band.kind==='study'?old.tempo/band.tempo:band.kind==='workshop'?old.scale/band.scale:1;
-        at=(pending.current?.at ?? a.currentTime)*ratio + mixOffset - (old.mixOffset ?? 0);
+        const source=recordingToScore(old.mixMap,pending.current?.at ?? a.currentTime,!old.guideActive);
+        if (source!=null) at=scoreToRecording(mixMap,source*ratio,!guide) ?? start;
       }
       const switchingVamp=Boolean(old?.staffLoop?.vamp)!==Boolean(band.staffLoop?.vamp);
       if (!sameBacking && old && !switchingVamp) {
@@ -89,7 +92,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       setError('');
     }
     a.playbackRate=rate;
-    previous.current={...band,selectedFile,mixOffset};
+    previous.current={...band,selectedFile,mixMap,guideActive:guide};
   },[src,rate,band.tempo]);
   useEffect(()=>{
     const a=audioRef.current;
@@ -198,9 +201,9 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       {end && <button className="band-loop" aria-label={'Loop '+range.toLowerCase()} title={'Loop '+range} aria-pressed={looping} onClick={toggleLoop}>
         <Repeat2 size={21}/><span>{band.staffLoop ? range : 'Loop'}</span>
       </button>}
-      <PlaybackLine audioRef={audioRef} title={band.recordings ? band.label.split(' · ')[0] : band.label} detail={detail} compactDetail={compactDetail} position={positionLabel(band,clock)}
+      <PlaybackLine audioRef={audioRef} title={!guide && band.backingTitle || (band.recordings ? band.label.split(' · ')[0] : band.label)} detail={detail} compactDetail={compactDetail} position={positionLabel(band,clock)}
         windowStart={looping?start:0} windowEnd={looping?end:undefined}/>
-      <audio ref={audioRef} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
+      <audio ref={audioRef} data-looping={looping} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=rate;if(p.play)void play();}}
         onEnded={e=>{if(looping && end){e.currentTarget.currentTime=start;void play();}}}
         onTimeUpdate={e=>setClock(e.currentTarget.currentTime)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
@@ -214,6 +217,9 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
         <button aria-pressed={guide} onClick={()=>setGuide(true)}>{band.guideLabel ?? "With sax"}</button>
         <button aria-pressed={!guide} onClick={()=>setGuide(false)}>{band.backingLabel ?? "Backing only"}</button>
       </div> : selectable && <button aria-pressed={band.bars ? writtenGuide : guide} onClick={hearScore}>Hear score</button>}
+      {band.returnToScore && <button type="button" className="band-locate" aria-label="Return to playing bar"
+        title="Return to playing bar" disabled={!band.canReturnAt(clock,!guide)}
+        onClick={band.returnToScore}><LocateFixed size={21}/></button>}
       <button type="button" className="band-options" aria-label="Playback settings" aria-haspopup="dialog"
         onClick={()=>settings.current.showModal()}><SlidersHorizontal size={21}/></button>
     </div>
@@ -221,6 +227,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       <div>
         <header><strong>{band.label}</strong><button aria-label="Close settings" onClick={()=>settings.current.close()}><X size={21}/></button></header>
         <p>{detail}</p>
+        {band.returnToScore && <p>Tap the crosshair to return to the playing bar without moving the audio.</p>}
         <p>{band.chords}{band.mixNote && guide ? " · "+band.mixNote : ""}</p>
       {band.keys?.length>1 && <PracticeStep label="Key" values={band.keys.map(([n])=>n)} current={band.key}
         onChange={setKey} previous="Lower key one semitone" next="Raise key one semitone"/>}

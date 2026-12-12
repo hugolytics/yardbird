@@ -166,7 +166,14 @@ export function spineBand(lesson,column,slide,key,setting) {
       start:first.start/speed,end:last.end/speed,scale:speed,range:'Bars '+first.number+'–'+last.number};
   }
   const cue=slide.audioCue ?? spine.cue;
-  return {...base,kind:'recording',cueWhilePaused:spine.cueWhilePaused,startWithGuide:spine.startWithGuide,recordedScore:spine.recordedScore && slide.blocks.some(b=>b.type==='keyWarmup' && b.props.phraseScore===spine.recordedScore.score || b.type==='scoreViewer' || b.type==='engravedExcerpt' && b.props.from>=spine.recordedScore.bars[0][0]) ? spine.recordedScore : undefined,guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,file:block?.type==='track' ? p.file : spine.file,rate:1,tempo:spine.tempo,keyName:spine.keyName,chords:spine.chords,
+  const map=spine.recordedScore;
+  const mapped=map && slide.blocks.some(b=>
+    (b.type==='keyWarmup' && b.props.phraseScore===map.score) ||
+    b.type==='scoreViewer' || (b.type==='engravedExcerpt' && b.props.from>=map.bars[0][0]));
+  return {...base,kind:'recording',mixMap:spine.guide && map?.backingTimes ? map : undefined,
+    cueWhilePaused:spine.cueWhilePaused,startWithGuide:spine.startWithGuide,recordedScore:mapped ? map : undefined,
+    guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,backingTitle:spine.backingTitle,
+    file:block?.type==='track' ? p.file : spine.file,rate:1,tempo:spine.tempo,keyName:spine.keyName,chords:spine.chords,
     start:cue?.start ?? p?.startAt ?? 0,end:cue?.end ?? (p?.stopAt || undefined),range:cue?.label ?? (p?.stopAt?'Listening excerpt':'Opening')};
 }
 
@@ -177,8 +184,9 @@ export function nativeTakeBand(take, phrase) {
   if (phrase && times && phrase.first >= 1 && phrase.last >= phrase.first && phrase.last < times.length)
     times=times.slice(phrase.first-1,phrase.last+1);
   const bounded=times && times!==take.barTimes;
-  return {group:take.id,kind:'recording',rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
+  return {group:take.id,kind:'recording',fromStart:take.fromStart,rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
     chords:take.description,tempo:take.tempo,barTimes:times,wholeLabel:'Whole passage',
+    chartBarNumbers:bounded && take.fromStart ? times.slice(1).map((_,i)=>phrase.first+i) : undefined,
     repeatBacking:!bounded && take.repeatBacking,start:bounded ? times[0] : take.start ?? 0,
     end:bounded ? times.at(-1) : take.end,range:bounded ? 'Bars '+phrase.first+'–'+phrase.last : take.range || 'Practice passage'};
 }
