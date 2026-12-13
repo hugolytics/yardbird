@@ -103,7 +103,7 @@ test('fresh Suno chapters keep their take across variations and reserve two bars
     const tracks=slides.flatMap(s=>s.blocks.filter(b=>b.type==='track'));
     assert.equal(tracks.length,1);
     assert.ok(tracks[0].props.continuesInChapter);
-    recordings.add(tracks[0].props.embed);
+    recordings.add(tracks[0].props.file);
     const opening=studyBars(study,'call',0);
     assert.equal((opening[0].chord.chordRoot.midi-9)%12,root);
     const trade=studyBars(study,'trade',0);

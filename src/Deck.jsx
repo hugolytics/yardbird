@@ -1,5 +1,5 @@
 import {studyBars} from './study.mjs';
-import {SongInfo} from './SongInfo.jsx';
+import {Fullscreen} from './Fullscreen.jsx';
 import {scoreRoute} from './score-route.mjs';
 import {matchingLoop} from './band-position.mjs';
 import {chartBand} from './chord-practice.mjs';
@@ -17,9 +17,7 @@ import {BandContext,SpinePlayer} from './SpineBand.jsx';
 import { scaleTitle } from './practice-ideas.mjs';
 import {LessonTour} from './LessonTour.jsx';
 import { Block } from './Blocks.jsx';
-import { SunoPlayer, LessonTrack, TakeComparison } from './LessonMedia.jsx';
-import { longSunoTakes } from './long-suno-takes.mjs';
-import { formatTime } from './Practice.jsx';
+import { LessonTrack, TakeComparison } from './LessonMedia.jsx';
 import { chaptersFor, presentationChapters, slideCoordinates } from './model.mjs';
 
 const CoverScore=React.lazy(()=>import('./ScoreViewer.jsx'));
@@ -79,20 +77,19 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   // An exercise can borrow another room's full recording on a verified
   // passage without replacing the default player on adjacent slides.
   const takes = presenting ? [...(lesson.chapterTakes?.[takeGroup] ?? []),
-    ...(currentSlide.extraTakes ?? [])] : [];
+    ...(currentSlide.extraTakes ?? [])].filter(take=>take.file) : [];
   const [pickedTake, setPickedTake] = useState(null);
   const selection = pickedTake?.group === takeGroup ? pickedTake.id : undefined;
-  const hostedTake = takes?.find(take => take.id === selection) ?? ((!localBand || (currentSlide.preferSuno && selection === undefined)) ? takes?.[0] : null);
-  const nativeTake=nativeTakeBand(hostedTake,currentSlide.takeBars);
-  const resolvedBand = nativeTake || (hostedTake ? null : localBand);
-  const longTake = !nativeTake && hostedTake && longSunoTakes[hostedTake.id];
-  const takeNotes = longTake?.notes ?? hostedTake?.description;
+  const defaultTake = takes.find(take=>take.id===currentSlide.defaultTake) ?? takes[0];
+  const selectedTake = takes.find(take=>take.id===selection) ??
+    (!localBand || (currentSlide.preferSuno && selection === undefined) ? defaultTake : null);
+  const nativeTake=nativeTakeBand(selectedTake,currentSlide.takeBars);
+  const resolvedBand = nativeTake || localBand;
   const choices = takes?.length ? [
     ...(localBand ? [{id:null,label:'Score rehearsal'}] : []),
-    ...takes.map(t=>({id:t.id,label:(localBand ? 'Suno · ' : '')+(t.label || t.title)
-      +(longSunoTakes[t.id] && !t.file ? ' · '+formatTime(longSunoTakes[t.id].seconds,0) : '')}))
+    ...takes.map(t=>({id:t.id,label:t.label || t.title}))
   ] : [];
-  const choiceIndex = choices.findIndex(t=>t.id === (hostedTake?.id ?? null));
+  const choiceIndex = choices.findIndex(t=>t.id === (selectedTake?.id ?? null));
   function pickAccompaniment(id) {
     // Staff selections are in seconds of the old recording. A new performance
     // can keep the same bar numbers but has a different clock.
@@ -115,7 +112,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     if(!mappedStudy || part.start!==0 || part.lines.length!==study.chart.length)return;
     const bars=studyBars(study,studyProps.part,0);
     return {bars,times:nativeTake.barTimes};
-  },[mappedStudy,part,study,selectedId,hostedTake?.id,studyProps?.part]);
+  },[mappedStudy,part,study,selectedId,selectedTake?.id,studyProps?.part]);
   const activeBand=resolvedBand && chartBand({...resolvedBand,layer,loopRange:currentSlide.loopRange,
     allowSynthHorn:lesson.allowSynthHorn!==false,
     scoreOffset:mappedStudy ? part.start : 0,scoreCycle:mappedStudy ? study.chart.length : undefined,
@@ -124,7 +121,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     warmup,practiceKey);
   // A staff selection changes the playback window, not the written route.
   // Resolve sibling recordings only when the chapter or performance changes.
-  const source=!hostedTake && !overview && !showingCover && activeBand?.file===localBand?.file && localBand;
+  const source=!selectedTake && !overview && !showingCover && activeBand?.file===localBand?.file && localBand;
   const route=React.useMemo(()=>source &&
     scoreRoute(column.slides,selectedId,source,s=>spineBand(lesson,column,s,practiceKey,bandSetting)),
     [source,column,selectedId,lesson,practiceKey,bandSetting]);
@@ -159,7 +156,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     if (!vamp && !band.staffLoop?.vamp) playAt.current?.(start);
   }
   useEffect(()=>setPickedLoop(null),[selectedId]);
-  const sharedTrack = !hostedTake && !band && presenting && (column.slides[nav.vertical].sharedBacking ? lesson.slides.find(s => s.id === column.slides[nav.vertical].sharedBacking) : column.slides[0])?.blocks.find(block => block.type === 'track' && block.props.continuesInChapter);
+  const sharedTrack = !selectedTake && !band && presenting && (column.slides[nav.vertical].sharedBacking ? lesson.slides.find(s => s.id === column.slides[nav.vertical].sharedBacking) : column.slides[0])?.blocks.find(block => block.type === 'track' && block.props.continuesInChapter);
   const hasDepth = chapters.some(chapter => chapter.slides.length > 1);
   const contents = lesson.slides.find(slide => slide.kind === 'contents');
   const returnSlide = useRef(null);
@@ -357,36 +354,19 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   }
 
   return (
-    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy || mappedPractice) ? {...band,ref:audioRef,playChartRange,playAt:seconds=>playAt.current?.(seconds),cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band || hostedTake) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
+    <BandContext.Provider value={band && (!nativeTake || (band.barTimes && warmup) || mappedStudy || mappedPractice) ? {...band,ref:audioRef,playChartRange,playAt:seconds=>playAt.current?.(seconds),cueAt:seconds=>cueAt.current?.(seconds)} : null}><section className={'deck-shell' + (adaptive ? ' adaptive-deck' : '') + (presenting ? ' present-deck' : '') + (!showingCover && (sharedTrack || band) ? ' has-chapter-track' : '')} aria-label="Reveal.js lesson">
       <div ref={root} className="reveal" tabIndex={0} aria-label="Slide stage">
         <div className="slides">
           {chapters.map(chapter => chapter.slides.length === 1 ? renderSlide(chapter.slides[0], chapter.slides[0].title) :
             <section key={chapter.key}>{chapter.slides.map(slide => renderSlide(slide, chapter.slides[0].title))}</section>)}
         </div>
       </div>
-      {!showingCover && (band || hostedTake) && <div className="practice-dock">
-        {!band && choices.length > 1 && <>
-          <div className="take-choices" role="group" aria-label="Choose accompaniment">
-            {choices.map(t=><button key={t.id ?? 'rehearsal'} aria-pressed={t.id===(hostedTake?.id ?? null)}
-              onClick={()=>pickAccompaniment(t.id)}>{t.label}</button>)}
-          </div>
-          <div className="compact-takes" role="group" aria-label="Choose accompaniment">
-            <button aria-label="Previous accompaniment" onClick={()=>pickAccompaniment(choices[(choiceIndex+choices.length-1)%choices.length].id)}><ArrowLeft size={18}/></button>
-            <strong aria-live="polite">{choices[choiceIndex]?.label}</strong>
-            <button aria-label="Next accompaniment" onClick={()=>pickAccompaniment(choices[(choiceIndex+1)%choices.length].id)}><ArrowRight size={18}/></button>
-          </div>
-        </>}
-        {hostedTake && !nativeTake && <aside className="chapter-track" aria-label="Suno backing for this chapter">
-          <SongInfo name={hostedTake.title} detail={hostedTake.keyLabel} notes={takeNotes}/>
-          <SunoPlayer props={{label:hostedTake.title,embed:'https://suno.com/embed/'+(longTake?.id ?? hostedTake.id),
-            original:longTake && longTake.originalSeconds>=60 && {id:hostedTake.id,seconds:longTake.originalSeconds}}} />
-        </aside>}
-      {band && <SpinePlayer key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/> }
+      {!showingCover && band && <div className="practice-dock">
+        <SpinePlayer key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/>
       </div>}
       {!showingCover && sharedTrack && <aside key={sharedTrack.id} className="chapter-track" aria-label="Backing for this chapter">
         {sharedTrack.props.cue && <p>{sharedTrack.props.cue}</p>}
-        {sharedTrack.props.embed ? <SunoPlayer props={sharedTrack.props} /> :
-          <LessonTrack props={{...sharedTrack.props,cue:''}} active={presenting} />}
+        <LessonTrack props={{...sharedTrack.props,cue:''}} active={presenting} />
       </aside>}
       <nav ref={footer} className="deck-footer" aria-label="Slide navigation">
         <div className="deck-step">
@@ -395,11 +375,12 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
           <button className="icon-control" onClick={() => step(nav.horizontal + 1, 0)} aria-label={hasDepth ? 'Next chapter' : 'Next slide'} disabled={nav.horizontal >= chapters.length - 1}><ArrowRight size={19} /></button>
         </div>
         <div className="deck-tools">
+          {presenting && <Fullscreen/>}
           {presenting && <LessonTour autoStart={autoTour} footer={footer} hasDepth={hasDepth} showHelp={contents ? selectedId===contents.id : nav.horizontal===0 && nav.vertical===0}/>}
-          {column.slides[nav.vertical].bandRoom && lesson.slides.some(s=>s.id===column.slides[nav.vertical].bandRoom) && <a className="quiet-button" href={'#/'+column.slides[nav.vertical].bandRoom}
-            onClick={event=>jump(column.slides[nav.vertical].bandRoom,event)}>Suno band</a>}
+          {column.slides[nav.vertical].bandRoom && lesson.slides.some(s=>s.id===column.slides[nav.vertical].bandRoom) && <a className="quiet-button band-room-shortcut" href={'#/'+column.slides[nav.vertical].bandRoom}
+            onClick={event=>jump(column.slides[nav.vertical].bandRoom,event)} aria-label="Suno band">Suno<span> band</span></a>}
           {column.slides[nav.vertical].keyIntro && <a className="quiet-button" href={'#/'+column.slides[nav.vertical].keyIntro}
-            onClick={event=>jump(column.slides[nav.vertical].keyIntro,event)}>Key &amp; chords</a>}
+            onClick={event=>jump(column.slides[nav.vertical].keyIntro,event)} aria-label="Key and chords">Key<span> &amp; chords</span></a>}
           {presenting && libraryHref && (!contents || selectedId===contents.id) &&
             <a className="quiet-button library-return" href={libraryHref}><ArrowLeft size={18} aria-hidden="true"/> Lessons</a>}
           {contents && selectedId !== contents.id && <a className="icon-control contents-link" href={'#/'+contents.id}

@@ -278,9 +278,6 @@ textarea { resize:vertical; }
 }
 .media-button:hover { background:#e2eadb; }
 .lesson-media iframe { width:min(100%, 740px); border:0; }
-.suno-media { display:grid; justify-items:start; gap:4px; width:min(100%, 540px); }
-.take-links { display:flex; flex-wrap:wrap; gap:0 12px; }
-.suno-media .suno-player { display:block; border:0; height:198px; width:100%; }
 .local-audio-link { display:inline-flex; align-items:center; gap:5px; font-size:14px; line-height:1.35; color:var(--muted); }
 .lesson-video iframe { width:min(100%, 660px); aspect-ratio:16/9; background:#203029; }
 .lesson-video .listen-link { margin:0; font-size:18px; }
@@ -381,7 +378,7 @@ textarea { resize:vertical; }
   .adaptive-deck .stage-practice .slide-content { gap:8px; }
 }
 @media (max-width:560px) {
-  .deck-footer .deck-tools > .quiet-button span { display:none; }
+  .deck-footer .deck-tools > .quiet-button > svg + span { display:none; }
   .deck-footer .depth-nav span { font-size:.76rem; }
   .deck-footer .depth-nav .quiet-button { padding-inline:.25rem; }
   .adaptive-deck .practice-settings label { font-size:15px; }
@@ -442,7 +439,6 @@ textarea { resize:vertical; }
 .chapter-track { border-top:1px solid var(--line); background:#f7f5ea; padding:6px clamp(16px,5vw,88px); }
 .chapter-track > * { width:min(100%, 780px); margin-inline:auto; }
 .chapter-track p { margin-block:0 4px; font-size:14px; font-weight:650; color:var(--forest); }
-.chapter-track .suno-media .suno-player { height:clamp(128px,20dvh,170px); }
 
 .lesson-library { width:min(100% - 32px, 820px); padding:clamp(20px,6vh,68px) 0; }
 .lesson-library h1 { font:590 clamp(44px,7vw,72px)/1 var(--display); letter-spacing:-.04em; margin:.6em 0 .45em; }
@@ -625,17 +621,7 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
 .present-deck .sheet-slide .stage-columns h2 { font-size:clamp(17px,1.65vw,24px); margin-bottom:2px; }
 .present-deck .sheet-slide .stage-columns p { font-size:clamp(15px,1.5vw,21px); line-height:1.28; }
 .mode-present:has(.score-first.present) .present-header nav { grid-column:-2; }
-@media (min-width:800px) {
-  .practice-dock .chapter-track:has(.suno-media) { display:flex; align-items:center; justify-content:center; gap:2vw; }
-  .practice-dock .chapter-track:has(.suno-media) > .song-info { width:min(35%,48ch); margin:0; }
-  .practice-dock .chapter-track > .suno-media { width:min(60%,780px); margin:0; }
-}
-.compact-takes { display:none; }
 @media (max-width:560px) {
-  .practice-dock > .take-choices { display:none; }
-  .compact-takes { display:flex; justify-content:space-between; align-items:center; background:#f7f5ea; border-block-start:1px solid var(--line); }
-  .compact-takes button { display:grid; place-items:center; min-width:44px; min-height:44px; border:0; color:var(--forest); background:transparent; }
-  .chapter-track .suno-media .suno-player { height:110px; }
   .present-deck .deck-footer { gap:2px; padding-inline:4px; }
   .present-deck :is(.deck-step,.deck-tools,.depth-nav) { gap:1px; }
   .present-deck .deck-step > span, .present-deck .depth-nav span { display:none; }
@@ -817,4 +803,27 @@ html[data-reader=true] .mode-present:has(.score-first.present) .present-header {
 }
 @container playback (width < 220px) {
   .playback-detail {display:none}
+}
+
+.fullscreen-help {
+  width:min(90vw,26rem); padding:1.15rem; color:var(--ink); background:var(--paper);
+  border:1px solid var(--line); border-radius:14px; text-align:left; line-height:1.45;
+}
+.fullscreen-help::backdrop { background:rgb(0 0 0 / .48); }
+.fullscreen-help header { display:flex; align-items:center; justify-content:space-between; }
+.fullscreen-help p { white-space:normal; margin:.6rem 0; }
+
+.library-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.library-heading button, .fullscreen-help button { min-height:44px; }
+.fullscreen-help ol { padding-left:1.35rem; margin:.6rem 0; white-space:normal; }
+.fullscreen-help li { margin-bottom:.4rem; }
+#root > .mode-present { padding-top:env(safe-area-inset-top); }
+
+@media (max-width:420px) {
+  .present-deck .deck-tools a.quiet-button span { display:none; }
+  .band-controls .band-mixes { flex-wrap:wrap; justify-content:center; }
+}
+@media (max-width:365px) {
+  /* Alternate takes already live in the player. Keep the chapter and key links reachable. */
+  .present-deck .deck-tools .band-room-shortcut { display:none; }
 }

@@ -1,20 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {longSunoTakes} from '../src/long-suno-takes.mjs';
-import {embedLink} from '../src/model.mjs';
+import {existsSync, readFileSync} from 'node:fs';
+import {localMedia} from '../src/model.mjs';
+import {nativeTakeBand} from '../src/spine-band.mjs';
 
-test('long practice performances replace short streams and preserve scored recordings', () => {
-  const takes = ['architect-of-extensions','montuno','montuno-solo'].flatMap(name => {
+test('the private library ships every backing and alternate as a playable asset', () => {
+  for (const name of ['project','blues-news','architect-of-extensions','montuno','montuno-solo']) {
     const {lesson} = JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url)));
-    return Object.values(lesson.chapterTakes).flat();
-  });
-  const ids = new Set();
-  for (const [original, version] of Object.entries(longSunoTakes)) {
-    assert.ok(takes.some(take => take.id === original && !take.file), original);
-    assert.ok(version.originalSeconds < 60 && version.seconds >= 240);
-    assert.ok(embedLink('https://suno.com/embed/'+version.id,'suno'));
-    assert.ok(!takes.some(take => take.id === version.id) && !ids.has(version.id));
-    ids.add(version.id);
+    const tracks = lesson.slides.flatMap(s=>s.blocks.filter(b=>b.type==='track').map(b=>b.props));
+    const takes = [...Object.values(lesson.chapterTakes ?? {}).flat(), ...lesson.slides.flatMap(s=>s.extraTakes ?? [])];
+    for (const take of takes) assert.ok(nativeTakeBand(take)?.file, take.title);
+    for (const item of [...tracks, ...takes]) {
+      assert.ok(!item.embed && localMedia(item.file), name);
+      assert.ok(existsSync(new URL('../public/'+item.file,import.meta.url)),item.file);
+    }
   }
 });

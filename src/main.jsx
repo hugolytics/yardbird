@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {  Check, ChevronDown, Circle, Play, PencilLine, RefreshCw } from 'lucide-react';
 import '@fontsource-variable/bricolage-grotesque';
+import {InstallHelp} from './Fullscreen.jsx';
 import {AccountBar} from './AccountBar.jsx';
 import 'reveal.js/reveal.css';
 import { Deck } from './Deck.jsx';
@@ -42,7 +43,7 @@ function lessonLink(id, mode = 'present', slide = '') {
 function LessonLibrary({canEdit}) {
   useEffect(() => { document.title = 'Yardbird · Lessons'; }, []);
   return <main className="app lesson-library">
-    <h1>Lessons</h1>
+    <div className="library-heading"><h1>Lessons</h1><InstallHelp/></div>
     <ul className="library-list">
       {lessons.map(({id, title, detail}) => {
         const resume = id === lessonKey ? location.hash : '';
