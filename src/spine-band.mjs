@@ -115,7 +115,7 @@ export function spineBand(lesson,column,slide,key,setting) {
     start:slide.audioCue.start,end:slide.audioCue.end,range:slide.audioCue.label};
   if (!spine) return null;
   const block=slide.blocks.find(b=>['study','idea','practice','track'].includes(b.type));
-  if (slide.listenToSource && block?.type==='track' && block.props.embed) return null;
+  if (slide.listenToSource && block?.type==='track' && block.props.file) return null;
   if(spine.concertRoot!=null)return repertoireBand(lesson,spine,slide,block,key,setting);
   const p=block?.props;
   const tempoFor=(base,options)=>setting.group===group && options.includes(setting.tempo) ? setting.tempo : base;
@@ -193,7 +193,9 @@ export function nativeTakeBand(take, phrase) {
   if (phrase && times && phrase.first >= 1 && phrase.last >= phrase.first && phrase.last < times.length)
     times=times.slice(phrase.first-1,phrase.last+1);
   const bounded=times && times!==take.barTimes;
-  return {group:take.id,kind:'recording',fromStart:take.fromStart,rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
+  const cueWhilePaused=Boolean(bounded && phrase.cue);
+  return {group:take.id,kind:'recording',fromStart:!cueWhilePaused && take.fromStart,cueWhilePaused,
+    rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
     chords:take.description,tempo:take.tempo,barTimes:times,wholeLabel:'Whole passage',
     chartBarNumbers:bounded ? times.slice(1).map((_,i)=>phrase.first+i) : take.chartBarNumbers,
     repeatBacking:!bounded && take.repeatBacking,start:bounded ? times[0] : take.start ?? 0,

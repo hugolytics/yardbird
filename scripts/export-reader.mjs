@@ -45,6 +45,8 @@ async function copyMedia() {
   }
 }
 await Promise.all(Array.from({length:8},copyMedia));
+for (const name of ['manifest.webmanifest','yardbird-180.png','yardbird-512.png'])
+  await copyFile(resolve('public',name),resolve(out,name));
 const index=resolve(out,'index.html');
 await writeFile(index,(await readFile(index,'utf8')).replace('<html lang="en">','<html lang="en" data-reader="library"'+(single?' data-collection="montuno"':'')+'>'));
 console.log('Exported '+lessons.length+' lessons and '+files.size+' media files.');

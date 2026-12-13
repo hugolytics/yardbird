@@ -111,9 +111,8 @@ export function embedLink(value, provider) {
   const url = externalLink(value);
   if (!url) return;
   const {hostname, pathname} = new URL(url);
-  const suno = hostname === 'suno.com' && /^\/embed\/[a-f0-9-]{36}$/.test(pathname);
   const youtube = hostname === 'www.youtube-nocookie.com' && /^\/embed\/[\w-]{11}$/.test(pathname);
-  return (provider === 'suno' ? suno : youtube) ? url : undefined;
+  return provider === 'youtube' && youtube ? url : undefined;
 }
 
 export function validateProject(project) {
@@ -149,6 +148,10 @@ export function validateProject(project) {
         Number.isInteger(key.semitones) && validTracks(key.tracks) && validTracks(key.slowTracks) &&
         ['major','minor'].every(mode => ['written','concert','transpose'].every(field => typeof key[mode]?.[field] === 'string'))),
       'Each practice key needs matching notation and audio.');
+  }
+  for (const takes of [...Object.values(lesson.chapterTakes ?? {}), ...lesson.slides.map(s=>s.extraTakes ?? [])]) {
+    requireValue(Array.isArray(takes) && takes.every(take=>localMedia(take?.file)),
+      'Each alternate take needs a local media file.');
   }
   for (const spine of Object.values(lesson.spineBands ?? {})) {
     const map = spine.recordedScore;
@@ -193,15 +196,12 @@ export function validateProject(project) {
         requireValue([0, 2, 4, 8].includes(block.props.countIn) && typeof block.props.cue === 'string',
           'A practice block needs a cue and a supported count-in.');
       }
-      if (['track', 'engravedExcerpt', 'scoreViewer'].includes(block.type) && !(block.type === 'track' && !block.props.file && embedLink(block.props.embed,'suno'))) {
+      if (['track', 'engravedExcerpt', 'scoreViewer'].includes(block.type)) {
         requireValue(localMedia(block.props.file) && typeof block.props.label === 'string', 'Choose a local file and add its label.');
       }
       if (block.type === 'engravedExcerpt') {
         requireValue(Number.isInteger(block.props.from) && Number.isInteger(block.props.to) &&
           block.props.from >= 1 && block.props.to >= block.props.from, 'Choose a valid MusicXML measure range.');
-      }
-      if (block.type === 'track' && block.props.embed) {
-        requireValue(embedLink(block.props.embed, 'suno'), 'Use the Suno embed address for this track.');
       }
       if (block.type === 'video' && block.props.url) {
         requireValue(embedLink(block.props.url, 'youtube'), 'Use the privacy-enhanced YouTube embed address for this video.');

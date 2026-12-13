@@ -43,6 +43,19 @@ test('each Montuno audio spine owns its source performances, including alternate
     for(const slide of column.slides){
       const b=spineBand(lesson,column,slide,0,{});
       if(slide.streamRoom){assert.equal(b,null);assert.ok(lesson.chapterTakes[slide.streamRoom].length>=1);continue;}
+      if(slide.scoreOnly){
+        assert.match(slide.id,/^montuno-compound-(one-key|one|two)$/);
+        assert.equal(b,null);
+        assert.ok(['practice','keyWarmup'].includes(slide.blocks[0].type));
+        continue;
+      }
+      if(slide.id==='montuno-workshop-score'){
+        assert.equal(b,null);
+        assert.equal(slide.blocks.length,1);
+        assert.equal(slide.blocks[0].props.file,'media/montuno-worksheet.musicxml');
+        assert.deepEqual(slide.jumps,['montuno-major-one','montuno-minor-one','montuno-compound-one']);
+        continue;
+      }
       assert.ok(existsSync(new URL('../public/'+b.file,import.meta.url)),slide.id);
       assert.ok(b.keyName && b.chords && b.end>b.start,slide.id);
       if(b.kind==='recording')for(const block of slide.blocks.filter(x=>x.type==='track'))assert.equal(block.props.file,b.file,slide.id);
@@ -83,7 +96,7 @@ test('the blues course resolves every practice key and guide to local assets and
       if(slide.sharedBacking && !spec.recordings) {
         assert.equal(b,null);
         const owner=lesson.slides.find(s=>s.id===slide.sharedBacking);
-        assert.ok(owner.blocks.some(block=>block.type==='track' && block.props.embed));
+        assert.ok(owner.blocks.some(block=>block.type==='track' && block.props.file));
         assert.ok(slide.blocks.some(block=>['keyWarmup','engravedExcerpt'].includes(block.type)));
         continue;
       }
@@ -153,7 +166,7 @@ test('four scored scale warm-ups lead to two complete groove studies and old boo
     const b=spineBand(pocket,{key:s.chapter},s,0,{});
     if(pocket.allowSynthHorn===false){
       assert.equal(b.guide,undefined);assert.ok(b.recordedScore.barFollowOnly);
-      assert.equal(b.recordedScore.melodyFile,undefined);assert.ok(s.loopRange);
+      assert.equal(b.recordedScore.melodyFile,undefined);assert.equal(s.loopRange,false);assert.equal(b.fromStart,true);
     }else assert.ok(b.guide && b.file!==b.guide && b.recordedScore.melodyFile===b.guide);
     if(s.id.endsWith('-groove')){
       const staff=s.blocks.at(-1).props;

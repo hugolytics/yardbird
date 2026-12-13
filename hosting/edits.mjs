@@ -1,3 +1,4 @@
+import {localAudioSnapshot} from './local-audio.mjs';
 import {validateProject} from '../src/model.mjs';
 import {privateHeaders} from './access.mjs';
 
@@ -18,7 +19,7 @@ export class LessonEdits {
     const seed=await base.json();
     const update=request.method==='PUT' ? await request.json().catch(()=>null) : null;
     const row=this.sql.exec('SELECT project FROM snapshot WHERE id=1').toArray()[0];
-    const current=row ? JSON.parse(row.project) : seed;
+    const current=row ? localAudioSnapshot(JSON.parse(row.project),seed) : seed;
     if(request.method!=='PUT') return json(current);
     if(!update?.project || update.project.lesson?.id!==current.lesson.id) return json({error:'Invalid lesson.'},400);
     if(update.revision!==current.revision) return json({error:'This lesson changed. Reload before saving.'},409);

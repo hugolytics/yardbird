@@ -5,7 +5,7 @@ import {keyWarmup} from '../src/key-warmup.mjs';
 import {presentationChapters,validateProject} from '../src/model.mjs';
 import {spineBand} from '../src/spine-band.mjs';
 
-for (const name of ['project','montuno','montuno-solo','blues-news']) test(name+' warm-ups have readable scores, real backings and reachable return links',()=>{
+for (const name of ['project','montuno','montuno-solo','blues-news']) test(name+' warm-ups have readable scores, backings or explicit score-only practice and reachable return links',()=>{
   const {lesson}=validateProject(JSON.parse(readFileSync(new URL('../data/'+name+'.json',import.meta.url))));
   const route=presentationChapters(lesson.slides);
   const seen=new Set();
@@ -15,7 +15,11 @@ for (const name of ['project','montuno','montuno-solo','blues-news']) test(name+
     if(!block) continue;
     seen.add(slide.id);
     const band=spineBand(lesson,column,slide,0,{});
-    if(!band) assert.ok(slide.blocks.find(b=>b.type==='track')?.props.embed || lesson.chapterTakes?.[slide.streamRoom ?? column.key]?.length,slide.id);
+    if(slide.scoreOnly) {
+      assert.equal(slide.id,'montuno-compound-one-key');
+      assert.equal(band,null);
+      assert.match(block.props.cue,/^Score only/);
+    } else if(!band) assert.ok(slide.blocks.find(b=>b.type==='track')?.props.file || lesson.chapterTakes?.[slide.streamRoom ?? column.key]?.length,slide.id);
     else {
       assert.ok(existsSync(new URL('../public/'+band.file,import.meta.url)),band.file);
       assert.ok(band.end>band.start && !band.bars,slide.id);

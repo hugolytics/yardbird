@@ -167,9 +167,9 @@ const schema = BlockNoteSchema.create({
         <EditorField label="Playing cue" value={block.props.cue} onChange={v=>field('cue',v)} />
       </div>;
     }})(),
-    track:mediaBlock('track', 'Audio track', {file:'', label:'', cue:'', embed:'', startAt:0, stopAt:0, continuesInChapter:false},
-      [['file','Local file'],['label','Track title'],['cue','Listening cue',true],['embed','Suno embed URL'],
-       ['startAt','Excerpt start in seconds'],['stopAt','Excerpt end in seconds'],['continuesInChapter','Keep Suno playing through this chapter']]),
+    track:mediaBlock('track', 'Audio track', {file:'', label:'', cue:'', startAt:0, stopAt:0, continuesInChapter:false},
+      [['file','Local file'],['label','Track title'],['cue','Listening cue',true],
+       ['startAt','Excerpt start in seconds'],['stopAt','Excerpt end in seconds'],['continuesInChapter','Keep audio playing through this chapter']]),
     video:mediaBlock('video', 'Teaching video', {label:'', url:'', cue:''},
       [['label','Video title'],['url','YouTube embed URL'],['cue','What to watch for',true]]),
     engravedExcerpt:mediaBlock('engravedExcerpt', 'MusicXML excerpt', {file:'', label:'', from:1, to:2, complete:false},
