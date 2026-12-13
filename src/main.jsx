@@ -8,6 +8,7 @@ import { Deck } from './Deck.jsx';
 import { chaptersFor } from './model.mjs';
 import {lessonCatalog} from './lesson-catalog.mjs';
 import './style.css';
+import './dark-mode.css';
 
 const LessonEditor = lazy(() => import('./Editor.jsx'));
 const sharedLibrary = document.documentElement.dataset.reader === 'library';

@@ -46,7 +46,8 @@ export function fitScore({width,height,length,density,manual}) {
 
 // A chart-backed practice take may play the same written phrase several
 // times. Keep all complete passes so selecting a loop stays in this chorus.
-export function takeBarMap(times,from,to,offset=0,cycle) {
+export function takeBarMap(times,from,to,offset=0,cycle,staff) {
+  const beats=n=>staff?.bars?.[n-1]?.beats || 4;
   const length=to-from+1;
   if (!times || !(length>0) || offset<0 || offset+length>=times.length ||
       times.some((t,i)=>!Number.isFinite(t) || (i>0 && t<=times[i-1]))) return null;
@@ -56,12 +57,12 @@ export function takeBarMap(times,from,to,offset=0,cycle) {
       const index=i%cycle-offset;
       // Preserve the boundary at the end of each shown excerpt. Bar zero
       // is never written, so following rests between visits to the phrase.
-      return [index>=0 && index<length ? from+index : 0,t,4,false];
+      return [index>=0 && index<length ? from+index : 0,t,beats(from+index),false];
     });
     return {bars,bandOffset:0,end:times.at(-1),barFollowOnly:true,straight:true};
   }
   const count=offset || (times.length-1)%length ? length : times.length-1;
-  const bars=times.slice(offset,offset+count).map((t,i)=>[from+i%length,t,4,false]);
+  const bars=times.slice(offset,offset+count).map((t,i)=>[from+i%length,t,beats(from+i%length),false]);
   return {bars,bandOffset:0,end:times[offset+count],barFollowOnly:true,straight:true};
 }
 

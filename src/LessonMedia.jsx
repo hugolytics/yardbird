@@ -1,3 +1,4 @@
+import {mountClock} from './loop-clock.mjs';
 import {SongInfo} from './SongInfo.jsx';
 import {PlaybackLine} from './PlaybackLine.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -30,26 +31,46 @@ export function SunoPlayer({props}) {
   </div>;
 }
 
-export function SourcePreview({props}) {
-  const ref = useRef(null);
-  const [loop, setLoop] = useState(false);
-  const [error,setError] = useState('');
-  const start = props.previewStart || 0;
-  const end = props.previewEnd;
-  const src=localMedia(props.file) || (/^https:\/\/audio-ssl\.itunes\.apple\.com\//.test(props.previewUrl || '') ? props.previewUrl : null);
-  if (!src) return null;
-  function playPhrase() {
-    const audio = ref.current;
-    audio.currentTime = start;
-    setLoop(true);
-    void audio.play().catch(() => setError('Tap the player to retry the excerpt.'));
+function PhrasePlayer({src,start,end,label}) {
+  const ref=useRef(null);
+  const [loop,setLoop]=useState(false);
+  const [error,setError]=useState('');
+  const bind=React.useCallback(el=>{
+    if(el)ref.current=mountClock(el,()=>{
+      ref.current?.select(null,null);
+      setLoop(false);
+      setError('This preview cannot repeat here. You can still play it once.');
+    });
+    else{ref.current?.dispose();ref.current=null;}
+  },[]);
+  const play=()=>void ref.current.play().catch(()=>setError('Tap Play to try again.'));
+  function toggle(){
+    const a=ref.current;
+    a.select(loop?null:start,loop?null:end);
+    if(!loop){a.currentTime=start;play();}
+    setLoop(!loop);
   }
   return <div className="source-preview">
-    <audio ref={ref} controls preload="metadata" data-lesson-audio src={src} aria-label={props.label}
+    <PracticePlay audioRef={ref} label={'Play '+label} onStart={play}/>
+    <PlaybackLine audioRef={ref} title={label} windowStart={loop?start:0} windowEnd={loop?end:undefined}/>
+    <audio ref={bind} data-lesson-audio src={src} hidden preload="metadata" aria-label={label}
+      onPlay={event=>{interruptTransport();pauseLessonAudio(event.currentTarget);}}/>
+    <button className="media-button" aria-pressed={loop} onClick={toggle}>{loop?'Release loop':'Loop the piano phrase'}</button>
+    {error && <p role="status">{error}</p>}
+  </div>;
+}
+
+export function SourcePreview({props}) {
+  const [error,setError]=useState('');
+  const start=props.previewStart || 0;
+  const end=props.previewEnd;
+  const src=localMedia(props.file) || (/^https:\/\/audio-ssl\.itunes\.apple\.com\//.test(props.previewUrl || '') ? props.previewUrl : null);
+  if (!src) return null;
+  if(end>start)return <PhrasePlayer key={src} src={src} start={start} end={end} label={props.label}/>;
+  return <div className="source-preview">
+    <audio controls preload="metadata" data-lesson-audio src={src} aria-label={props.label}
       onPlay={event=>{interruptTransport();pauseLessonAudio(event.currentTarget);}}
-      onTimeUpdate={({currentTarget:a})=>{if(loop && !a.seeking && !a.paused && a.currentTime>=end) a.currentTime=start;}}
       onError={()=>setError('The recording could not load. Check your connection and retry.')} />
-    {end > start && <button className="media-button" aria-pressed={loop} onClick={()=>loop ? setLoop(false) : playPhrase()}>{loop?'Release loop':'Loop the piano phrase'}</button>}
     {error && <p role="status">{error}</p>}
   </div>;
 }

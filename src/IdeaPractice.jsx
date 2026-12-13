@@ -34,6 +34,14 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
     number:i+1,start:i*4*beat,end:(i+1)*4*beat,
     notes:notes.map(n=>({start:(i*4+playedBeat(n))*beat,end:(i*4+playedBeat(n)+playedLength(n))*beat})),
   })),[bars,beat]);
+  if (shared?.guideTimes) {
+    const times=shared.guideTimes;
+    for (const [i,m] of measures.entries()){
+      const unit=(times[i+1]-times[i])/4;
+      m.start=times[i]-times[0];m.end=times[i+1]-times[0];
+      m.notes=bars[i].notes.map(n=>({start:m.start+n.beat*unit,end:m.start+(n.beat+n.length)*unit}));
+    }
+  }
   const clock=useBandClock(active,measures);
   function stop() {
     transport.current?.();

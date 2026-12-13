@@ -1,3 +1,4 @@
+import {studyBars} from './study.mjs';
 import {SongInfo} from './SongInfo.jsx';
 import {scoreRoute} from './score-route.mjs';
 import {matchingLoop} from './band-position.mjs';
@@ -106,11 +107,16 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const studyProps=currentSlide.blocks.find(b=>b.type==='study')?.props;
   const study=lesson.studies?.[studyProps?.piece];
   const part=study?.parts[studyProps?.part];
-  const mappedPractice=nativeTake?.fromStart && nativeTake.barTimes &&
+  const mappedPractice=nativeTake?.barTimes &&
     currentSlide.blocks.some(b=>b.type==='practice' && b.props.to-b.props.from+1===nativeTake.barTimes.length-1);
   const mappedStudy=nativeTake?.barTimes && part && !study.referenceRecording &&
     (nativeTake.barTimes.length-1)%study.chart.length===0;
-  const activeBand=resolvedBand && chartBand({...resolvedBand,loopRange:currentSlide.loopRange,
+  const layer=React.useMemo(()=>{
+    if(!mappedStudy || part.start!==0 || part.lines.length!==study.chart.length)return;
+    const bars=studyBars(study,studyProps.part,0);
+    return {bars,times:nativeTake.barTimes};
+  },[mappedStudy,part,study,selectedId,hostedTake?.id,studyProps?.part]);
+  const activeBand=resolvedBand && chartBand({...resolvedBand,layer,loopRange:currentSlide.loopRange,
     allowSynthHorn:lesson.allowSynthHorn!==false,
     scoreOffset:mappedStudy ? part.start : 0,scoreCycle:mappedStudy ? study.chart.length : undefined,
     staffLoop:pickedLoop?.scope===loopScope ? pickedLoop : null,
@@ -149,7 +155,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     const start=index==null ? band.barTimes[0] : band.barTimes[index];
     const end=index==null ? band.barTimes.at(-1) : band.barTimes[endIndex+1];
     if (!(end>start)) return;
-    band.setStaffLoop({index,endIndex,vamp,start,end,label:index==null?(band.wholeLabel ?? 'Whole chorus'):label ?? 'Bar '+(index+1)});
+    flushSync(()=>band.setStaffLoop({index,endIndex,vamp,start,end,label:index==null?(band.wholeLabel ?? 'Whole chorus'):label ?? 'Bar '+(index+1)}));
     if (!vamp && !band.staffLoop?.vamp) playAt.current?.(start);
   }
   useEffect(()=>setPickedLoop(null),[selectedId]);
@@ -304,8 +310,9 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
             const idea = slide.blocks.find(block => block.type === 'idea')?.props;
             const title = practiceKey && idea?.harmony.startsWith('montuno-') && idea.pattern === 'tones'
               ? scaleTitle(idea.harmony,practiceKey) : slide.title;
+            // Reveal owns present/past/future. React must not rewrite this class on activation.
             const sheet = slide.blocks.filter(b=>['engravedExcerpt','scoreViewer','study','practice'].includes(b.type)).length === 1
-              && slide.blocks.every(b=>(['engravedExcerpt','scoreViewer','study','practice','paragraph','columns'].includes(b.type) || (active && band && b.type==='track')));
+              && slide.blocks.every(b=>(['engravedExcerpt','scoreViewer','study','practice','paragraph','columns'].includes(b.type) || b.type==='track'));
             const pins = mode === 'review' && active ? onPin : undefined;
             const countPins = blockId => comments.filter(comment =>
               comment.slideId === slide.id && comment.blockId === blockId && comment.status === 'open'
@@ -324,7 +331,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
                     ? (active && block.id===recordings[0]?.id ? <TakeComparison key={block.id} tracks={recordings} notes={slide.takeNotes} /> : null)
                     : active && band && block.type==='track' ? <PracticeCue key={block.id} cue={block.props.cue}/> : <Block key={block.id} block={block} lesson={lesson} active={active && !edit && !overview} visible={active && !overview}
                     onPin={pins} countPins={countPins} selected={selectedPin} preview={edit}
-                    practiceKey={slide.streamRoom ? 0 : practiceKey} setPracticeKey={setPracticeKey} streamPractice={Boolean(slide.streamRoom)} />)}
+                    practiceKey={slide.streamRoom ? 0 : practiceKey} setPracticeKey={setPracticeKey} streamPractice={Boolean(slide.streamRoom || slide.scoreOnly)} />)}
                   {slide.jumps?.length>0 && <nav aria-label="Practice sections" className="section-shortcuts">
                     {slide.jumps.map(id=>{
                       const other=lesson.linkedSlides?.[id];
@@ -372,7 +379,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
         {hostedTake && !nativeTake && <aside className="chapter-track" aria-label="Suno backing for this chapter">
           <SongInfo name={hostedTake.title} detail={hostedTake.keyLabel} notes={takeNotes}/>
           <SunoPlayer props={{label:hostedTake.title,embed:'https://suno.com/embed/'+(longTake?.id ?? hostedTake.id),
-            original:longTake && {id:hostedTake.id,seconds:longTake.originalSeconds}}} />
+            original:longTake && longTake.originalSeconds>=60 && {id:hostedTake.id,seconds:longTake.originalSeconds}}} />
         </aside>}
       {band && <SpinePlayer key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/> }
       </div>}

@@ -1,0 +1,123 @@
+/* System appearance is live even during playback. Art, video and embedded
+   players keep their original colours. Print always uses the light sheet. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #f3efe3;
+    --forest: #a4e1bc;
+    --muted: #becac2;
+    --paper: #141d1b;
+    --line: #40514b;
+    --accent: #ffb282;
+    --soft: #293f37;
+    --panel: #1d2b27;
+    --staff-paper: #101714;
+    --control-edge: #748e81;
+    color: var(--ink);
+    background-color: var(--paper);
+  }
+
+  :root :is(button,input,a,textarea,select,summary,[tabindex]):focus-visible { outline-color: var(--accent); }
+  .yardbird-brand img { background: var(--ink); border-radius: 6px; }
+  .app-header, .deck-shell, .deck-shell:fullscreen, .deck-footer,
+  .chapter-track, .spine-band.chapter-track, .take-choices, .compact-takes,
+  .record-mark, .editor-panel, .review-panel, .block-form {
+    background-color: var(--panel);
+    border-color: var(--line);
+  }
+  .stage-columns > div, .depth-list, .warmup-form span, .engraving-cues > div {
+    border-color: var(--line);
+  }
+  .slide-list button:hover, .slide-list button[aria-current="step"],
+  .media-button:hover, .playback-options .practice-step button,
+  .band-controls .band-loop:not(.practice-play), .band-controls .band-mixes,
+  .transport-actions button:hover:not(:disabled), .transport-actions button[aria-pressed=true],
+  .score-measure:is([data-phase=play],[data-phase=call]),
+  .engraving-cues > div[data-phase=play], .chorus-grid .current {
+    background-color: var(--soft);
+    border-color: var(--forest);
+  }
+  .score-measure[data-phase=answer], .app-notice {
+    color: var(--ink);
+    background-color: #432d22;
+    border-color: var(--accent);
+  }
+  .deck-step > span span, .local-indicator, .local-tag, .slide-number, .transport-clock,
+  .block-form-title, .add-menu summary, .pin-label, .resolution, .measure-label > span:first-child,
+  .driver-popover.yardbird-tour :is(.driver-popover-close-btn, .driver-popover-progress-text) {
+    color: var(--muted);
+  }
+  .error, .slide-arrange button:last-child:hover:not(:disabled) { color: #ffab99; }
+
+  .editor-panel .bn-container {
+    --bn-colors-editor-background: var(--panel);
+    --bn-colors-editor-text: var(--ink);
+    --bn-colors-menu-background: var(--panel);
+    --bn-colors-menu-text: var(--ink);
+    --bn-colors-hovered-background: var(--soft);
+    --bn-colors-hovered-text: var(--ink);
+  }
+  .field > :is(input,textarea,select), .lesson-picker select, .invite-dialog input,
+  .compact-slide-list select, .practice-settings select, .band-controls select,
+  .warmup-form button, .media-button, .measure-label > button, .pin-button {
+    color: var(--ink);
+    border-color: var(--control-edge);
+    background-color: var(--panel);
+  }
+
+  .brand-mark, .solid-button, .transport-actions .play-button,
+  .band-controls .practice-play, .local-recording .practice-play,
+  .take-choices button[aria-pressed=true], .warmup-form button[aria-pressed=true],
+  .band-controls button:not(.practice-play)[aria-pressed=true],
+  .playback-options .practice-step button[aria-pressed=true],
+  .band-mixes button[aria-pressed=true], .driver-popover.yardbird-tour .driver-popover-next-btn {
+    background-color: var(--forest);
+    color: var(--paper);
+    border-color: var(--forest);
+  }
+  .solid-button:hover:not(:disabled), .transport-actions .play-button:hover:not(:disabled) {
+    background-color: #c3f4d3;
+  }
+  .spine-band .playback-options p { color: var(--ink); }
+  .progress-rail { background-color: var(--line); }
+  .progress-rail > div, .present-deck .practice-steps li::before { background-color: var(--accent); }
+  .playback-line input {
+    background-image: linear-gradient(to right, var(--accent) var(--progress), var(--control-edge) var(--progress));
+  }
+  .playback-line input::-webkit-slider-thumb { background-color: var(--accent); }
+  .playback-line input::-moz-range-thumb { background-color: var(--accent); }
+
+  /* Verovio references glyphs with <use>. Set their colour on the score,
+     preserving hollow notes, transparent hit areas and engraved stroke widths. */
+  .engraved-excerpt, .staff-frame, .score-viewport {
+    color: var(--ink);
+    border-color: var(--line);
+    background-color: var(--staff-paper);
+  }
+  /* Older flat black-on-transparent notation cannot inherit the SVG fill. */
+  .notation-paper, .edit-score-strip { background-color: #becac2; }
+  .score-toolbar { background-color: var(--panel); }
+  :root .staff-frame .score-toolbar button.piano-part:not([aria-pressed=true]) {
+    background-color: var(--soft);
+    color: var(--forest);
+  }
+  @media (hover:hover) {
+    :root .staff-frame .score-toolbar button:hover:not(:disabled,[aria-pressed=true]) {
+      background-color: var(--soft);
+    }
+  }
+  .score-viewport svg, .engraving svg { color: var(--ink); fill: currentColor; }
+  .score-viewport g.measure.is-playing .staff > path { color: var(--forest); }
+  .score-viewport .loop-measure .measure-hit, .score-viewport[data-picking] g.measure:hover .measure-hit {
+    fill: #57f4ae;
+    fill-opacity: .22;
+  }
+  .staff-frame .score-cursor, .engraving .sounding-note .stem path {
+    stroke: var(--accent) !important;
+  }
+  :root :is(.score-viewport,.engraving) .sounding-note,
+  :root :is(.score-viewport,.engraving) .sounding-note :is(use,path:not([fill=none])) {
+    color: var(--accent);
+    fill: var(--accent) !important;
+  }
+}

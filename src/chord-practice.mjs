@@ -37,7 +37,7 @@ export function validVamp(vamp) {
 export function timedChart(band,slotCount) {
   if (!slotCount || !validGrid(band?.barTimes)) return false;
   const intervals=band.barTimes.length-1;
-  return intervals===slotCount || Boolean(band.repeatBacking && intervals%slotCount===0);
+  return intervals===slotCount || Boolean((band.repeatBacking || band.fromStart) && intervals%slotCount===0);
 }
 
 // A chart loop is stored by slot so a new recording can bring its own timing.

@@ -1,3 +1,7 @@
+import {mountClock} from './loop-clock.mjs';
+import {playPianoNote,preloadPiano,chooseVoice,voice} from './piano.mjs';
+import {locate} from './follow.mjs';
+import {KeyboardPreview} from './KeyboardPreview.jsx';
 import {recordingToScore,scoreToRecording} from './recorded-score.mjs';
 import {PlaybackLine} from './PlaybackLine.jsx';
 import {matchingTime,positionLabel} from './band-position.mjs';
@@ -33,7 +37,7 @@ export function useBandClock(active,measures,repeatChorus=false) {
           if(band.kind==='scale' && duration) t=(t%duration+duration)%duration;
         }
         const bar=current.current.find(m=>m.start<=t && t<m.end);
-        setPosition(bar?{trackTime:t,bar:bar.number,phase:'play',soundsScore:a.dataset.soundsScore==='true' && !a.muted && a.volume>0}:null);
+        setPosition(bar?{trackTime:t,bar:bar.number,phase:'play',soundsScore:(a.dataset.layer==='on' && (a.dataset.keys!=='Trade' || locate(band,a.currentTime)?.n<4)) || a.dataset.soundsScore==='true' && !a.muted && a.volume>0}:null);
       } else setPosition(null);
       frame=requestAnimationFrame(tick);
     }
@@ -52,11 +56,19 @@ function PracticeStep({label,values,current,onChange,previous,next}) {
 export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,cueAt,takes,takeIndex,onTake}) {
   const [loop,setLoop]=useState(Boolean(band.loopRange));
   const [clock,setClock]=useState(0);
+  const [instrument,setInstrument]=useState(voice);
+  const [mix,setMix]=useState('Band');
+  const [keysMode,setKeysMode]=useState('Band');
+  useEffect(()=>{if(!band.guideTimes)setKeysMode('Band');},[Boolean(band.guideTimes)]);
   const [speed,setSpeed]=useState(1);
-  const rate=band.rate*speed;
+  const rate=band.rate*(band.guideTimes?1:speed);
   const [error,setError]=useState('');
   const [guide,setGuide]=useState(Boolean(band.startWithGuide));
   const [writtenGuide,setWrittenGuide]=useState(false);
+  const bindAudio=React.useCallback(el=>{
+    if(el)audioRef.current=mountClock(el,setError);
+    else {audioRef.current?.dispose();audioRef.current=null;}
+  },[audioRef]);
   const context=useRef(null);
   const pending=useRef(null);
   const previous=useRef(null);
@@ -66,6 +78,7 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
   const end=scoreToRecording(mixMap,band.staffLoop?.end ?? band.end,!guide);
   const range=band.staffLoop?.label ?? band.range ?? 'Backing';
   const looping=Boolean(band.staffLoop) || loop;
+  useLayoutEffect(()=>{if(band.staffLoop)setLoop(false);},[band.staffLoop]);
 
   const selectedFile=guide && band.guide ? band.guide : band.file;
   const src=localMedia(selectedFile);
@@ -102,15 +115,21 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
     const a=audioRef.current;
     return ()=>{a.pause();};
   },[]);
-  useEffect(()=>{
-    if(!looping || !end) return;
-    const a=audioRef.current;
-    const wrap=()=>{if(!pending.current && !a.seeking && !a.paused && (a.currentTime>=end || a.currentTime<start-.04))a.currentTime=start;};
-    let frame;
-    function tick(){wrap();frame=requestAnimationFrame(tick);}
-    tick();return ()=>cancelAnimationFrame(frame);
+  useLayoutEffect(()=>{
+    audioRef.current.select(looping ? start:null,looping ? end:null);
   },[looping,start,end,src]);
-  const play=()=>audioRef.current.play().catch(e=>{if(e.name!=='AbortError')setError('Tap Play in the audio controls to start.');});
+  useEffect(()=>{
+    if(looping || !band.guideTimes)return;
+    const a=audioRef.current;
+    function finish(){
+      if(a.dataset.keys && a.dataset.keys!=='Band' && !a.paused && a.currentTime>=(band.timeline?.at(-1) ?? end)){
+        a.pause();a.currentTime=start;
+      }
+    }
+    a.addEventListener('timeupdate',finish);
+    return ()=>a.removeEventListener('timeupdate',finish);
+  },[looping,start,end,src,band.guideTimes,band.timeline]);
+  const play=()=>audioRef.current.play().catch(e=>{if(e.name!=='AbortError')setError(e.message || 'Tap Play in the audio controls to start.');});
   // The recorded band supplies the clock. Add the written line only when requested.
   useEffect(()=>{
     const ctx=context.current;
@@ -135,12 +154,8 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
         if(last===null || t<last || t-last>.25)last=t-.025;
         if(pos>=0 && t<total)for(const e of events){
           if(e.at<=last || e.at>t)continue;
-          const source=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
-          source.type='triangle';source.frequency.value=440*2**((e.midi-69)/12);
-          gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(e.peak,now+.012);
-          gain.gain.exponentialRampToValueAtTime(.0001,now+Math.max(.03,e.duration*.96));
-          source.connect(gain).connect(ctx.destination);source.start();source.stop(now+e.duration);
-          voices.add(source);source.onended=()=>{voices.delete(source);source.disconnect();gain.disconnect();};
+          const source=playPianoNote(ctx,e.midi,e.duration,e.peak*4);
+          voices.add(source);source.addEventListener('ended',()=>voices.delete(source));
         }
         last=t;
       }
@@ -149,12 +164,14 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
     tick();return ()=>{cancelAnimationFrame(frame);silence();};
   },[writtenGuide,src,band.blockId,band.start,band.tempo]);
   useEffect(()=>()=>{void context.current?.close();},[]);
-  function hearScore(){
+  async function hearScore(){
     const enable=band.bars ? !writtenGuide : !guide;
     if(band.bars){
       if(enable){
         context.current??=new AudioContext();
-        void context.current.resume().catch(()=>setError('Tap Hear score again to enable the guide.'));
+        try{await Promise.all([context.current.resume(),preloadPiano()]);}
+        catch{setError('Could not load the piano.');return;}
+        if(!audioRef.current)return;
       }
       setWrittenGuide(enable);
     } else setGuide(enable);
@@ -189,6 +206,14 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
   const detail=[band.keyName,tempo].filter(Boolean).join(' · ');
   const writtenKey=band.keyName?.match(/alto [^·]+/i)?.[0].trim();
   const compactDetail=[writtenKey,tempo].filter(Boolean).join(' · ');
+  const canMix=band.layer && (looping || rate===1);
+  useLayoutEffect(()=>{
+    const a=audioRef.current;
+    if(band.guideTimes)return;
+    a.setGuide(canMix ? band.layer : undefined);
+    setMix('Band');
+    return ()=>a.setGuide(undefined);
+  },[band.layer,instrument,Boolean(canMix),src,band.guideTimes]);
   function toggleLoop(){
     if (band.staffLoop) band.setStaffLoop(null);
     if (!looping && (audioRef.current.currentTime<start || audioRef.current.currentTime>=end)) audioRef.current.currentTime=start;
@@ -201,18 +226,26 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
       {end && <button className="band-loop" aria-label={'Loop '+range.toLowerCase()} title={'Loop '+range} aria-pressed={looping} onClick={toggleLoop}>
         <Repeat2 size={21}/><span>{band.staffLoop ? range : 'Loop'}</span>
       </button>}
-      <PlaybackLine audioRef={audioRef} title={!guide && band.backingTitle || (band.recordings ? band.label.split(' · ')[0] : band.label)} detail={detail} compactDetail={compactDetail} position={positionLabel(band,clock)}
-        windowStart={looping?start:0} windowEnd={looping?end:undefined}/>
-      <audio ref={audioRef} data-looping={looping} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
+      <PlaybackLine audioRef={audioRef} title={!guide && band.backingTitle || (band.recordings ? band.label.split(' · ')[0] : band.label)} detail={detail} compactDetail={compactDetail} position={band.timeline && keysMode==='Trade' && locate(band,clock) ? (locate(band,clock).n<4?'Listen':'Your turn')+' · '+(locate(band,clock).n+1) : positionLabel(band,clock)}
+        windowStart={looping || (band.guideTimes && keysMode!=='Band') ? start:0} windowEnd={looping ? end : (band.guideTimes && keysMode!=='Band') ? band.timeline?.at(-1) ?? end : undefined}/>
+      <audio ref={bindAudio} data-looping={looping} data-sounds-score={Boolean((band.bars && writtenGuide && context.current?.state==='running') || (guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=rate;if(p.play)void play();}}
-        onEnded={e=>{if(looping && end){e.currentTarget.currentTime=start;void play();}}}
-        onTimeUpdate={e=>setClock(e.currentTarget.currentTime)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
+
+        onTimeUpdate={e=>setClock(audioRef.current?.currentTime??0)} onPlay={e=>{interruptTransport();pauseLessonAudio(e.currentTarget);}} onError={()=>setError('Could not open this local recording.')} />
       {takes.length>1 && <div className="band-mixes" role="group" aria-label="Choose accompaniment">
         {takes.map((take,i)=><button key={take.id ?? 'default'} aria-pressed={takeIndex===i}
           onClick={()=>onTake(take.id)}>{take.label}</button>)}
       </div>}
       {band.recordings?.length>1 && <div className="band-mixes" role="group" aria-label="Relay recordings">{band.recordings.map(take=>
         <button key={take.file} aria-pressed={band.file===take.file} onClick={()=>setRecording(take.file)}>{take.label}</button>)}</div>}
+      {canMix && <div className="band-mixes score-mix" role="group" aria-label="Score and backing">
+        {['Band','Notes','Both'].map(value=><button type="button" key={value} aria-pressed={mix===value}
+          onClick={()=>{
+            setMix(value);setError('');interruptTransport();
+            void audioRef.current.mix(value).catch(()=>{setError('Could not open the written part.');setMix('Band');});
+          }}>{value}</button>)}
+      </div>}
+      {band.guideTimes && band.bars && <KeyboardPreview key={instrument} onMode={setKeysMode} {...{band,audioRef,playAt}}/>}
       {hasMix ? <div className="band-mixes" role="group" aria-label="Étude recording">
         <button aria-pressed={guide} onClick={()=>setGuide(true)}>{band.guideLabel ?? "With sax"}</button>
         <button aria-pressed={!guide} onClick={()=>setGuide(false)}>{band.backingLabel ?? "Backing only"}</button>
@@ -226,7 +259,13 @@ export function SpinePlayer({band,audioRef,setKey,setTempo,setRecording,playAt,c
     <dialog ref={settings} className="playback-options" aria-label="Playback settings" onClick={e=>{if(e.target===settings.current)settings.current.close();}}>
       <div>
         <header><strong>{band.label}</strong><button aria-label="Close settings" onClick={()=>settings.current.close()}><X size={21}/></button></header>
-        <p>{detail}</p>
+        <div className="practice-step" role="group" aria-label="Score sound">
+          <strong>Score sound</strong>
+          {['Vibes','Piano'].map(v=><button type="button" key={v} aria-pressed={instrument===v} onClick={()=>{
+            chooseVoice(v);setInstrument(v);setWrittenGuide(false);setKeysMode('Band');
+            void preloadPiano().catch(()=>setError('Could not load the instrument.'));
+          }}>{v}</button>)}
+        </div><p>{detail}</p><small><a href="./media/grand-credits.txt" target="_blank" rel="noreferrer">Instrument credits · Versilian and Alexander Holm</a></small>
         {band.returnToScore && <p>Tap the crosshair to return to the playing bar without moving the audio.</p>}
         <p>{band.chords}{band.mixNote && guide ? " · "+band.mixNote : ""}</p>
       {band.keys?.length>1 && <PracticeStep label="Key" values={band.keys.map(([n])=>n)} current={band.key}

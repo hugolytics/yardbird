@@ -1,0 +1,39 @@
+.staff-frame .score-toolbar button.piano-part {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  color:var(--forest);
+  background:#e2eadb;
+  font-size:12px;
+  line-height:1;
+  font-weight:650;
+}
+.staff-frame .score-toolbar .piano-part[aria-pressed=true] {
+  background:var(--forest);
+  color:var(--paper);
+}
+/* Standalone scales need the line height of their single system. */
+.staff-frame:not([data-rail]):has(>.score-toolbar>.piano-part:only-child) {padding-inline-end:48px;}
+.staff-frame:not([data-rail])>.score-toolbar:has(>.piano-part:only-child) {
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  border:0;
+}
+.staff-frame .score-toolbar button.staff-loop-toggle{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.staff-frame .score-toolbar .loop-caption{font-size:12px;line-height:1;font-weight:650}
+.staff-frame .score-toolbar .piano-part{line-height:1.04;gap:1px}
+:root .staff-frame .score-viewport g.note.sounding-note .notehead use {
+  fill:#cf3024 !important;
+  color:#cf3024 !important;
+  stroke:#cf3024 !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root .staff-frame .score-viewport g.note.sounding-note .notehead use {
+    fill:#ff7468 !important;
+    color:#ff7468 !important;
+    stroke:#ff7468 !important;
+  }
+}

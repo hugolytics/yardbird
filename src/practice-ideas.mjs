@@ -198,7 +198,7 @@ export function chartText(bars,field) {
   return bars.map(bar=>bar.chord[field]).filter((chord,i,all)=>!i || chord!==all[i-1]).join(' → ');
 }
 export function ideaScore(bars) {
-  const kinds = {'':'major','maj7':'major-seventh','sus4':'suspended-fourth','m7':'minor-seventh','7':'dominant','6':'major-sixth','m':'minor','7♭9':'dominant'};
+  const kinds = {bass:'other','':'major','maj7':'major-seventh','sus4':'suspended-fourth','m7':'minor-seventh','7':'dominant','6':'major-sixth','m':'minor','7♭9':'dominant'};
   const measures = bars.map(({chord,notes},index)=>{
     const root = chord?.chordRoot;
     const harmony = !root ? '' : '<harmony><root><root-step>'+root.letter+'</root-step><root-alter>'+root.alter+'</root-alter></root><kind text="'+chord.suffix+'">'+kinds[chord.suffix]+'</kind>'+

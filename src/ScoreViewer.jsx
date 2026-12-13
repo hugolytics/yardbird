@@ -1,3 +1,6 @@
+import {flushSync} from 'react-dom';
+import {usePianoPart} from './hear-part.jsx';
+import {locate} from './follow.mjs';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Minus, Plus, ScanLine, X } from 'lucide-react';
 import { localMedia } from './model.mjs';
@@ -117,9 +120,11 @@ function reflowScore(xml, from, to, bars, rows, practice, labels, generated) {
 // the audio event map to be a useful place to start playing.
 function readStaff(xml,from,to) {
   const part=new DOMParser().parseFromString(xml,'application/xml').querySelector('score-partwise > part');
-  let divisions=1;
+  let divisions=1,meter=4;
   const bars=Array.from(part?.querySelectorAll(':scope > measure') ?? [], measure=>{
     divisions=Number(measure.querySelector('attributes > divisions')?.textContent ?? divisions);
+    const time=measure.querySelector('attributes > time');
+    if(time)meter=Number(time.querySelector('beats')?.textContent)*4/Number(time.querySelector('beat-type')?.textContent) || meter;
     let beats=0, notes=0, rests=0;
     const events=Array.from(measure.querySelectorAll(':scope > note'),note=>{
       const rest=Boolean(note.querySelector('rest'));
@@ -128,7 +133,7 @@ function readStaff(xml,from,to) {
       return attack;
     });
     const density=events.length+measure.querySelectorAll('accidental,tuplet[type="start"]').length*.6;
-    return {events,beats,density};
+    return {events,beats:beats||meter,density};
   });
   const excerpt=bars.slice(from-1,to);
   return {bars,density:excerpt.reduce((sum,b)=>sum+b.density,0)/(excerpt.length || 1)};
@@ -159,7 +164,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       // Only a fixed stage has a height independent of its own SVG.
       const fixed=box.closest('.sheet-slide,.score-room,.lesson-media-dialog');
       const available=fixed && height>0 ? height : complete ? 520 : 310;
-      const rail=fixed && available>=300 && width>=520;
+      const rail=fixed && available>=344 && width>=520;
       const w=Math.round(width)-(rail ? 48 : 0), h=Math.round(available)-(rail ? 0 : 44);
       box.toggleAttribute('data-rail',Boolean(rail));
       setSize(old=>old.width===w && old.height===h ? old : {width:w,height:h});
@@ -211,18 +216,11 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
 
   const band = useContext(BandContext);
   const takeMap=useMemo(()=>measures.length && band?.barTimes ?
-    takeBarMap(band.barTimes,from,to,band.scoreOffset,band.scoreCycle) : null,[measures.length,band?.barTimes,from,to,band?.scoreOffset,band?.scoreCycle]);
+    takeBarMap(band.barTimes,from,to,band.scoreOffset,band.scoreCycle,staff) : null,[staff,measures.length,band?.barTimes,from,to,band?.scoreOffset,band?.scoreCycle]);
   const map = band?.recordedScore?.score === (file || 'inline-changes') ? band.recordedScore : takeMap;
   const [cursor,setCursor]=useState(null);
   const hold=useRef(null);
   const suppressClick=useRef(false);
-  const [hint,setHint]=useState('');
-  useEffect(()=>{
-    if (!cursor) {setHint('');return;}
-    const timer=setTimeout(()=>setHint(''),3500);
-    return ()=>clearTimeout(timer);
-  },[cursor]);
-
   const beats = useMemo(() => map && source ? scoreNoteBeats(source.xml,!map.straight) : null,[map,source]);
   const [following, setFollowing] = useState(null);
   const followScore=useRef(null);
@@ -244,7 +242,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         playingHere=true;
         const {bar,beat} = moment;
         let note=-1;
-        if (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly) {
+        if (audio.dataset.layer==='on' || (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly)) {
           note=map.noteEvents ? (map.noteEvents[bar]?.find(([on,off])=>audio.currentTime>=on && audio.currentTime<off)?.[2] ?? -1)
             : beats[bar-1]?.findIndex(n=>n.start<=beat && beat<n.end) ?? -1;
         }
@@ -294,12 +292,20 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   useEffect(() => {
     if (!canLoop) {setPick(null);setLoopError('');}
   }, [canLoop]);
-  const followingBar=map ? following?.bar : position?.bar;
+  const piano=usePianoPart({source,from,to,transpose,measures,band});
+  const followingBar=piano.event?.bar ?? (map ? following?.bar : position?.bar);
+  useEffect(()=>{
+    if (piano.event?.bar) setAnchor(piano.event.bar);
+  },[piano.event?.bar]);
   const focusBar=pick ? anchor : followingBar ?? anchor;
   function intervalFor(first,last) {
     const audio=band.ref.current;
     const backing=audio.dataset.scoreMix==='backing';
     if (map) return recordedLoop(map,first,last,recordingToScore(map,audio.currentTime,backing) ?? map.bars[0][1]);
+    if (band.timeline) {
+      const o=locate(band,audio.currentTime)?.origin ?? 0;
+      return {start:band.timeline[o+first-1],end:band.timeline[o+last]};
+    }
     const a=measures.find(m=>m.number===first),b=measures.find(m=>m.number===last);
     if (!a || !b) return;
     if (band.kind==='chorus') return {start:a.start,end:b.end};
@@ -315,7 +321,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     const backing=audio.dataset.scoreMix==='backing';
     const interval=intervalFor(first,last);
     if (!interval) {setLoopError('Choose bars in the same pass of the score.');setPick({});return;}
-    band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last});
+    flushSync(()=>band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last}));
     band.playAt(scoreToRecording(map,interval.start,backing));
     setAnchor(first);setPick(null);
   }
@@ -365,8 +371,6 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     }
     band.cueAt(at);
     setCursor({bar,index,at,when:now});
-    setHint(action==='touch' ? 'Double-tap to play · Hold and drag to loop' :
-      action ? 'Double-click to play · Drag across bars to loop' : 'Press Enter to play');
   }
   function activateGrip(grip) {
     const box=host.current;
@@ -442,11 +446,11 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       const measure = measures.find(item => item.number === bar);
       const group = host.current?.querySelector('[data-score-bar="'+bar+'"]');
       group?.classList.toggle('is-playing', followingBar === bar);
-      const played = following?.bar === bar ? following.note : !map && position?.soundsScore && position.bar === bar ? measure?.notes?.findIndex(note =>
+      const played = piano.event ? (piano.event.bar===bar ? piano.event.note : -1) : following?.bar === bar ? following.note : !map && position?.soundsScore && position.bar === bar ? measure?.notes?.findIndex(note =>
         position.trackTime >= note.start && position.trackTime < note.end) : -1;
       notes.forEach((note, order) => note.classList.toggle('sounding-note', order === played));
     }
-  }, [engraving, page, position, following, measures]);
+  }, [engraving, page, position, following, measures, piano.event]);
 
   useLayoutEffect(()=>{
     for (const node of host.current?.querySelectorAll('g.measure') ?? []) {
@@ -486,7 +490,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   },[engraving,page,cursor,size,band?.ref]);
   const paging = pages.length > 1;
   return <div ref={frame} className={'staff-frame '+(to == null ? 'score-viewer' : 'engraved-excerpt')}>
-    {(paging || maxBars > 1 || canLoop) && <div className="score-toolbar" role="group" aria-label="Notation controls">
+    {(piano.button || paging || maxBars > 1 || canLoop) && <div className="score-toolbar" role="group" aria-label="Notation controls">
+      {piano.button}
       {paging && <>
         <button className="icon-control" aria-label="Previous score page" disabled={index === 0 || Boolean(!pick && followingBar)}
           onClick={() => setAnchor(pages[index - 1].first)}><ArrowLeft size={18}/></button>
@@ -503,7 +508,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
           if (pick) setPick(null);
           else if (band.staffLoop) band.setStaffLoop(null);
           else {setAnchor(focusBar);setPick({});}
-        }}>{pick ? <X size={20}/> : <ScanLine size={20}/>}</button>}
+        }}>{pick ? <X size={20}/> : <><ScanLine size={17}/><span className="loop-caption">{band.staffLoop?"Clear":"Loop"}</span></>}</button>}
       {maxBars > 1 && <div className="notation-density">
         <button className="icon-control" aria-label="Zoom out notation · more bars per line" disabled={bars >= maxBars}
           onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars + 1);}}><Minus size={18}/></button>
@@ -513,14 +518,12 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
           onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars - 1);}}><Plus size={18}/></button>
       </div>}
     </div>}
-    {cursor && hint && !pick && !loopError && <small role="status">{hint}</small>}
-    {pick && !loopError && <small role="status">{hold.current?.active
-      ? 'Release to loop '+(pick.last && pick.first!==pick.last ? 'bars '+Math.min(pick.first,pick.last)+'–'+Math.max(pick.first,pick.last) : 'bar '+pick.first)
-      : pick.first==null?'Tap the first bar.':'Tap the last bar, or the same bar to loop it.'}</small>}
+    {piano.error && <small role="alert">{piano.error}</small>}
     {loopError && <small role="status">{loopError}</small>}
     {error && <p role="alert">{error}</p>}
     {!page && !error && <p>Opening notation…</p>}
     <div ref={host} className={'score-viewport' + (to == null ? '' : ' engraving')}
+      title={canLoop && matchMedia('(hover: hover)').matches ? 'Double-click to play · Drag across bars to loop' : undefined}
       data-picking={pick ? true : undefined}
       data-interactive={canLoop || undefined}
       onPointerDown={beginHold} onPointerMove={moveHold}
