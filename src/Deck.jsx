@@ -1,3 +1,4 @@
+import {ScoreDock} from './ScoreDock.jsx';
 import {studyBars} from './study.mjs';
 import {Fullscreen} from './Fullscreen.jsx';
 import {scoreRoute} from './score-route.mjs';
@@ -48,6 +49,9 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const column = chapters[nav.horizontal];
   const audioRef=useRef(null);
   const [bandSetting,setBandSetting]=useState({});
+  const [score,register]=useState(null);
+  const [solo,setSolo]=useState(false);
+  const [soloLoop,setSoloLoop]=useState(null);
   const [pickedLoop,setPickedLoop]=useState(null);
   const playAt=useRef(null);
   const cueAt=useRef(null);
@@ -147,6 +151,15 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
       if (audio) showScore(route.at(audio.currentTime,audio.dataset.scoreMix==='backing',audio.dataset.looping==='true'));
     },
   } : activeBand;
+  const dock=band && presenting && !overview && !showingCover ? {
+    register,tempo:band.tempo,
+    solo:solo && score?.independent ? {ref:audioRef,staffLoop:soloLoop,setStaffLoop:setSoloLoop,
+      playAt:t=>playAt.current?.(t),cueAt:t=>cueAt.current?.(t),rate:1,start:0,
+      recordedScore:{bars:score.measures.map(m=>[m.number,m.start]),end:score.times.at(-1),straight:true,
+        noteEvents:Object.fromEntries(score.measures.map(m=>[m.number,m.events.map(n=>[n.start,n.end,n.index])]))}}
+      :null
+  } : null;
+  useEffect(()=>setSoloLoop(null),[score]);
   function playChartRange(index,label,endIndex=index,vamp=false) {
     if (!band?.barTimes || !audioRef.current) return;
     const start=index==null ? band.barTimes[0] : band.barTimes[index];
@@ -318,7 +331,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
               <section id={slide.id} key={slide.id} ref={active ? activeSlide : null}
                 style={openingArt ? {'--opening-photo':'url("'+cover.image+'")'} : undefined}
                 inert={!active && !overview} className={'stage-slide stage-' + slide.kind + (openingArt?' opening-listen':'') + (sheet ? ' sheet-slide' : '') + (slide.blocks.some(b=>['practice','idea','study','keyWarmup','scoreViewer','engravedExcerpt'].includes(b.type)) ? ' score-first' : '')}>
-                <div className="slide-content">
+                <ScoreDock.Provider value={active ? dock : null}><div className="slide-content">
                   {!presenting && (slide.kind === 'cover' || labels[slide.kind] || chapterTitle !== slide.title) && <div className="slide-kicker">{slide.kind === 'cover' ? lesson.tune : labels[slide.kind] ?? chapterTitle}</div>}
                   <h1>{title || 'Untitled slide'}</h1>
                   {slide.kind === 'cover' && <div className="cover-setup">
@@ -348,7 +361,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
                   {active && slide.kind==='cover' && lesson.sourceScore && lesson.musicXml && <MediaDialog label="Full alto score">
                     <React.Suspense fallback={<p>Opening score…</p>}><CoverScore active file={lesson.musicXml} label="Full alto score"/></React.Suspense>
                   </MediaDialog>}
-                </div>
+                </div></ScoreDock.Provider>
               </section>
             );
   }
@@ -362,7 +375,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
         </div>
       </div>
       {!showingCover && band && <div className="practice-dock">
-        <SpinePlayer key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/>
+        <SpinePlayer score={score} onSolo={setSolo} soloLoop={soloLoop} clearSoloLoop={()=>setSoloLoop(null)} key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/>
       </div>}
       {!showingCover && sharedTrack && <aside key={sharedTrack.id} className="chapter-track" aria-label="Backing for this chapter">
         {sharedTrack.props.cue && <p>{sharedTrack.props.cue}</p>}

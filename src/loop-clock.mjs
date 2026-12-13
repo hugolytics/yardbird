@@ -17,6 +17,7 @@ export function mountClock(el,report){
   const emit=type=>el.dispatchEvent(new Event(type));
   let context,bus,buffer,loading,controller,range,voice,token=0,playing=false,cursor=0,refresh;
   let layer,mode='Band',notes,loadingNotes;
+  let solo=false,bandCursor=0,soloCursor=0;
   function clearLayer(){
     layer=notes=loadingNotes=null;
     mode='Band';delete el.dataset.layer;
@@ -33,7 +34,7 @@ export function mountClock(el,report){
   function gains(){
     if(!voice)return;
     const on=!!voice.part && voice.guideFor===layer && mode!=='Band';
-    el.dataset.layer=on ? 'on':'off';
+    el.dataset.layer=on || solo ? 'on':'off';
     const t=context.currentTime;
     voice.main.gain.setTargetAtTime(on ? (mode==='Notes'?0:.55):1,t,.009);
     if(voice.keys)voice.keys.gain.setTargetAtTime(on ? .88:0,t,.009);
@@ -86,7 +87,7 @@ export function mountClock(el,report){
   async function render(my){
     const prepare=track=>range ? makeCycle(context,track,range.start,range.end,speed) : track;
     const guideFor=layer;
-    const [cycle,guide]=await Promise.all([prepare(buffer),notes && prepare(notes)]);
+    const [cycle,guide]=await Promise.all([prepare(buffer),!solo && notes ? prepare(notes) : null]);
     if(my!==token || disposed)return;
     const main=context.createGain();
     const keys=guide && context.createGain();
@@ -124,10 +125,15 @@ export function mountClock(el,report){
     const my=++token;
     if(!playing){playing=true;emit('play');}
     try {
+      if(solo && !buffer){
+        const data=await (loadingNotes??=prepareLayer({sampleRate:24000,length:Math.ceil(layer.times.at(-1)*24000)}));
+        if(my!==token || disposed)return;
+        buffer=data;
+      }
       const track=buffer??await decode();
       if(my!==token || disposed)return;
       buffer=track;
-      if(layer && mode!=='Band' && !notes){
+      if(!solo && layer && mode!=='Band' && !notes){
         const preparing=layer;
         const part=await (loadingNotes??=prepareLayer(track));
         if(my!==token || disposed)return;
@@ -147,9 +153,20 @@ export function mountClock(el,report){
     if(el.readyState>=1)el.currentTime=cursor;
     if(resume)void el.play().catch(()=>report('Tap play to resume.'));
   }
+  // Unmapped scores have their own time origin. Park the streaming
+  // position, and keep the two cursors separate until the take changes.
+  function leaveSolo(resume){
+    soloCursor=clock.currentTime;
+    stop();solo=false;decoded=false;buffer=null;loadingNotes=null;
+    cursor=bandCursor;range=null;
+    if(el.readyState>=1)el.currentTime=cursor;
+    emit('durationchange');emit('timeupdate');
+    if(resume)return el.play();
+    emit('pause');
+  }
   const clock={
-    get dataset(){return el.dataset;},get readyState(){return el.readyState;},
-    get duration(){return el.duration;},get src(){return el.src;},
+    get dataset(){return el.dataset;},get readyState(){return solo ? 4 : el.readyState;},
+    get duration(){return solo ? layer.times.at(-1) : el.duration;},get src(){return el.src;},
     get ended(){return decoded ? !playing && cursor>=buffer?.duration : el.ended;},
     get seeking(){return !decoded && el.seeking;},
     get paused(){return decoded ? !playing : el.paused;},
@@ -159,13 +176,13 @@ export function mountClock(el,report){
     get region(){return range;},
     set muted(v){el.muted=v;if(bus)bus.gain.setTargetAtTime(v?0:el.volume,context.currentTime,.004);},
     set src(url){
-      clearLayer();stop();controller?.abort();buffer=null;loading=null;range=null;decoded=false;
+      solo=false;soloCursor=bandCursor=0;clearLayer();stop();controller?.abort();buffer=null;loading=null;range=null;decoded=false;
       cursor=0;el.src=url;
     },
     set playbackRate(v){
       if(speed===v && el.playbackRate===v)return;
       cursor=clock.currentTime;speed=v;el.playbackRate=v;
-      if(decoded && !range && v!==1)native();
+      if(decoded && !range && v!==1 && !solo)native();
       else if(playing)void run();
     },
     set currentTime(t){
@@ -180,9 +197,14 @@ export function mountClock(el,report){
     removeEventListener:(...args)=>el.removeEventListener(...args),
     dispatchEvent:e=>el.dispatchEvent(e),
     play(){
+      if(!decoded && mode!=='Band' && layer){
+        cursor=el.currentTime;
+        decoded=true;
+      }
       if(!decoded)return el.play();
       if(playing)return Promise.resolve();
       if(clock.ended)cursor=range?.start??0;
+      if(!range && layer && mode!=='Band' && (cursor<layer.times[0] || cursor>=layer.times.at(-1)))cursor=layer.times[0];
       return run();
     },
     pause(){
@@ -192,6 +214,8 @@ export function mountClock(el,report){
     },
     setGuide(data){
       if(layer===data)return;
+      if(solo)leaveSolo(false);
+      soloCursor=0;
       clearLayer();layer=data;
       gains();
     },
@@ -199,9 +223,19 @@ export function mountClock(el,report){
       if(!layer)return;
       mode=next;
       const active=!clock.paused;
-      if(next==='Band' || (voice?.part && voice.guideFor===layer)){
+      if(layer.independent){
+        if(next==='Band')return solo ? leaveSolo(active) : undefined;
+        if(solo)return;
+        bandCursor=clock.currentTime;
+        el.pause();stop();decoded=solo=true;buffer=null;
+        range=null;cursor=soloCursor;
+        emit('durationchange');emit('timeupdate');
+        if(active)await run();
+        return;
+      }
+      const inPhrase=range || (clock.currentTime>=layer.times[0] && clock.currentTime<layer.times.at(-1));
+      if(next==='Band' || !active || (voice?.part && voice.guideFor===layer && inPhrase)){
         gains();
-        if(!active)await clock.play();
         return;
       }
       // When the band is already playing, prepare the score without stopping
@@ -210,10 +244,10 @@ export function mountClock(el,report){
       const request=layer;
       const prior=token;
       const track=buffer??await decode();
-      if(disposed || request!==layer || prior!==token || mode==='Band')return;
+      if(disposed || request!==layer || prior!==token || mode!==next)return;
       const part=await (loadingNotes??=prepareLayer(track));
-      if(disposed || request!==layer || prior!==token || mode==='Band')return;
-      if(active && clock.paused)return;
+      if(disposed || request!==layer || prior!==token || mode!==next)return;
+      if(clock.paused)return;
       buffer=track;notes=part;cursor=clock.currentTime;
       if(!range && (cursor<layer.times[0] || cursor>=layer.times.at(-1)))cursor=layer.times[0];
       if(!decoded){el.pause();decoded=true;}
@@ -228,7 +262,7 @@ export function mountClock(el,report){
       if(next){
         if(!decoded){el.pause();decoded=true;}
         if(cursor<start || cursor>=end)cursor=start;
-      }else if(speed!==1){native();return;}
+      }else if(speed!==1 && !solo){native();return;}
       if(resume)void run();
       emit('timeupdate');
     },

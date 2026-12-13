@@ -49,13 +49,13 @@ export function usePianoPart({source,from,to,transpose,measures,band}){
     }catch(e){reset();setError(e.message);}
   }
   const enabled=source;
-  const label=event?'Stop '+sound:loop?.first?'Hear selected bars on '+sound:'Hear notes on '+sound;
+  const label=event?'Stop '+sound:loop?.first?'Play selected bars on '+sound:'Play written notes on '+sound;
   const Icon=event?.loading?LoaderCircle:event?Square:Play;
   const button=enabled && <button className="piano-part" type="button" onClick={toggle}
     onPointerDown={()=>{void preloadPiano().catch(()=>{});}}
     aria-label={label} title={label} aria-pressed={Boolean(event)}>
     <Icon aria-hidden="true" size={13} fill={event?.loading?'none':'currentColor'}/>
-    <span>{event?'Stop':<>Hear<br/>notes</>}</span>
+    <span>{event?'Stop':<>Play<br/>notes</>}</span>
   </button>;
   return {button,event,error};
 }
