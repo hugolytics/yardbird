@@ -9,7 +9,7 @@ await readLesson(directory);
 await installEngraver(directory);
 const server = await createServer({configFile:false,publicDir:false,envDir:'examples/side-door',server:{
   host:'127.0.0.1', port:4194,strictPort:true,
-  fs:{deny:['**/.git/**','**/.env*','**/data/**','**/public/media/**','**/feedback/local/**','**/.practice-login','**/wrangler*.jsonc']}
+  fs:{deny:['**/.yardbird/**','**/.git/**','**/.env*','**/data/**','**/public/media/**','**/feedback/local/**','**/.practice-login','**/wrangler*.jsonc']}
 }});
 await server.listen();
 const route = id ? 'my-lessons/' + id : 'examples/side-door';

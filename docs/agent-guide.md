@@ -1,48 +1,91 @@
-# Make a music lesson with ChatGPT and a coding agent
+# From a musical brief to a playable lesson
 
-[Play the result](https://hugolytics.github.io/yardbird/flute/) · [Teacher setup](teacher-guide.md) · [Yardbird](../README.md)
+**For a musician or teacher** — Give [Codex](https://developers.openai.com/codex/quickstart/) or your preferred coding agent a single message.
 
-## 1. Describe the musical problem
+> Install Yardbird from https://github.com/hugolytics/yardbird and teach me the opening of this solo on tenor sax. I can play the notes slowly, but I lose the beat when I speed up.
 
-A useful brief names one thing the player can hear going wrong. Try this in ChatGPT.
+A song title, a recording, a page photo or a teaching goal also works. Use ChatGPT with an agent that can run local tools. The agent follows [the instructions in this repository](../AGENTS.md). You may need to pick a take, supply music you have access to, sign in or approve a charge. [See the results on the public examples](from-brief-to-lesson.md).
 
-> I’m an intermediate flute player. When the bass changes from F to B♭ I land early. Write a ten-minute lesson for one eight-bar loop. I want to hear where beat one is even when I leave it empty. Start with two notes. Add a written answer, a harder rhythmic variation and a final pass from memory. Tell me what to listen for after each pass.
+**For the agent** — Own the following steps. Keep the musician out of the setup details.
 
-Listen for the difference between an early entrance and a deliberate anticipation. Have the player sing the bass change while fingering the line. Then let them keep the same fingering and shift only the attack. That puts the timing under the microscope.
+## Install on the author's computer
 
-## 2. Give the agent a working folder
-
-Use [Codex](https://developers.openai.com/codex/quickstart/) or another coding agent with access to a local folder and terminal. A chat without filesystem access can draft a lesson plan. A coding agent can create the files, run the checks and open a preview.
-
-> Clone https://github.com/hugolytics/yardbird if it isn’t installed. Use Git and Node 24. Run npm ci in the repo. Read scripts/personal-lesson.mjs, examples/half-step/lesson.json and docs/agent-guide.md. Create my lesson with npm run lesson:new -- hear-the-change half-step. Only edit my-lessons/hear-the-change. Use my lesson plan below. Retain the supplied band and measured downbeats. Open the MusicXML, check that every bar adds up and confirm the guide plays in concert pitch. Test Notes, Band, Both and a two-bar loop. Give me the local link and list anything you could not verify. Do not upload my files or start a paid service.
-
-Paste the plan below that prompt. If you like doing this part yourself, use the [install commands](../README.md#run-it-locally), then run these from the checkout.
+Reuse an existing checkout. Otherwise clone the public repo. Ensure Git, Node.js 24 and [uv](https://docs.astral.sh/uv/getting-started/installation/) are installed. Use local package management where available. On a machine with Python 3 and pip, the script can bootstrap uv in the checkout. The default install targets macOS or Linux and uses several GB. The tested host is an Apple Silicon Mac. Pupils only need a browser.
 
 ```sh
-npm run lesson:new -- hear-the-change half-step
-npm run lesson:check -- hear-the-change
-npm run demo -- hear-the-change
+git clone https://github.com/hugolytics/yardbird.git
+cd yardbird
+npm run setup
+npm run studio -- doctor
 ```
 
-Open [your new lesson](http://127.0.0.1:4194/my-lessons/hear-the-change/). Creation copies the starter once. If the folder exists, resume there or choose another name. Use `npm run lesson:new -- my-alto` for the two-topic sax example.
+Setup installs missing player dependencies, verifies Verovio and provisions Python 3.11 in four isolated environments under `.yardbird/`. It loads the audio models one after the other and initializes the scan reader. It leaves system Python alone. Run it again to repair an incomplete install. The doctor command is a quick presence check. To audition a local result without accounts, run the three commands in [Compose and test](#compose-and-test).
 
-## 3. Change something you can hear
+| The request | Installed route | Defaults |
+| --- | --- | --- |
+| Identify a take | [yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/EJS), FFmpeg and ffprobe | Five search candidates, a single authorized download, source metadata, no browser cookies |
+| Separate instruments | [Demucs](https://github.com/facebookresearch/demucs) and [FiloSax](https://huggingface.co/xavriley/demucs_v3_saxophone_separation) | Distinct v4 and v3 environments, CPU, one shift, fixed seed, floating-point stems |
+| Transcribe a line | [Basic Pitch](https://github.com/spotify/basic-pitch) with ONNX | Minimum note length 80 ms, timed notes and MIDI. Prefer an isolated pitched line. |
+| Read an étude | [HOMR](https://pypi.org/project/homr/) | CPU models, full image or PDF, title recognition disabled, MusicXML output |
+| Map the band | librosa, pretty_midi, music21 and [Yardbird’s audit](../tools/suno-backing-audit/README.md) | Timed pitch evidence, concert MIDI, explicit part transposition, downbeat and whole-bar checks |
 
-In `my-lessons/hear-the-change/lesson.json` find the slide with `"id": "offbeat"`. Replace its paragraph text with “Count ‘one’ silently. Play A♭ on the ‘and’ of one. On the repeat, play it on beat one. Which version makes the change sound later?” Save and refresh.
+For eligible **noncommercial** work on macOS, use `npm run setup -- --muscriptor` instead of the default install. This also installs CMake and Ninja, builds the [native reader](https://github.com/DamRsn/muscriptor.cpp) against its pinned ggml revision and verifies the [medium weights](https://huggingface.co/DamRsn/muscriptor-gguf) by SHA-256. It needs Apple developer command-line tools and curl. The weights have their own CC BY-NC 4.0 terms. Choose the appropriate route for each studio. Yardbird’s MIT license does not relicense other models or music.
 
-To change the music too, try this follow-up.
+## Connect a band
 
-> In bar 6 of media/half-step.musicxml, keep the first eighth rest and A♭. Replace the remaining three beats with a dotted half on F5. Keep the chord, meter and length. Don’t move the band's timestamps. Check the engraved accidental, then play bars 5–6 with both layers.
+For a request that needs new music, use the musician’s authorized [direct Suno connection](https://help.suno.com/en/articles/14486145). With permission, `npm run setup -- --codex-suno` adds the official remote server to Codex if missing. The two flags can be combined. In another host use its MCP registration flow with `https://api.suno.com/mcp`. Let the musician complete sign-in. Check the intended account, plan, tools and credit permissions before creating anything. Never copy credentials into a lesson. The installer does not buy credits, log in on someone’s behalf or upload recordings.
 
-| File or field | What to keep together |
-| --- | --- |
-| [`lesson.json`](../examples/half-step/lesson.json) | Folder and lesson ID must match. Give every slide and block its own ID. Consecutive slides with the same `chapter` are reached by going deeper. A different chapter moves horizontally. |
-| [`media/half-step.musicxml`](../examples/half-step/media/half-step.musicxml) | Write for the player. `engravedExcerpt` uses inclusive measure numbers starting at one. Use the same score file for multiple views. |
-| `spineBands.<chapter>` | Use a `media/` file, concert chords, tempo and key label. Keeping the same chapter and take lets the backing keep playing across variations. |
-| `recordedScore` | Supply the score filename and ordered visits as `[printed bar, seconds, beats, recorded lead sounds]`. Set `end` to the next downbeat. Repeat printed bar numbers on repeat passes. |
-| `audioCue` | Mark the start and end of the exercise in seconds. Use the real recording clock, including pickups. Keep the full take as the underlying file. |
+Run the chart guide below. Upload the concert MIDI using the connected service's MIDI upload, send and complete operations. Pass the resulting ID to audio creation with the musical brief. Use audio guidance instead when the groove or articulation depends on a rendered guide and the account supports it. Record the take IDs privately. Use an authorized export or a local copy. For a direct export, pass the HTTPS download link on standard input to `npm run studio -- take take-1 -`. Confirm the codec in `audio.json` before giving the file its proper extension. For a playlist archive use [the inventory check](../tools/suno-backing-audit/README.md). Never make a private playlist public without consent.
 
-A timing map tells the app *when* to follow. It cannot prove the band played the right changes. Use `barFollowOnly: true` for accompaniment without a matching recorded melody. Leave uncertain passages unmapped and offer the written notes separately. For a variation with the same bar grid, see `scoreOnSameGrid` in [Side Door](../examples/side-door/lesson.json). Use that option only when the bar boundaries and recorded call still fit.
+If no connected generator is available, keep working on the score, guide and exercises. Use an approved recording where available and name the missing performance. A MIDI guide is for steering the band, never a substitute advertised as a finished recording.
+
+## Source and transcription
+
+The following are agent operations. Results go into `.yardbird/work/<run-id>/`, which is ignored by Git and excluded from the demo server. Pick a fresh ID for each attempt. A musician’s plain request is enough to start.
+
+```sh
+npm run studio -- find "Hank Mobley Recado Bossa Nova"
+# When authorized, replace VIDEO_ID with the selected performance.
+npm run studio -- fetch source-1 "https://www.youtube.com/watch?v=VIDEO_ID"
+```
+
+For the public example, use the bundled audio directly. Keep the original in stereo. Record actual crop times, including any pickup and release. A nine-second window below demonstrates a single phrase.
+
+```sh
+npm run studio -- split horn-1 examples/side-door/media/guide.mp3 --seconds 9 --sax
+npm run studio -- transcribe lead-1 .yardbird/work/horn-1/filosax_demucs_v3_14.22_SDR/source/Sax.wav --seconds 9 --channel left
+npm run studio -- split band-1 examples/half-step/media/relay.mp3 --seconds 12
+npm run studio -- analyze pulse-1 examples/half-step/media/relay.mp3
+```
+
+Use `--start` and `--seconds` for larger performances. The native preset adds `--engine muscriptor --group jazz` for an ensemble or `--engine muscriptor --group sax` for the separated lead. Default to `--group all` for other styles. Compare the original channels as well. Add the source offset back to note times when placing them in the complete performance. Check false attacks, rests, swing and octaves against the source. Keep a record of uncertain events. Never promote a stem as the new rhythm section without listening.
+
+## Scan, arrange and check
+
+```sh
+npm run studio -- scan page-1 examples/author/flute-page.png
+npm run studio -- score call-1 examples/author/call.json
+npm run studio -- guide midi-1 docs/showcase/relay-brief.json
+npm run studio -- audit check-1 examples/half-step/media/relay.mp3 examples/author/relay-chart.json
+```
+
+- **Scan** works from a copy. Check every page, repeated ending and accidental against the original. The public route uses HOMR. It does not depend on a personal book library or a separate Copista checkout.
+- **Score** turns [reviewed notes](../examples/author/call.json) in concert MIDI pitch and measured seconds into a single written MusicXML part and bar map. The preset quantizes to sixteenths. Preserve a free or triplet feel by editing the rhythm directly when needed. Add chord symbols in the written key and inspect the engraving.
+- **Guide** makes `concert.mid` and `suno.json`. This preset expects one supported concert chord per 4/4 bar. Change the arrangement for other meters, grooves or split bars. Use the actual performance, not the guide’s clock, for playback.
+- **Audit** compares the returned band with checked boundaries. Inspect the bass attack, whole interval and upper notes. A match on bass alone does not establish a seventh or an altered extension.
+
+## Compose and test
+
+```sh
+npm run lesson:compose -- first-pass examples/author/sequence.json
+npm run lesson:check -- first-pass
+npm run demo -- first-pass
+```
+
+[Open first-pass](http://127.0.0.1:4194/my-lessons/first-pass/). For a new assignment, write a private plan like [this one](../examples/author/sequence.json). The score and recording paths are relative to the plan. Use a single written part, one measured boundary per bar plus the end, duration in seconds and a cue for each exercise. Set `reviewed` only after checking the music. The compiler builds a vertical sequence. For multiple chapters, combine sequences in `lesson.json` using the [two-topic example](../examples/side-door/lesson.json) and give each chapter its own band. Repeat signs need the actual performance order. Unfold them for the simple compiler.
+
+Test the score at full and narrow widths. Start on **Both**, switch to **Band**, loop two bars, go deeper and return. Check note tracking only with the audible line. Keep generated and source performances on separate maps if they drift. For a ready-made starter use `npm run lesson:new -- my-flute half-step` or `npm run lesson:new -- my-alto`. Personal work stays in `my-lessons/`.
+
 
 ## Write for the player
 
@@ -62,30 +105,10 @@ For pitched exercises use a single melodic part. The note guide reads the first 
 
 Without an explicit transpose, legacy charts use the alto default of −9 semitones. Transposing the guide does not transpose the recording. Write chord labels for the reader, describe the recording in concert pitch and check a sustained note with the band. Use `engravedExcerpt` for custom parts. The built-in jazz scale and chord generators are alto-oriented. For percussion, multi-part scores and tablature, check the rendering and use a recorded demonstration where the pitched guide cannot represent the sound.
 
-## Start with your own material
-
-### Transcribe a solo
-
-> Use the recording I provide. Mark the pickup and the first eight complete bars. Make a draft of the lead line, then compare the onsets and pitches with the recording at reduced speed. Flag doubtful notes. Keep the original phrasing on one slide, a two-note skeleton below it and a response with the same accents below that. Leave the final two bars for me.
-
-[Basic Pitch](https://github.com/spotify/basic-pitch) can draft MIDI from audio. Start with an isolated melodic part if available. Import MIDI into a notation editor, correct swing, rests, ties and register, then export MusicXML. Check by ear before enabling note following. A solo in a busy mix often needs manual transcription. Keep recorded demos and accompaniment on separate timelines if they drift.
-
-### Scan printed music
-
-Use [Audiveris](https://github.com/Audiveris/audiveris) for optical music recognition. Export MusicXML, open it in a score editor and compare it with the page. Check pickups, repeat signs, endings, tuplets and accidentals before adding audio. Use uncompressed `.musicxml`. Include only materials you can share.
-
-### Make a backing
-
-> Use the [Relay brief](showcase/relay-brief.json) as a template. Write a concert-pitch MIDI guide with alternating F7 and B♭7 at 152 BPM. Use walking bass, short piano answers and a swung ride. Leave the lead register open. If I have connected a generator and authorized the job, make a four-minute take. Verify the bass movement at the beginning, middle and end. Reject drifting changes. Keep the full performance and give me two measured bars to loop.
-
-The agent needs a separate generator account or your own band recording. The example uses Suno. The [backing audit tool](../tools/suno-backing-audit/README.md) checks pitch evidence against a chart. [Review the take](../skills/checking-suno-backings/SKILL.md) with headphones before assigning it. The short public excerpts demonstrate the controls.
-
-### Take it beyond jazz
+## Take it beyond jazz
 
 - **Funk guitar:** keep one muted sixteenth-note pattern. Move the accent from the last sixteenth of beat two to the first of beat three. Record the scratches as a guide.
 - **Classical violin:** use a four-bar étude. Play the same pitches with two bowings. Hide the model on the third pass and listen for a bump at the bow change.
 - **Pop vocals:** loop the last bar of the verse and the first of the chorus. Sing the pickup over the band, then delay just its final syllable.
 
-## 4. Check and share
-
-Run `npm run lesson:check -- hear-the-change` after every edit. This validates structure. It cannot judge the transcription or the feel. Play both sides of a loop boundary, switch sounds while paused and playing, and swipe through the variations on the target device. Then [build and share the lesson](teacher-guide.md).
+[Teach from your own site](teacher-guide.md) · [Back to Yardbird](../README.md)

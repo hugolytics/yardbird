@@ -1,0 +1,31 @@
+---
+name: make-a-lesson
+description: Use when a musician or teacher wants a Yardbird lesson, song, solo, étude, backing, scan, chart, style study or practice plan. Take an ordinary musical brief all the way to a tested playable link.
+---
+
+# Start from what the player wants to hear
+
+Treat “I want to learn this solo” as an assignment to build the lesson. Use the instrument, level, target performance and available time already supplied. Recover missing context from the project. Ask only if a musical choice materially changes the assignment, a required source is missing, or access is needed. Never require the musician to prepare stems, copy chord grids, crop bars, write prompts for a generator or operate a terminal.
+
+## Set up the studio
+
+Use the repository root and the [operating guide](../../docs/agent-guide.md). Install missing Git, Node 24 and uv using the host package manager or the official distributions. Run `npm run setup` on a new checkout, `npm run studio -- doctor` on return. Repair missing tools with setup. Use the optional MuScriptor profile on a compatible Mac for eligible noncommercial solo work. The portable route uses Basic Pitch. Keep large jobs sequential. For a paid class check model terms and use an eligible model or licensed recording. Keep source material in `.yardbird/work/`. Use fresh run IDs. Never send source files or generate billable takes without authorization.
+
+## Follow the material
+
+- **Named recording.** Find the specific take and player. Match release, source and duration, then obtain the authorized recording. Save provenance. Mark the entrance, release, context and solo order in recording time. A whole solo includes pickups, repeats and the last note. Compare stereo channels and separated material before choosing the line. Follow [the worked example](../../docs/from-brief-to-lesson.md). Keep uncertain pitches visible. A new line is a study, never a quote.
+- **Scan or étude.** Run the full page through the score reader. Preserve page order. Inspect clefs, alterations, rhythms, voices, pickup, repeats and endings against the original. Correct the part and write explicit transposition. Plan a model and an accompaniment independently of the scan.
+- **Chart.** Normalize to concert pitch. Confirm form, meter, count-in and changes. Build a full guide for the band. Start with one shared tone through the hardest transition, then two chords, then the phrase back inside the form.
+- **Style or teaching goal.** Find two relevant recorded moments or teaching references. Describe one audible feature, e.g. where the accent falls against the bell. Write an original playable model, one constrained variation and an ear test. Offer the pupil a concrete way to tell if it worked.
+
+## Produce the music
+
+Use the direct Suno server if available and authorized. Confirm identity, plan, supported tools and remaining allowance first. Never switch accounts silently. Make the concert guide with bass, chord voicings and pulse. Adjust it for the genre, meter and actual harmonic rhythm. Use an open register for the learner. In Styles say what each part plays. In Exclude Styles name intrusive voices. Start with moderate variation, e.g. 35%, and use stronger guide influence for fixed changes when supported. Request two contrasting takes if approved. Follow [Check Suno backings](../checking-suno-backings/SKILL.md) using the installed audit tools. Avoid paid downloads unless authorized. Keep a single continuous performance, normally four minutes or longer. Check each chord against the actual audio, including the seam, before accepting it. Separate analysis stems from performance choices. Never use a leaky lead reduction as a new practice band.
+
+Prefer a verified separate lead on the same backing. Otherwise pair the band with the local written guide. Use the original solo as a separate listening source when its timeline differs. Map actual downbeats and the end on each take. Never assume a generated solo followed the MIDI. The red note follows the audible guide or verified part. On a backing alone show only bar position.
+
+## Teach and deliver
+
+Use [the playing and navigation conventions](../author-sax-slide-lessons/SKILL.md) adapted to this instrument. Start a full lesson with a short listening challenge and clickable contents. Introduce the key and changes before playing. Keep complete phrases together. Swipe across for topics and up for deeper variations on the same backing. Include timing, articulation and space as well as pitch. End with a pass from memory and a way to check it. Credit sources and separate transcriptions from adaptations.
+
+Compile a reviewed sequence or write the full lesson. Preview locally, inspect the notation, play each mix and a two-bar loop, navigate across a phrase boundary, and check a narrow screen. A passing schema cannot validate the music. Return a working link, a first playing cue and any remaining uncertainty. Preserve the private work. Publish only to an authorized destination. For a class, follow [the teacher guide](../../docs/teacher-guide.md) and check who has access before sharing.

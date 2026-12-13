@@ -1,0 +1,6 @@
+demucs==3.0.6
+torch==2.5.1
+torchaudio==2.5.1
+numpy==1.26.4
+soundfile>=0.12
+setuptools<81
