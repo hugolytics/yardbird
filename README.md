@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/showcase/yardbird.svg" alt="Two birds trading phrases" width="116"></p>
-
 # Yardbird · Interactive music lessons
 
 **Play a phrase with the band. Swipe up to try a variation while the groove keeps going. Swipe left for the next topic.**
@@ -8,9 +6,9 @@ Yardbird is an open-source music practice app for musicians and teachers. Turn a
 
 **[▶ Play the live lessons](https://hugolytics.github.io/yardbird/)** &nbsp; · &nbsp; [Make a lesson](#make-a-lesson-with-your-own-agent) &nbsp; · &nbsp; [Teach a class](#give-your-pupils-a-lesson) &nbsp; · &nbsp; [Install](#run-it-locally)
 
-[![Yardbird in action. Follow the red notes, move down to the answer without restarting the music, then across to a new band. Open the live player.](docs/showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/)
+[![Yardbird running in three browser sizes. An eight-bar flute score on desktop, a montuno call in dark mode on a tablet and a swing exercise on a phone.](docs/showcase/yardbird-devices.png)](https://hugolytics.github.io/yardbird/)
 
-*Click the preview to play with sound. Both lessons run in the browser without an account.*
+**One link works on desktop, tablet and phone.** Open a lesson in your browser. The score reflows to fit the screen. On iPad or iPhone, open the full lesson in Safari and choose **Share → Add to Home Screen**. Enable **Open as Web App** when offered.
 
 ## Bring your instrument
 
@@ -21,6 +19,10 @@ Yardbird is an open-source music practice app for musicians and teachers. Turn a
 | **[Half Step](https://hugolytics.github.io/yardbird/flute/)** · concert flute · 152 BPM | Hear the same band on a different instrument. Move from A to A♭ when the bass changes. | [Delay the landing](https://hugolytics.github.io/yardbird/flute/#/offbeat), then [trade four bars](https://hugolytics.github.io/yardbird/flute/#/trade) from memory. |
 
 ### A five-minute practice session
+
+[![Yardbird in action. Follow the red notes, move down to the answer without restarting the music, then across to a new band. Open the live player.](docs/showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/)
+
+*Click the preview to play with sound. Both lessons run in the browser without an account.*
 
 1. **Hear it.** Open [Side Door](https://hugolytics.github.io/yardbird/play/), choose **Both** and press **Play**. Sing the pickup once. Use **Notes** to isolate the written rhythm.
 2. **Answer it.** Switch to **Band**. Match the first note and invent a different ending. Swipe **up** or press **↓** to see a written answer. The recording keeps its place.
