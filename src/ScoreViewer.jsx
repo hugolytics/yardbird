@@ -360,7 +360,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         if (note) measured=interval.start+(note.start-measure.start)*(interval.end-interval.start)/(measure.end-measure.start);
       }
     } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
-    const scoreTime=cueTime(interval,beat,written?.beats,measured);
+    const callEnd=map?.answers?.[bar];
+    const scoreTime=cueTime(callEnd!=null ? {...interval,end:callEnd} : interval,beat,written?.beats,measured);
     const at=scoreToRecording(map,scoreTime,backing);
     if (band.staffLoop && (scoreTime<band.staffLoop.start || scoreTime>=band.staffLoop.end)) band.setStaffLoop(null);
     setAnchor(bar);setLoopError('');

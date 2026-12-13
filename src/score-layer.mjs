@@ -14,6 +14,10 @@ export function scoreLayer(plan,map) {
     const [bar,t]=visits[i];
     bars.push(printed.get(bar) ?? {notes:[]});
     times.push(scoreToRecording(map,t,true));
+    if(map.answers?.[bar]!=null){
+      bars.push({notes:[]});
+      times.push(scoreToRecording(map,map.answers[bar],true));
+    }
   }
   times.push(scoreToRecording(map,visits[last+1]?.[1] ?? map.end,true));
   if(times.some((t,i)=>!Number.isFinite(t) || t<0 || (i && t<=times[i-1])))return {...plan,independent:true};

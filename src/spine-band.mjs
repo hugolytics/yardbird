@@ -113,6 +113,23 @@ export function spineBand(lesson,column,slide,key,setting) {
   const pair=lesson.recordingPairs?.[slide.recordingPair];
   if (pair) return {...pair,group:slide.recordingPair,kind:'repertoire',rate:1,
     start:slide.audioCue.start,end:slide.audioCue.end,range:slide.audioCue.label};
+  // The original call-and-response format prints only the call. Keep the
+  // answer in the transport and loop, but leave that space to the player.
+  if (!spine && lesson.tracks?.backing && lesson.musicXml && !lesson.practiceKeys) {
+    const practice=slide.blocks.find(b=>b.type==='practice');
+    const {from,to}=practice?.props ?? {};
+    const calls=practice && lesson.measures?.filter(m=>m.number>=from && m.number<=to);
+    if(calls?.length && calls.every(m=>m.start<m.answer && m.answer<m.end)){
+      const start=calls[0].start,end=calls.at(-1).end;
+      const recordedScore={score:lesson.musicXml,straight:true,end,
+        bars:calls.map(m=>[m.number,m.start,4]),answers:Object.fromEntries(calls.map(m=>[m.number,m.answer]))};
+      return {group,kind:'recording',rate:1,tempo:lesson.bpm,blockId:practice.id,
+        label:lesson.tune,file:lesson.tracks.backing,recordedScore,
+        start,end,cueWhilePaused:true,range:'Calls '+from+'–'+to,
+        playingAt:t=>{const m=calls.find(m=>m.start<=t && t<m.end);
+          return m ? (t<m.answer?'Listen':'Your turn')+' · '+m.number : '';}};
+    }
+  }
   if (!spine) return null;
   const block=slide.blocks.find(b=>['study','idea','practice','track'].includes(b.type));
   if (slide.listenToSource && block?.type==='track' && block.props.file) return null;
