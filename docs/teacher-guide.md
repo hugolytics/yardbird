@@ -4,6 +4,10 @@
 
 You can send that public link today. For your own music, the following walkthrough creates a separate, invitation-only classroom on your Cloudflare account. The teacher needs a computer for setup. Pupils only need a browser and email. The computer can sleep after deployment.
 
+Give your agent this assignment and let it follow the steps below.
+
+> Install Yardbird and build a private class library. My flute pupil rushes syncopated entrances. Make a short lesson with a listening example, a two-bar loop and a version to play from memory. Show me the lesson locally before you deploy. Ask me to sign in to Cloudflare and confirm who to invite.
+
 ## 1. Prepare an assignment
 
 Follow the [installation steps](../README.md#run-it-locally). Stop the demo with Ctrl-C. From the repository directory, run the following once for a new class.

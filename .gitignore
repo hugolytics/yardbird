@@ -37,3 +37,7 @@ __pycache__/
 /tools/suno-backing-audit/build/
 
 /dist-classroom/
+
+# Local authoring tools, model files and private sources
+/.yardbird/
+/examples/half-step/media/verovio-*.js

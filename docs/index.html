@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Yardbird · Interactive sheet music and backing tracks for music lessons</title>
-<meta name="description" content="Practice with live sheet music, loop a phrase and swipe to variations. Try two free lessons, then create your own with ChatGPT or share a private studio with pupils.">
+<title>Yardbird · Turn a song into an interactive music lesson</title>
+<meta name="description" content="Ask your agent for a lesson. Yardbird equips it to transcribe solos, scan sheet music, make backing tracks and build playable exercises. Try two free lessons.">
 <link rel="canonical" href="https://hugolytics.github.io/yardbird/">
 <link rel="icon" href="showcase/yardbird.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -12,12 +12,12 @@
 <meta property="og:image" content="https://hugolytics.github.io/yardbird/showcase/yardbird-devices.png">
 <meta property="og:image:alt" content="Yardbird playing sheet music on a desktop computer, tablet and phone">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="showcase/page.css">
+<link rel="stylesheet" href="showcase/page.css?v=2">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"Yardbird","url":"https://hugolytics.github.io/yardbird/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"description":"Interactive music practice with MusicXML scores, recorded backing tracks and phrasing exercises.","license":"https://github.com/hugolytics/yardbird/blob/main/LICENSE","featureList":["Score loops","Backing tracks","Swipe navigation","MusicXML playback"],"hasPart":[{"@type":"LearningResource","name":"Side Door","url":"https://hugolytics.github.io/yardbird/play/","teaches":"Horn call and response, montuno and swing"},{"@type":"LearningResource","name":"Half Step","url":"https://hugolytics.github.io/yardbird/flute/","teaches":"Guide tones on concert flute"}]}
 </script>
 </head><body>
-<header><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><nav aria-label="Main"><a href="#create">Create a lesson</a><a href="#teach">For teachers</a><a href="https://github.com/hugolytics/yardbird">GitHub ↗</a></nav></header>
+<header><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><nav aria-label="Main"><a href="#create">How it works</a><a href="#teach">For teachers</a><a href="https://github.com/hugolytics/yardbird">GitHub ↗</a></nav></header>
 <main>
 <section class="record" aria-labelledby="title">
 <div class="intro"><h1 id="title">Take the next four bars.</h1><p>Choose <strong>Both</strong> and press Play. Hear the phrase, then switch to <strong>Band</strong> and play it yourself.</p></div>
@@ -32,6 +32,12 @@
 <noscript>Enable JavaScript for the lesson, or listen to the recordings below.</noscript>
 <div class="directions" aria-live="polite"><span><b>↑ Swipe up</b> for a written answer over the same groove.</span><span id="across"><b>← Swipe left</b> for a swing band at 152 BPM.</span></div>
 </section>
+<section class="band" id="create">
+<div><h2>Start with a song</h2><p>Tell your agent what you want to play. Yardbird gives it the tools to find the recording, separate instruments, transcribe a solo and turn its phrases into exercises. With your Suno account it can arrange a band around your part.</p>
+<a href="https://github.com/hugolytics/yardbird/blob/main/docs/from-brief-to-lesson.md">See how five notes became a lesson ↗</a><p><a href="#two-ways">Watch the three videos ↓</a></p></div>
+<div class="recipe"><blockquote id="brief">Install Yardbird from https://github.com/hugolytics/yardbird. I play alto and want to learn Hank Mobley’s solo on Recado Bossa Nova. Help me get the phrasing right, then give me a band to play it with.</blockquote>
+<button id="copy" type="button">Copy prompt</button><p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/agent-guide.md">What the agent installs ↗</a></p></div>
+</section>
 <section class="devices" id="devices" aria-labelledby="devices-title">
 <h2 id="devices-title">From the desk to the music stand</h2>
 <p>Build a lesson on your computer. Open the link on a tablet or phone and the bars rearrange to fit. On iPhone or iPad, open the full lesson in Safari and choose <strong>Share → Add to Home Screen</strong>.</p>
@@ -40,10 +46,14 @@
 <section class="band" id="band"><div><h2>Listen for the change</h2><p>On the first bar, sing A against F7. Lower it to A♭ as the band moves to B♭7. Can you hear the change with your eyes closed?</p><p><a href="play/#/relay">Play the alto line ↗</a> &nbsp; <a href="flute/#/offbeat">Try the flute variation ↗</a></p></div>
 <div class="recipe"><h3>Corner Pocket Relay · 152 BPM</h3><audio id="relay-track" aria-label="Eight bars of swing" controls loop preload="none" src="showcase/relay.mp3"></audio><p>A coding agent arranged bass, piano and drums in MIDI. Suno generated the take. The agent checked the bass movement and marked the downbeats you loop in the score.</p><a href="showcase/relay-brief.json">Get the band brief ↗</a></div>
 </section>
-<section class="mix" id="listen"><div><h2>Answer the sax</h2><p>Listen to the five-note pickup. Keep its rhythm, change the last note and see if your answer still fits the tres.</p></div><div class="recipe"><div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div><audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio><a href="play/#/the-answer">Read a possible answer ↗</a></div></section>
-<section class="films"><h2>Watch a passage</h2><div class="clips"><figure id="follow"><video controls playsinline preload="none" poster="showcase/follow.jpg" src="showcase/follow.mp4" aria-label="Follow the five-note sax call"></video><figcaption>The five-note call · montuno</figcaption></figure><figure id="loop"><video controls playsinline preload="none" poster="showcase/loop.jpg" src="showcase/loop.mp4" aria-label="Loop two bars on the staff"></video><figcaption>Loop the quick change · swing</figcaption></figure></div></section>
-<section class="band" id="create"><div><h2>Make your own lesson</h2><p>Describe what keeps going wrong when you play. Ask ChatGPT to plan a short practice session, then give a coding agent the Yardbird files to build it.</p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/agent-guide.md">Install Yardbird and try the prompts ↗</a></div>
-<div class="recipe"><blockquote id="brief">I play flute. I can hear the change from F7 to B♭7 but I always rush it. Start from the Half Step example. Give me three passes over the same recording. First hold the A, then delay the A♭ by an eighth, then leave me space to answer. Check the notes against the bass and open the lesson locally.</blockquote><button type="button" id="copy">Copy prompt</button></div></section>
+<section class="mix" id="listen"><div><h2>Inside the sax line</h2><p>We separated the horn and transcribed the call. On alto, G slides up to G♯. Keep that half step and invent a new ending.</p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/from-brief-to-lesson.md">Compare the model with the score ↗</a></div><div class="recipe"><div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div><audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio>
+<div id="call" aria-label="Written alto notes in the opening sax call"><span>E</span><span>G</span><span>G♯</span><span>B</span><span>C♯</span></div><a href="play/#/the-answer">Read a possible answer ↗</a></div></section>
+<section class="films" id="films"><h2>Watch Yardbird in action</h2>
+<figure id="two-ways"><video controls playsinline preload="none" width="1280" height="720" poster="showcase/two-ways.jpg?v=2" src="showcase/two-ways.mp4?v=2" aria-label="Two Ways"></video><figcaption><strong>Two Ways</strong> · Swipe up for an answer over the same groove. Swipe left to change bands.</figcaption></figure>
+<div class="clips">
+<figure id="follow"><video controls playsinline preload="none" width="1280" height="720" poster="showcase/follow.jpg?v=2" src="showcase/follow.mp4?v=2" aria-label="Follow the Score"></video><figcaption><strong>Follow the Score</strong> · Watch the red marker as the flute line moves from A to A♭.</figcaption></figure>
+<figure id="loop"><video controls playsinline preload="none" width="1280" height="720" poster="showcase/loop.jpg?v=2" src="showcase/loop.mp4?v=2" aria-label="Loop the Change"></video><figcaption><strong>Loop the Change</strong> · Select two bars, drop the guide and bring it back on the next pass.</figcaption></figure>
+</div></section>
 <section class="mix" id="teach"><div><h2>Teach from the same score</h2><p>Write one phrase, give your pupil two ways to vary it, then ask for their own ending. They can practice on a phone, tablet or laptop with a link.</p></div><div class="recipe"><h3>Your private studio</h3><p>Host a class library on Cloudflare. Invite pupils by email, share a link to the exact exercise and keep editing with the owner account.</p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/teacher-guide.md">Set up a class and invite a pupil ↗</a></div></section>
 </main><footer><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><a href="https://github.com/hugolytics/yardbird">Open-source music practice · MIT ↗</a></footer>
-<script src="showcase/page.js"></script></body></html>
+<script src="showcase/page.js?v=2"></script></body></html>

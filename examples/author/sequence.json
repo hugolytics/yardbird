@@ -1,0 +1,50 @@
+{
+  "title": "Hold the third",
+  "instrument": "Flute",
+  "key": "Concert F",
+  "tempoBpm": 152,
+  "feel": "swing",
+  "reviewed": true,
+  "duration": 12.63297,
+  "score": "../half-step/media/half-step.musicxml",
+  "band": "../half-step/media/relay.mp3",
+  "bandLabel": "Corner Pocket Relay · Suno",
+  "concert_chords": [
+    "F7",
+    "Bb7"
+  ],
+  "bar_times": [
+    0.0,
+    1.5801799999999844,
+    3.159310000000005,
+    4.738910000000004,
+    6.318250000000006,
+    7.897289999999998,
+    9.475290000000001,
+    11.053910000000002,
+    12.63297
+  ],
+  "exercises": [
+    {
+      "id": "two-notes",
+      "title": "A to A♭",
+      "cue": "Play A on F7, then lower it to A♭ on B♭7. The third of F7 becomes the seventh of B♭7. Repeat with your eyes closed.",
+      "from": 1,
+      "to": 4
+    },
+    {
+      "id": "offbeat",
+      "title": "Delay the landing",
+      "cue": "In bar 6, count “one” silently and play A♭ on the “and”. In bar 8, answer with the same rhythm and a different ending.",
+      "from": 5,
+      "to": 8
+    },
+    {
+      "id": "trade",
+      "title": "Leave space for an answer",
+      "cue": "Choose Band and loop all eight bars. Read bars 1–4, then invent your next four. Keep the A to A♭ move and change where it lands.",
+      "from": 1,
+      "to": 8
+    }
+  ]
+}

@@ -73,3 +73,10 @@ blockquote{margin-top:0}
 .devices p{max-width:76ch}
 .devices a,.devices img{width:100%;height:auto;vertical-align:middle}
 .devices p+a{margin-top:24px}
+#brief{overflow-wrap:anywhere}
+#copy+p{margin-top:8px}
+#call{display:flex;gap:4px;margin:12px 0}
+#call span{flex:1;text-align:center;padding:6px 0;background:#edeadd;font:600 1.65rem Georgia,serif}
+#call .sounding{color:#fff;background:#a33221}
+
+.films #two-ways{margin:0 auto 30px;max-width:900px}.films figure{scroll-margin-top:14px}.films video{width:100%;height:auto;display:block}

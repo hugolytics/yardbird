@@ -2,7 +2,7 @@
   "name": "yardbird",
   "version": "0.1.0",
   "private": true,
-  "description": "Interactive music lessons with MusicXML scores, backing tracks and phrase loops for musicians and teachers.",
+  "description": "Turn a song or teaching goal into interactive lessons with AI music transcription, sheet music recognition, MusicXML scores and backing tracks.",
   "homepage": "https://hugolytics.github.io/yardbird/",
   "repository": "github:hugolytics/yardbird",
   "type": "module",
@@ -19,7 +19,10 @@
     "lesson:build": "node scripts/build-classroom.mjs",
     "lesson:new": "node scripts/lesson.mjs new",
     "lesson:check": "node scripts/lesson.mjs check",
-    "build:showcase": "node scripts/build-showcase.mjs"
+    "build:showcase": "node scripts/build-showcase.mjs",
+    "setup": "node scripts/studio.mjs setup",
+    "studio": "node scripts/studio.mjs",
+    "lesson:compose": "node scripts/compose.mjs"
   },
   "dependencies": {
     "@blocknote/core": "0.57.0",

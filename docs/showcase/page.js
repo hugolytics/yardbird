@@ -49,3 +49,16 @@ document.querySelector('#copy').addEventListener('click',async({currentTarget:bu
   catch{window.getSelection().selectAllChildren(prompt);button.textContent='Copy the selected text';}
   setTimeout(()=>button.textContent='Copy prompt',2500);
 });
+
+// Reviewed attacks of the sax call on the public guide. The band has no cue.
+const notes = [...document.querySelectorAll('#call span')];
+const attacks = [.30, .57, .85, 1.46, 1.84, 2.10];
+let frameId;
+function followCall() {
+  cancelAnimationFrame(frameId);
+  const playing = !player.paused && buttons[0].getAttribute('aria-pressed') === 'true';
+  const t = player.currentTime;
+  notes.forEach((note,i)=>note.classList.toggle('sounding',playing && t>=attacks[i] && t<attacks[i+1]));
+  if(playing)frameId=requestAnimationFrame(followCall);
+}
+for (const event of ['play','pause','seeked','emptied'])player.addEventListener(event,followCall);

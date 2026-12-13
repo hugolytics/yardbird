@@ -65,19 +65,27 @@ def measure(path, grid, chart, first_bar=1):
         ix = (i-first_bar+1) % len(chords)
         root, intervals = chords[ix]
         heard = int(np.argmax(bass))
+        # A walking bass often spends more energy on a third than the root.
+        # Keep the whole interval and the initial attack as independent evidence.
+        attack = frame & (t >= a+.06) & (t < min(b, a+.29))
+        onset = bands[0][:,attack].mean(axis=1) if attack.any() else None
+        first = int(onset.argmax()) if onset is not None and onset.max()>0 else None
         tones = (root + np.asarray(intervals)) % 12
         third = (root + intervals[1]) % 12
         competing = (root + (3 if intervals[1] == 4 else 4)) % 12
         strength = float(upper[third] - upper[competing])
         rows.append(dict(bar=i+1,start=round(a,4),end=round(b,4),expected=chart[ix],
                          bass=NAMES[heard],root_agrees=heard==root,
+                         onset_bass=NAMES[first] if first is not None else None,
+                         onset_root_agrees=first==root,
                          root_share=round(float(bass[root]),3),
                          chord_tone_share=round(float(upper[tones].sum()),3),
                          third_margin=round(strength,3),
                          upper_pc=np.round(upper,3).tolist(),bass_pc=np.round(bass,3).tolist()))
     return dict(audio=path.name,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 duration=round(duration,3),concert_chart=chart,first_bar=first_bar,
-                root_hits=sum(r["root_agrees"] for r in rows),bars=rows)
+                root_hits=sum(r["root_agrees"] for r in rows),
+                onset_root_hits=sum(r["onset_root_agrees"] for r in rows),bars=rows)
 
 
 def main(argv=None):
@@ -89,6 +97,7 @@ def main(argv=None):
     spec = json.loads(args.spec.read_text())
     report = measure(args.audio,spec["bar_times"],spec["concert_chords"],spec.get("first_bar",1))
     args.out.write_text(json.dumps(report,indent=2)+"\n")
+    print(f"{report['onset_root_hits']}/{len(report['bars'])} initial bass pitches match the chart roots.")
     print(f"{report['root_hits']}/{len(report['bars'])} top bass notes match the expected roots. Review inversions, thirds, colour tones and repeat seams by ear.")
 
 
