@@ -80,6 +80,7 @@
       },
       {
         "id": "the-answer",
+        "scoreOnSameGrid": "media/pickup-answer.musicxml",
         "chapter": "groove",
         "title": "Take the horn’s place",
         "kind": "practice",

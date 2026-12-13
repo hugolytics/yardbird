@@ -5,7 +5,6 @@ import {privateHeaders} from './access.mjs';
 
 export {LessonEdits} from './edits.mjs';
 import {json} from './edits.mjs';
-import {lessonCatalog} from '../src/lesson-catalog.mjs';
 const keySets=new Map();
 async function verifiedEmail(request,env) {
   const token=request.headers.get('Cf-Access-Jwt-Assertion');
@@ -53,7 +52,10 @@ export default {
       if(save && (request.headers.get('origin')!==url.origin ||
         request.headers.get('content-type')?.split(';')[0]!=='application/json')) return json({error:'Save from the lesson editor.'},403);
       const id=save ? url.searchParams.get('lesson') : match[1];
-      if(!lessonCatalog.some(item=>item.id===id)) return json({error:'Unknown lesson.'},404);
+      // The exported library is authoritative, including teacher-created IDs.
+      if(!id || !/^[a-z0-9-]+$/.test(id))return json({error:'Unknown lesson.'},404);
+      const seed=await env.ASSETS.fetch(new Request(new URL('/lessons/'+id+'.json',url),{method:'HEAD'}));
+      if(!seed.ok)return json({error:'Unknown lesson.'},404);
       const stub=env.LESSON_EDITS.get(env.LESSON_EDITS.idFromName(id));
       return stub.fetch(new Request(new URL('/lessons/'+id+'.json',url),save ? {method:'PUT',body:await request.text()} : {}));
     }

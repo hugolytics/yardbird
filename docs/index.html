@@ -1,22 +1,44 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Side Door · Play a Yardbird lesson</title>
+<title>Yardbird · Interactive sheet music and backing tracks for music lessons</title>
+<meta name="description" content="Practice with live sheet music, loop a phrase and swipe to variations. Try two free lessons, then create your own with ChatGPT or share a private studio with pupils.">
+<link rel="canonical" href="https://hugolytics.github.io/yardbird/">
+<link rel="icon" href="showcase/yardbird.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Yardbird · Music lessons you can play">
+<meta property="og:description" content="Try a horn call, a swing backing and a half-step flute exercise. Make your own lesson and invite your students.">
+<meta property="og:url" content="https://hugolytics.github.io/yardbird/">
+<meta property="og:image" content="https://hugolytics.github.io/yardbird/showcase/social.png">
+<meta property="og:image:alt" content="Yardbird, two birds and the first bar of the Side Door horn call">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="showcase/page.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Yardbird","url":"https://hugolytics.github.io/yardbird/","applicationCategory":"EducationalApplication","operatingSystem":"Web browser","isAccessibleForFree":true,"description":"Interactive music practice with MusicXML scores, recorded backing tracks and phrasing exercises.","license":"https://github.com/hugolytics/yardbird/blob/main/LICENSE","featureList":["Score loops","Backing tracks","Swipe navigation","MusicXML playback"],"hasPart":[{"@type":"LearningResource","name":"Side Door","url":"https://hugolytics.github.io/yardbird/play/","teaches":"Horn call and response, montuno and swing"},{"@type":"LearningResource","name":"Half Step","url":"https://hugolytics.github.io/yardbird/flute/","teaches":"Guide tones on concert flute"}]}
+</script>
 </head><body>
-<header><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><a href="https://github.com/hugolytics/yardbird#make-a-lesson-with-your-own-agent">Make your own lesson ↗</a></header>
+<header><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><nav aria-label="Main"><a href="#create">Create a lesson</a><a href="#teach">For teachers</a><a href="https://github.com/hugolytics/yardbird">GitHub ↗</a></nav></header>
 <main>
 <section class="record" aria-labelledby="title">
-<div class="intro"><div><h1 id="title">Side Door</h1><p>Catch a montuno horn call. Take it somewhere else.</p></div>
-<div class="entry-links"><a class="open" href="play/">Open full-page player ↗</a><a href="#band">How the agent made the band ↓</a></div></div>
-<div class="directions"><span><b>↑ Swipe up</b> to answer the horn over the same band.</span><span><b>← Swipe left</b> to take the quick change with a swing band.</span></div>
+<div class="intro"><h1 id="title">Take the next four bars.</h1><p>Choose <strong>Both</strong> and press Play. Hear the phrase, then switch to <strong>Band</strong> and play it yourself.</p></div>
+<div class="entry-links">
+<div class="choices" aria-label="Choose a lesson">
+<a href="play/" data-demo="alto" aria-current="true">Side Door <span>Alto sax</span></a>
+<a href="flute/" data-demo="flute">Half Step <span>Concert flute</span></a>
+</div>
+<a id="open" href="play/">Full page ↗</a>
+</div>
 <iframe id="lesson" title="Play Side Door, a two-topic alto saxophone lesson" src="play/" allow="autoplay; fullscreen" allowfullscreen></iframe>
 <noscript>Enable JavaScript for the lesson, or listen to the recordings below.</noscript>
+<div class="directions" aria-live="polite"><span><b>↑ Swipe up</b> for a written answer over the same groove.</span><span id="across"><b>← Swipe left</b> for a swing band at 152 BPM.</span></div>
 </section>
-<section class="band" id="band"><div><h2>Give your agent the bandstand.</h2><p>Say what you want to practice. For Relay, the job was to hear one chord change clearly enough to land a note on either side of it.</p><blockquote>“Give me one bar of F7 and one of B♭7 at 152. Walk the bass, keep the piano short, and leave the horn chair empty.”</blockquote><small>A practice brief you can reuse.</small></div>
-<div class="recipe"><h3>From changes to a take</h3><ol><li>The agent wrote a MIDI guide for bass, piano voicings, ride and hi-hat.</li><li>Suno played the band. The agent checked the returned bass movement and marked the downbeats for the loop.</li></ol><label for="relay-track">Hear eight bars of the selected take</label><audio id="relay-track" controls loop preload="none" src="showcase/relay.mp3"></audio><a href="showcase/relay-brief.json">Open the reusable band brief ↗</a></div>
+<section class="band" id="band"><div><h2>Listen for the change</h2><p>On the first bar, sing A against F7. Lower it to A♭ as the band moves to B♭7. Can you hear the change with your eyes closed?</p><p><a href="play/#/relay">Play the alto line ↗</a> &nbsp; <a href="flute/#/offbeat">Try the flute variation ↗</a></p></div>
+<div class="recipe"><h3>Corner Pocket Relay · 152 BPM</h3><audio id="relay-track" aria-label="Eight bars of swing" controls loop preload="none" src="showcase/relay.mp3"></audio><p>A coding agent arranged bass, piano and drums in MIDI. Suno generated the take. The agent checked the bass movement and marked the downbeats you loop in the score.</p><a href="showcase/relay-brief.json">Get the band brief ↗</a></div>
 </section>
-<section class="mix" id="listen"><div><h2>Take the horn’s place.</h2><p>Hear how one five-note call fits over the tres. Switch mixes mid-phrase and answer it with your own ending.</p></div><div class="recipe"><div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div><audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio></div></section>
+<section class="mix" id="listen"><div><h2>Answer the sax</h2><p>Listen to the five-note pickup. Keep its rhythm, change the last note and see if your answer still fits the tres.</p></div><div class="recipe"><div class="takes" role="group" aria-label="Montuno mix"><button type="button" aria-pressed="true" data-take="guide">Sax and band</button><button type="button" aria-pressed="false" data-take="band">Sax reduced</button></div><audio id="montuno" aria-label="Selected montuno mix" controls loop preload="metadata" src="showcase/guide.mp3"></audio><a href="play/#/the-answer">Read a possible answer ↗</a></div></section>
 <section class="films"><h2>Watch a passage</h2><div class="clips"><figure id="follow"><video controls playsinline preload="none" poster="showcase/follow.jpg" src="showcase/follow.mp4" aria-label="Follow the five-note sax call"></video><figcaption>The five-note call · montuno</figcaption></figure><figure id="loop"><video controls playsinline preload="none" poster="showcase/loop.jpg" src="showcase/loop.mp4" aria-label="Loop two bars on the staff"></video><figcaption>Loop the quick change · swing</figcaption></figure></div></section>
-</main><footer><a href="https://github.com/hugolytics/yardbird#make-a-lesson-with-your-own-agent">Give your agent a lesson to make ↗</a></footer>
+<section class="band" id="create"><div><h2>Make your own lesson</h2><p>Describe what keeps going wrong when you play. Ask ChatGPT to plan a short practice session, then give a coding agent the Yardbird files to build it.</p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/agent-guide.md">Install Yardbird and try the prompts ↗</a></div>
+<div class="recipe"><blockquote id="brief">I play flute. I can hear the change from F7 to B♭7 but I always rush it. Start from the Half Step example. Give me three passes over the same recording. First hold the A, then delay the A♭ by an eighth, then leave me space to answer. Check the notes against the bass and open the lesson locally.</blockquote><button type="button" id="copy">Copy prompt</button></div></section>
+<section class="mix" id="teach"><div><h2>Teach from the same score</h2><p>Write one phrase, give your pupil two ways to vary it, then ask for their own ending. They can practice on a phone, tablet or laptop with a link.</p></div><div class="recipe"><h3>Your private studio</h3><p>Host a class library on Cloudflare. Invite pupils by email, share a link to the exact exercise and keep editing with the owner account.</p><a href="https://github.com/hugolytics/yardbird/blob/main/docs/teacher-guide.md">Set up a class and invite a pupil ↗</a></div></section>
+</main><footer><a class="brand" href="./"><img src="showcase/yardbird.svg" alt="">Yardbird</a><a href="https://github.com/hugolytics/yardbird">Open-source music practice · MIT ↗</a></footer>
 <script src="showcase/page.js"></script></body></html>

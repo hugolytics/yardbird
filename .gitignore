@@ -35,3 +35,5 @@ __pycache__/
 /dist-showcase/
 *.egg-info/
 /tools/suno-backing-audit/build/
+
+/dist-classroom/
