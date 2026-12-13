@@ -192,7 +192,9 @@ export function spineBand(lesson,column,slide,key,setting) {
       start:first.start/speed,end:last.end/speed,scale:speed,range:'Bars '+first.number+'–'+last.number};
   }
   const cue=slide.audioCue ?? spine.cue;
-  const map=spine.recordedScore;
+  // The same take can have multiple written responses on its measured grid.
+  const map=spine.recordedScore && slide.scoreOnSameGrid
+    ? {...spine.recordedScore,score:slide.scoreOnSameGrid} : spine.recordedScore;
   const mapped=map && slide.blocks.some(b=>
     (b.type==='keyWarmup' && b.props.phraseScore===map.score) ||
     b.type==='scoreViewer' || (b.type==='engravedExcerpt' && b.props.from>=map.bars[0][0]));

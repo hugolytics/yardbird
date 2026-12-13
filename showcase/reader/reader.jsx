@@ -3,10 +3,20 @@ import {createRoot} from 'react-dom/client';
 import '@fontsource-variable/bricolage-grotesque';
 import 'reveal.js/reveal.css';
 import '../../src/style.css';
+import {pauseLessonAudio} from '../../src/transport.js';
 import {Deck} from '../../src/Deck.jsx';
-import project from '../../examples/side-door/lesson.json';
+import '../../src/dark-mode.css';
 
-const {lesson} = project;
+document.addEventListener('yardbird-pause',()=>pauseLessonAudio());
+const root=createRoot(document.getElementById('root'));
+let lesson;
+fetch('./lesson.json').then(response=>{
+  if(!response.ok)throw Error('Missing lesson');
+  return response.json();
+}).then(project=>{
+  lesson=project.lesson;
+  root.render(<PublicLesson/>);
+}).catch(()=>root.render(<p>Couldn’t open this lesson. <a href="../">Return to Yardbird</a></p>));
 function locationSlide() {
   const id = location.hash.slice(2);
   return lesson.slides.find(slide => slide.id === id)?.id ?? lesson.slides[0].id;
@@ -27,4 +37,3 @@ function PublicLesson() {
       autoTour={window.self === window.top}/>
   </div></main>;
 }
-createRoot(document.getElementById('root')).render(<PublicLesson/>);

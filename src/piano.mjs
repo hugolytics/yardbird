@@ -60,7 +60,7 @@ export async function renderPiano(bars,times,rate=24000){
     const unit=(times[b+1]-times[b])/(bar.quarters || 4);
     for(const n of bar.notes){
       if(!Number.isFinite(n.midi))continue;
-      const midi=n.midi-9,i=base(midi,v),step=ratio(midi,i,v)*sr/rate;
+      const midi=n.midi+(bar.writtenToConcert ?? -9),i=base(midi,v),step=ratio(midi,i,v)*sr/rate;
       const beat=n.swingBeat??n.beat;
       const first=Math.round((times[b]+beat*unit)*rate);
       const len=(v==="Vibes"?.88:1)*(n.swingLength??n.length)*unit*(n.articulation==='staccato'?.48:.93);

@@ -1,0 +1,243 @@
+{
+  "revision": 1,
+  "lesson": {
+    "id": "half-step",
+    "title": "Half Step · concert flute",
+    "tune": "Half Step",
+    "instrument": "Flute",
+    "bpm": 152,
+    "beatUnit": 4,
+    "trackDuration": 12.63297,
+    "musicXml": "media/half-step.musicxml",
+    "tracks": {
+      "backing": "media/relay.mp3",
+      "demonstration": "media/relay.mp3"
+    },
+    "measures": [
+      {
+        "number": 1,
+        "start": 0.0,
+        "end": 1.5801799999999844
+      },
+      {
+        "number": 2,
+        "start": 1.5801799999999844,
+        "end": 3.159310000000005
+      },
+      {
+        "number": 3,
+        "start": 3.159310000000005,
+        "end": 4.738910000000004
+      },
+      {
+        "number": 4,
+        "start": 4.738910000000004,
+        "end": 6.318250000000006
+      },
+      {
+        "number": 5,
+        "start": 6.318250000000006,
+        "end": 7.897289999999998
+      },
+      {
+        "number": 6,
+        "start": 7.897289999999998,
+        "end": 9.475290000000001
+      },
+      {
+        "number": 7,
+        "start": 9.475290000000001,
+        "end": 11.053910000000002
+      },
+      {
+        "number": 8,
+        "start": 11.053910000000002,
+        "end": 12.63297
+      }
+    ],
+    "slides": [
+      {
+        "id": "two-notes",
+        "chapter": "relay",
+        "title": "A to A♭",
+        "kind": "practice",
+        "audioCue": {
+          "start": 0.0,
+          "end": 6.318250000000006,
+          "label": "Bars 1–4"
+        },
+        "blocks": [
+          {
+            "id": "two-notes-cue",
+            "type": "paragraph",
+            "props": {},
+            "children": [],
+            "content": [
+              {
+                "type": "text",
+                "styles": {},
+                "text": "Play A on F7, then lower it to A♭ on B♭7. The third of F7 becomes the seventh of B♭7. Repeat with your eyes closed."
+              }
+            ]
+          },
+          {
+            "id": "two-notes-score",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/half-step.musicxml",
+              "label": "Flute · concert pitch",
+              "from": 1,
+              "to": 4,
+              "complete": true
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "offbeat",
+        "chapter": "relay",
+        "title": "Delay the landing",
+        "kind": "practice",
+        "audioCue": {
+          "start": 6.318250000000006,
+          "end": 12.63297,
+          "label": "Bars 5–8"
+        },
+        "blocks": [
+          {
+            "id": "offbeat-cue",
+            "type": "paragraph",
+            "props": {},
+            "children": [],
+            "content": [
+              {
+                "type": "text",
+                "styles": {},
+                "text": "In bar 6, count “one” silently and play A♭ on the “and”. In bar 8, answer with the same rhythm and a different ending."
+              }
+            ]
+          },
+          {
+            "id": "offbeat-score",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/half-step.musicxml",
+              "label": "Flute · concert pitch",
+              "from": 5,
+              "to": 8,
+              "complete": true
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "trade",
+        "chapter": "relay",
+        "title": "Leave space for an answer",
+        "kind": "practice",
+        "audioCue": {
+          "start": 0.0,
+          "end": 12.63297,
+          "label": "Bars 1–8"
+        },
+        "blocks": [
+          {
+            "id": "trade-cue",
+            "type": "paragraph",
+            "props": {},
+            "children": [],
+            "content": [
+              {
+                "type": "text",
+                "styles": {},
+                "text": "Choose Band and loop all eight bars. Read bars 1–4, then invent your next four. Keep the A to A♭ move and change where it lands."
+              }
+            ]
+          },
+          {
+            "id": "trade-score",
+            "type": "engravedExcerpt",
+            "props": {
+              "file": "media/half-step.musicxml",
+              "label": "Flute · concert pitch",
+              "from": 1,
+              "to": 8,
+              "complete": true
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "spineBands": {
+      "relay": {
+        "label": "Corner Pocket Relay · Suno",
+        "file": "media/relay.mp3",
+        "startWithGuide": false,
+        "keyName": "Concert F · flute",
+        "chords": "F7 | B♭7",
+        "tempo": 152,
+        "recordedScore": {
+          "score": "media/half-step.musicxml",
+          "bars": [
+            [
+              1,
+              0.0,
+              4,
+              false
+            ],
+            [
+              2,
+              1.5801799999999844,
+              4,
+              false
+            ],
+            [
+              3,
+              3.159310000000005,
+              4,
+              false
+            ],
+            [
+              4,
+              4.738910000000004,
+              4,
+              false
+            ],
+            [
+              5,
+              6.318250000000006,
+              4,
+              false
+            ],
+            [
+              6,
+              7.897289999999998,
+              4,
+              false
+            ],
+            [
+              7,
+              9.475290000000001,
+              4,
+              false
+            ],
+            [
+              8,
+              11.053910000000002,
+              4,
+              false
+            ]
+          ],
+          "end": 12.63297,
+          "bandOffset": 0,
+          "barFollowOnly": true,
+          "straight": false
+        }
+      }
+    }
+  },
+  "comments": []
+}

@@ -1,10 +1,10 @@
 import {createLesson, personalLesson, readLesson} from './personal-lesson.mjs';
 
-const [action, id] = process.argv.slice(2);
+const [action, id, template] = process.argv.slice(2);
 try {
   const folder = personalLesson(id);
   if (action === 'new') {
-    await createLesson(id);
+    await createLesson(id,template);
     console.log('Created my-lessons/' + id + '/. Preview with npm run demo -- ' + id);
   } else if (action === 'check') {
     const {lesson} = await readLesson(folder);

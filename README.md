@@ -1,49 +1,88 @@
-<p align="center"><img src="src/assets/yardbird.svg" alt="" width="90"></p>
+<p align="center"><img src="docs/showcase/yardbird.svg" alt="Two birds trading phrases" width="116"></p>
 
-# Yardbird
+# Yardbird · Interactive music lessons
 
-**Swipe up and the band keeps playing. Swipe left and you’re in a different groove.** Yardbird is a practice book you can play through with a horn in your hands. You can also give your own agent a musical problem and have it build the lesson, from the backing arrangement to the notes on the staff.
+**Play a phrase with the band. Swipe up to try a variation while the groove keeps going. Swipe left for the next topic.**
 
-**[Play Side Door in your browser →](https://hugolytics.github.io/yardbird/)** · [Make a lesson with your own agent](#make-a-lesson-with-your-own-agent)
+Yardbird is an open-source music practice app for musicians and teachers. Turn a recording and sheet music into a lesson you can play on a music stand. Build it yourself or ask ChatGPT and a coding agent to write it with you.
+
+**[▶ Play the live lessons](https://hugolytics.github.io/yardbird/)** &nbsp; · &nbsp; [Make a lesson](#make-a-lesson-with-your-own-agent) &nbsp; · &nbsp; [Teach a class](#give-your-pupils-a-lesson) &nbsp; · &nbsp; [Install](#run-it-locally)
+
+[![Yardbird in action. Follow the red notes, move down to the answer without restarting the music, then across to a new band. Open the live player.](docs/showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/)
+
+*Click the preview to play with sound. Both lessons run in the browser without an account.*
+
+## Bring your instrument
+
+| Pick a lesson | First pass | Go deeper |
+| --- | --- | --- |
+| **[Side Door](https://hugolytics.github.io/yardbird/play/)** · E♭ alto sax · 104 BPM | Come in on the “and” of one with a five-note montuno call. | [Answer the horn](https://hugolytics.github.io/yardbird/play/#/the-answer) while the tres keeps playing. |
+| **[Corner Pocket Relay](https://hugolytics.github.io/yardbird/play/#/relay)** · the swing chapter · 152 BPM | Loop two bars. Hear the band move from F7 to B♭7. | [Leave beat one empty](https://hugolytics.github.io/yardbird/play/#/late-landing) and make the new chord wait an eighth. |
+| **[Half Step](https://hugolytics.github.io/yardbird/flute/)** · concert flute · 152 BPM | Hear the same band on a different instrument. Move from A to A♭ when the bass changes. | [Delay the landing](https://hugolytics.github.io/yardbird/flute/#/offbeat), then [trade four bars](https://hugolytics.github.io/yardbird/flute/#/trade) from memory. |
+
+### A five-minute practice session
+
+1. **Hear it.** Open [Side Door](https://hugolytics.github.io/yardbird/play/), choose **Both** and press **Play**. Sing the pickup once. Use **Notes** to isolate the written rhythm.
+2. **Answer it.** Switch to **Band**. Match the first note and invent a different ending. Swipe **up** or press **↓** to see a written answer. The recording keeps its place.
+3. **Change the feel.** Swipe **left** or press **→** to reach swing. Press Play for the new band. Hold the first bar on the staff and drag through bar two. On desktop you can drag directly. Double-tap a note on a mapped score to start there.
+4. **Test your ear.** Play the same two bars three times. Land on the downbeat, then an eighth late, then choose your own entrance. Clear the loop and see if you can still hear where the change falls.
+
+The examples use short excerpts from real Suno takes. The lesson format also supports full recordings. **Both** needs a matching performance or measured alignment. On an unaligned score, **Notes** plays separately and **Band** returns to the parked recording.
+
+### Watch and listen
 
 https://github.com/user-attachments/assets/e045345b-d1d5-4c2f-a9c0-3495a97c9ebb
 
-<details>
-<summary>Preview the two swipe directions silently</summary>
-
-[![Swipe up to answer the horn, then left to play with the swing band](docs/showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/)
-
-</details>
-
-### Pick a place to start
-
-| | Montuno · 104 BPM | Swing · 152 BPM |
-| --- | --- | --- |
-| **First pass** | [Catch the horn’s five-note pickup](https://hugolytics.github.io/yardbird/play/#/the-pickup) | [Play across the quick change](https://hugolytics.github.io/yardbird/play/#/relay) |
-| **One swipe deeper** | [Answer on the same offbeat](https://hugolytics.github.io/yardbird/play/#/the-answer) | [Make the third land an eighth late](https://hugolytics.github.io/yardbird/play/#/late-landing) |
-
-Start the montuno and swipe **up** while the tres is playing. The next page gives you a written answer, and the band stays exactly where it was. Swipe **left** when you’re ready for swing. Start the new band and try the same trick of changing where a note lands. On a keyboard use **↓** and **→**.
-
-### Where did that swing band come from?
-
-The agent wrote a 152 BPM guide with one bar of F7 and one of B♭7, with walking bass, piano voicings and swung ride. Suno generated the performance from the guide. The agent checked the bass movement and marked the downbeats on the returned take. Those marks are what let you loop the change by tapping the staff. [Hear the result beside its band brief](https://hugolytics.github.io/yardbird/#band) · [Use the brief with your agent](docs/showcase/relay-brief.json)
+[Hear the swing take beside its arrangement](https://hugolytics.github.io/yardbird/#band) · [Compare the montuno mixes](https://hugolytics.github.io/yardbird/#listen) · [Watch the two-bar loop](https://hugolytics.github.io/yardbird/#loop)
 
 <details>
-<summary>Watch the sax follow-along and the two-bar loop</summary>
+<summary>Two short videos with sound · score following and phrase loops</summary>
 
-**Follow the sax.** The five-note call lights up on the alto staff, then leaves three bars for your reply. [Switch between the sax and sax-reduced mixes](https://hugolytics.github.io/yardbird/#listen).
+**Hear the sax call, then take the three open bars.**
 
 https://github.com/user-attachments/assets/d305891c-d241-4d3d-840f-1a7d6ccb3a3a
 
-**Choose a loop on the score.** Land on F as written G7 arrives, then try it an eighth late.
+**Select a two-bar phrase on the score and play over the change.**
 
 https://github.com/user-attachments/assets/175304ca-26f0-4111-a278-a49b05d34914
 
+The clips show an earlier control layout. The [live player](https://hugolytics.github.io/yardbird/) has the current controls.
 </details>
+
+## Make a lesson with your own agent
+
+**Start in ChatGPT with a problem you can hear.** For example, “I keep arriving early when the harmony changes. I play flute. Give me ten minutes of practice, one thing to listen for per exercise, and a way to tell if I’m improving.”
+
+Then give the plan to [Codex](https://developers.openai.com/codex/quickstart/) or another agent that can edit files and run commands. Paste this to go from a fresh machine to a playable lesson.
+
+> Install Yardbird locally from https://github.com/hugolytics/yardbird. Check Git and Node.js 24 first. Reuse an existing checkout if present. Run npm ci and read docs/agent-guide.md. Create my lesson with npm run lesson:new -- hear-the-change half-step. Use the included concert flute score and backing. Keep the timing map. Make the first variation easier by keeping the A to A♭ change and taking out the passing notes. Give me a second variation that displaces the entrance. Check the lesson, run it locally and send me the working URL. Keep my files private.
+
+**[Walk through lesson creation, from a recording or a printed page →](docs/agent-guide.md)**
+
+| What you bring | What the agent can prepare | What Yardbird plays |
+| --- | --- | --- |
+| A solo recording | Transcribe a phrase with an audio-to-MIDI tool, correct the notes by ear and mark the downbeats. | The original at the right passage, a written line and slower practice loops. |
+| A printed étude | Use optical music recognition (sheet music OCR), check repeats and accidentals, then export MusicXML. | Responsive notation with adjustable bars per line and selectable phrases. |
+| A chord chart | Arrange a guide, generate a backing with a connected music service and [check the returned harmony](tools/suno-backing-audit/README.md). | The recorded band, a note guide and a combined mix where aligned. |
+| A teaching goal | Write a complete sequence of key warm-ups, examples, variations and ear tests. | Horizontal topics with deeper exercises underneath each one. |
+
+Transcription, scanning and new audio generation use **external tools**. The included examples work without an AI account. See the [actual band brief](docs/showcase/relay-brief.json), [lesson files](examples/side-door/lesson.json) and [authoring guidance](skills/author-sax-slide-lessons/SKILL.md).
+
+### Other instruments and styles
+
+The exercise format can teach any instrument or style. Try a singer’s pickup over a pop chorus, muted guitar accents over a funk groove, or two bowings of the same violin étude. Supply the recording, a part in the player’s written key and an accurate timing map. The current guide reads the first MusicXML part. The built-in jazz scale and chord drills still assume E♭ alto. [See the pitch and format notes](docs/agent-guide.md#write-for-the-player).
+
+## Give your pupils a lesson
+
+Imagine a pupil who plays the right pitches but rushes the second bar. Send [this flute phrase](https://hugolytics.github.io/yardbird/flute/#/offbeat) with one assignment. **“Count “one” silently and play A♭ on the “and”. Record two passes, one with the guide and one with just the band. Can you hear the same space before the A♭?”**
+
+For your own studio, copy a starter, edit the cues and music, and build a class library. Deploy it behind Cloudflare Access, then use **Invite → Create invitation → Copy link**. Pupils sign in with their invited email. The owner can edit lessons in the browser. Each invitation covers the whole deployed library.
+
+**[Teacher walkthrough · create, deploy, invite and check student access →](docs/teacher-guide.md)**
 
 ## Run it locally
 
-For local playback or authoring, start with Node.js 24 or later.
+Install [Git](https://git-scm.com/downloads) and [Node.js 24](https://nodejs.org/en/download). The first run downloads and verifies the Verovio notation engine.
 
 ```sh
 git clone https://github.com/hugolytics/yardbird.git
@@ -52,34 +91,28 @@ npm ci
 npm run demo
 ```
 
-Open [the local practice book](http://127.0.0.1:4194/examples/side-door/). Press **Play bars 1–4**. Switch mixes on the horn call, or move right to Relay and use **Select loop** to tap both ends of a phrase. The first run downloads Verovio, the library that engraves the score.
+Open [Side Door on this computer](http://127.0.0.1:4194/examples/side-door/). Stop the server with Ctrl-C before starting another lesson.
 
-## Make a lesson with your own agent
+```sh
+npm run lesson:new -- my-flute half-step
+npm run lesson:check -- my-flute
+npm run demo -- my-flute
+```
 
-Give a coding agent access to your local Yardbird checkout. It can write a lesson using ordinary files. The starter includes written variations, two bands and working bar timings, so you can try this with just your instrument.
+Open [your copy](http://127.0.0.1:4194/my-lessons/my-flute/). Edit `my-lessons/my-flute/lesson.json` and refresh. Omit `half-step` to start with the alto lesson. Personal folders are ignored by Git. [Prefer an agent to install it?](#make-a-lesson-with-your-own-agent)
 
-**Paste this into your agent:**
+## How Yardbird compares
 
-> Make me a ten-minute E♭ alto lesson on hearing the quick change. Run `npm run lesson:new -- quick-change`. Work in `my-lessons/quick-change/`. Use the included Relay band. Start by having me play the thirds of D7 and G7 in two bars. Write that on the staff. Then give me a four-bar call and response, and a harder variation where I land on the new third an eighth note late. Show the concert changes alongside the alto key. Give each exercise a clear listening target and a loop I can select. The band leaves the sax part to me, so follow the bars. Run the lesson check, open it locally, try the loop, and give me the link.
+| If your main task is… | A good fit | Where Yardbird fits |
+| --- | --- | --- |
+| Trying a chart in many keys and styles | [iReal Pro](https://www.irealpro.com/) generates accompaniment from chord charts. | Practice a specific recorded performance and move between written variations. A different recorded key needs a matching take. |
+| Writing and engraving a score | [MuseScore Studio](https://handbook.musescore.org/) provides notation editing and [playback tools](https://handbook.musescore.org/sound-and-playback). | Export MusicXML, then teach the phrase through listening, repetition and a challenge. |
+| Building a course around synced video, notation or tab | [Soundslice](https://www.soundslice.com/teachers/) offers integrated teaching, notation and scanning tools. | Own the lesson files, let an agent revise them and host the practice sequence yourself. You handle the hosting and external tools. |
 
-**Ask for a backing, too.** Give an agent that has access to a music generator the [Relay brief](docs/showcase/relay-brief.json). Ask it to change the chord pair, key or groove, render a guide, generate a take and check the recorded changes before mapping a loop. The public lesson plays the finished recordings locally. Generating new Suno audio requires your own connected account.
+## Build with us
 
-**Bring your own music.** Drop your recording and MusicXML in the new lesson’s `media/` folder. Tell your agent which instrument you play, what you want to hear or play differently, and which passage to use. For example, “Use my rehearsal take. Give me the two bars before the bridge, first with just the guide tones, then with the rhythm our trumpet player used.”
+[Contributing](CONTRIBUTING.md) · [Playback and loop testing](docs/practice-playback.md) · [Open issues](https://github.com/hugolytics/yardbird/issues) · [Report a problem](https://github.com/hugolytics/yardbird/issues/new)
 
-| In your new lesson | What your agent changes |
-| --- | --- |
-| `lesson.json` | Groups slides into topics and deeper variations. Each slide holds a cue, its score excerpt and the range to play. |
-| `media/*.musicxml` | Holds the notes you read. Write for the player’s instrument and label the backing in concert pitch. |
-| `media/*.mp3` and `spineBands` in the manifest | Connect a recording to its measured bar starts. Use bar-follow for backing alone. Add note timings when the recorded lead matches the score. |
+Reveal.js handles navigation, Verovio engraves MusicXML, Tone.js supports audio playback and BlockNote powers the editor. Run `npm test` and `npm run build:showcase` to check the public examples.
 
-Run `npm run lesson:check -- quick-change` to validate the lesson structure. Stop the previous demo with Ctrl-C, then run `npm run demo -- quick-change` and open [your new lesson](http://127.0.0.1:4194/my-lessons/quick-change/). Personal lessons stay in a Git-ignored folder. Finish by playing through each change and listening to the loop join.
-
-## Under the hood
-
-Reveal.js handles sideways and deeper navigation, Verovio engraves MusicXML, and BlockNote powers the editor in the authoring app. Start from the [playable lesson manifest](examples/side-door/lesson.json) or explore the [desktop and iOS agent-pairing proposal](https://github.com/hugolytics/yardbird/issues/7).
-
-See [Contributing](CONTRIBUTING.md) for the branch and pull-request workflow.
-
-## Credits and license
-
-Yardbird’s code is [MIT licensed](LICENSE). The listening examples are excerpts of Suno recordings. The montuno pairs a sax call from one take with the rhythm section from another. Relay uses a continuous excerpt of a chord-guided swing performance. Verovio and the other dependencies retain their respective licenses.
+Yardbird’s code is [MIT licensed](LICENSE). Music and third-party dependencies keep their own terms. The public montuno pairs a sax call with accompaniment from a second take. Relay uses a continuous excerpt of a chord-guided Suno recording. Publish only music you have permission to share.

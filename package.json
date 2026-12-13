@@ -1,7 +1,10 @@
 {
-  "name": "blue-bossa-reveal-spike",
+  "name": "yardbird",
   "version": "0.1.0",
   "private": true,
+  "description": "Interactive music lessons with MusicXML scores, backing tracks and phrase loops for musicians and teachers.",
+  "homepage": "https://hugolytics.github.io/yardbird/",
+  "repository": "github:hugolytics/yardbird",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +16,7 @@
     "build:reader": "node scripts/export-reader.mjs",
     "postinstall": "node scripts/init-local.mjs",
     "demo": "node scripts/demo.mjs",
+    "lesson:build": "node scripts/build-classroom.mjs",
     "lesson:new": "node scripts/lesson.mjs new",
     "lesson:check": "node scripts/lesson.mjs check",
     "build:showcase": "node scripts/build-showcase.mjs"

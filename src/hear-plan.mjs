@@ -1,4 +1,4 @@
-// Play the first written alto staff, independent of the recording's clock.
+// Play the first written staff, independent of the recording's clock.
 // Durations in MusicXML are already adjusted for dots and tuplets.
 const steps={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 const intervals=['-P4','-M3','-A2','-M2','-A1','','m2','M2','m3','d4','P4','d5'];
@@ -16,6 +16,8 @@ export function pianoPlan({xml,from=1,to,transpose='',measures=[],tempo,loop,swi
   const timing=new Map(measures.map(m=>[m.number,m]));
   const ties=new Map();
   const bars=[], times=[0], timeline=[];
+  // Older Yardbird alto charts omit MusicXML transpose information.
+  let writtenToConcert=-9;
   let divisions=1, beats=4, bpm=96, count=0;
   for(let n=1;n<=lastBar && n<=printed.length;n++){
     const m=printed[n-1];
@@ -23,6 +25,10 @@ export function pianoPlan({xml,from=1,to,transpose='',measures=[],tempo,loop,swi
     const meter=m.querySelector('attributes > time');
     if(meter)beats=value(meter,'beats',4)*4/value(meter,'beat-type',4);
     bpm=Number(m.querySelector('sound[tempo]')?.getAttribute('tempo')) || bpm;
+    const transposition=m.querySelector('attributes > transpose');
+    if(transposition?.querySelector('chromatic')){
+      writtenToConcert=value(transposition,'chromatic')+12*value(transposition,'octave-change');
+    }
     if(n<firstBar)continue;
     const marks=[];
     let cursor=0,onset=0,endBeat=0;
@@ -81,7 +87,7 @@ export function pianoPlan({xml,from=1,to,transpose='',measures=[],tempo,loop,swi
       }
       if(!mark.held)ties.delete(midi);
     }
-    bars.push({notes});
+    bars.push({notes,writtenToConcert});
     times.push(end);
     timeline.push({number:n,start,end,events});
   }
