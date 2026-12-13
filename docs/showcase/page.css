@@ -69,3 +69,7 @@ blockquote{margin-top:0}
   footer{font-size:.79rem;gap:16px}
 }
 @media(max-height:570px){iframe{height:94svh}}
+.devices{padding:clamp(28px,5vw,68px) 0}
+.devices p{max-width:76ch}
+.devices a,.devices img{width:100%;height:auto;vertical-align:middle}
+.devices p+a{margin-top:24px}
