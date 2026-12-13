@@ -1,3 +1,4 @@
+import {locate} from './follow.mjs';
 import {practiceIdea,changesChord} from './practice-ideas.mjs';
 import {studyBars, studyFile, studyKey} from './study.mjs';
 
@@ -13,6 +14,7 @@ function chordNames(bars,offset) {
   }).join(' | ');
 }
 export function sourceCycleTime(band,time) {
+  if (band.timeline) return locate(band,time)?.at ?? Infinity;
   const origin=band.cycleOrigin ?? 0;
   if (!band.cycleSeconds || time<origin) return time;
   if (band.formEnd && time>=band.formEnd) return Infinity;
@@ -69,7 +71,7 @@ function repertoireBand(lesson,spine,slide,block,key,setting) {
     playingAt:spine.shuffle ? time=>time<2.5?'Count in':time>=242.5?'Ending':'Bar '+(Math.floor((time-2.5)/2.5)%12+1)+' · chorus '+(Math.floor((time-2.5)/30)+1) : undefined};
 }
 export function spineBand(lesson,column,slide,key,setting) {
-  if (slide.streamRoom) return null;
+  if (slide.streamRoom || slide.scoreOnly) return null;
   const group=slide.practiceRoom ?? slide.chapter ?? column.key;
   if (slide.practiceAudio) return {kind:'recording',group,rate:1,...slide.practiceAudio};
   const form=lesson.spineBands?.[group];
@@ -121,6 +123,13 @@ export function spineBand(lesson,column,slide,key,setting) {
   const fixedStudy=block?.type==='study' && lesson.studies[p.piece];
   if (fixedStudy?.fixedBacking) {
     const bars=studyBars(fixedStudy,p.part,0);
+    if(fixedStudy.guideTimes && fixedStudy.guideTimes.length===bars.length+1){
+      const times=fixedStudy.guideTimes;
+      return {...base,kind:'fixed-study',file:spine.file,guideTimes:times,rate:1,bars,tempo:fixedStudy.bpm,
+        timeline:fixedStudy.timeline,
+        playingAt:fixedStudy.timeline ? t=>{const x=locate(fixedStudy,t);return x ? 'Bar '+(x.n+1) : 'Full take';} : undefined,
+        keyName:fixedStudy.practiceKeyLabel || 'Electric piano guide',chords:spine.chords,start:times[0],end:times.at(-1),range:'Written phrase'};
+    }
     const start=(fixedStudy.downbeat ?? 0)+fixedStudy.parts[p.part].start*240/fixedStudy.bpm;
     return {...base,kind:'fixed-study',file:spine.file,guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,rate:1,bars,tempo:fixedStudy.bpm,keyName:spine.keyName,chords:spine.chords,
       start,end:start+bars.length*240/fixedStudy.bpm,range:'Written phrase'};
@@ -166,7 +175,14 @@ export function spineBand(lesson,column,slide,key,setting) {
       start:first.start/speed,end:last.end/speed,scale:speed,range:'Bars '+first.number+'–'+last.number};
   }
   const cue=slide.audioCue ?? spine.cue;
-  return {...base,kind:'recording',cueWhilePaused:spine.cueWhilePaused,startWithGuide:spine.startWithGuide,recordedScore:spine.recordedScore && slide.blocks.some(b=>b.type==='keyWarmup' && b.props.phraseScore===spine.recordedScore.score || b.type==='scoreViewer' || b.type==='engravedExcerpt' && b.props.from>=spine.recordedScore.bars[0][0]) ? spine.recordedScore : undefined,guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,file:block?.type==='track' ? p.file : spine.file,rate:1,tempo:spine.tempo,keyName:spine.keyName,chords:spine.chords,
+  const map=spine.recordedScore;
+  const mapped=map && slide.blocks.some(b=>
+    (b.type==='keyWarmup' && b.props.phraseScore===map.score) ||
+    b.type==='scoreViewer' || (b.type==='engravedExcerpt' && b.props.from>=map.bars[0][0]));
+  return {...base,kind:'recording',mixMap:spine.guide && map?.backingTimes ? map : undefined,
+    fromStart:spine.fromStart,cueWhilePaused:spine.cueWhilePaused,startWithGuide:spine.startWithGuide,recordedScore:mapped ? map : undefined,
+    guide:spine.guide,guideLabel:spine.guideLabel,backingLabel:spine.backingLabel,backingTitle:spine.backingTitle,
+    file:block?.type==='track' ? p.file : spine.file,rate:1,tempo:spine.tempo,keyName:spine.keyName,chords:spine.chords,
     start:cue?.start ?? p?.startAt ?? 0,end:cue?.end ?? (p?.stopAt || undefined),range:cue?.label ?? (p?.stopAt?'Listening excerpt':'Opening')};
 }
 
@@ -177,8 +193,9 @@ export function nativeTakeBand(take, phrase) {
   if (phrase && times && phrase.first >= 1 && phrase.last >= phrase.first && phrase.last < times.length)
     times=times.slice(phrase.first-1,phrase.last+1);
   const bounded=times && times!==take.barTimes;
-  return {group:take.id,kind:'recording',rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
+  return {group:take.id,kind:'recording',fromStart:take.fromStart,rate:1,file:take.file,label:take.title,keyName:take.keyLabel,
     chords:take.description,tempo:take.tempo,barTimes:times,wholeLabel:'Whole passage',
+    chartBarNumbers:bounded ? times.slice(1).map((_,i)=>phrase.first+i) : take.chartBarNumbers,
     repeatBacking:!bounded && take.repeatBacking,start:bounded ? times[0] : take.start ?? 0,
     end:bounded ? times.at(-1) : take.end,range:bounded ? 'Bars '+phrase.first+'–'+phrase.last : take.range || 'Practice passage'};
 }

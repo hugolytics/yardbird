@@ -1,6 +1,6 @@
 ---
 name: author-sax-slide-lessons
-description: Build a local Reveal.js sax practice lesson from the personal Notion music library, with playable repertoire, Verovio scores and continuous accompaniment.
+description: Use when building or revising a Reveal.js sax practice lesson, including solo transcription, score follow, backing tracks and phrase exercises.
 ---
 
 Read the live session, related songs and études, printed-chart checks and accepted recording notes. Keep the existing Notion pages intact. Work on the local lesson JSON and media. Use the existing blocks in the editor.
@@ -45,6 +45,23 @@ Follow the actual visits to printed bars in each recording. Measure both sides o
 
 Follow elementary pulse work with full saxophone rhythm studies. Write an independent eight-to-sixteen-bar line for each challenge over the actual changes. Develop a grouping across the barline, a tied anticipation against the bass, a subdivision change or a displaced response. Engrave the accents, articulations, ties and answer rests. Render a matched guide and accompaniment so one tap drops the line at the same position. Give the player a specific alignment to check at a numbered bar.
 
-For open sax practice, target at least four minutes of continuous accompaniment at the native tempo. Longer takes are welcome. Measure the actual playable duration of each selected Suno song or exported practice file. Treat a short section cue as a separate duration. Keep brief melody-guided examples and their matched backing mixes when they serve a scored task. For a standalone backing under a minute, extend the liked performance or use its full checked source. Recheck the join, final length, space for the horn and harmony before making an extension the default. Keep the written score mapped only to verified passages.
+For open sax practice, target at least 240 continuous playable seconds at native tempo from the default start on every take. Exception for a longer recording with drift elsewhere: document and label an uninterrupted, verified excerpt lasting at least two minutes. Measure the actual file or stream the player receives. Exclude count-ins, silence and unusable sections. Never pad, slow down, tile a recording or count automatic repeats toward the minimum. Keep short melody-guided examples, matched étude mixes and listening excerpts separate from open practice. A deliberate short loop or score cue may use a longer checked file. Make the full band reachable in one tap. If a practice take falls short, use the verified full performance, extend with new playing or commission a longer take. Recheck the join, timing, harmony and room for the horn. Flag unresolved material before publication.
 
 For a Suno practice band, follow [Checking Suno backings](../checking-suno-backings/SKILL.md) before attaching the recording to a chart.
+
+## Learning a written solo
+
+Give the player a route from the original performance through the complete available solo to a phrase, a variation and a chance to improvise. Label reductions and incomplete transcriptions. Offer **Original** and a clean **Practice band** on the same transport. A faint solo still gives away the answer. Keep audible separation attempts out of practice. If no clean matching band exists, keep the original playable and mark the accompaniment as pending.
+
+- Follow performance order. Map each printed bar visit, repeats, pickups and the end boundary in both recordings. Use `recordedScore.backingTimes` for a different band's measured downbeats. A constant `bandOffset` only works for aligned mixes. Preserve the visit, beat and selected bars when switching. In backing-only mode follow bars and suppress note highlights.
+- At a phrase boundary, carry playback to the next matching staff or full score. For example, when bars 40–43 finish, show 44 on the full score even if the next teaching slide is a flute reduction from elsewhere. Respect loops, pauses and manual browsing. Return to the playing bar without seeking.
+- Give each selected passage a link to a related exercise and a way back. Reuse its player and loop when the harmony and timing match. Identify the source bar and one audible feature. Have the player copy it, change one target or entrance, then trade four bars and leave the last beat free. Let the student release the loop and jam over the full take. Label a reharmonized variation separately.
+- Check every change, including the bridge, against the downloaded audio. The right key alone cannot qualify a backing. Audition for competing leads throughout. In the actual lesson, test direct entry, a repeat, the last note into the next page, a mid-loop switch in each direction and returning to the staff after browsing. Verify that the player clock advances continuously.
+
+## Continuous accompaniment
+
+Use one unbroken performance. If the harmony drifts, regenerate from the concert chart. Prefer four minutes or longer. When only part matches, a continuous passage of two or more minutes is useful. Keep complete cycles at the native pitch, tempo and meter. Note the source, start and stop times, strongest chord evidence and any uncertain extensions. Never assemble unrelated bars, paste choruses together or re-time a different meter to manufacture a match.
+
+Probe the exported playback files and hosted durations after all lesson overrides. Check the first play on a fresh page, the remaining time from its cue, every alternate and the path after a swipe. Block an open backing shorter than a minute, any unknown duration and automatic short repeats. Review every backing below four minutes. Keep intentional demonstrations, original solo excerpts and optional matched rehearsal clips clearly labeled. Test that turning Loop off lets the same performance continue.
+
+On each pitched staff, provide a direct way to hear the written line. Try a recorded guide first and verify the notes. Otherwise use a damped sampled vibraphone or piano. Offer a combined mix only where the two clocks are aligned. If a practice arrangement changes the harmony, label the variant, show its actual chords and preserve the original score separately.

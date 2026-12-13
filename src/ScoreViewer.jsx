@@ -1,10 +1,14 @@
+import {flushSync} from 'react-dom';
+import {usePianoPart} from './hear-part.jsx';
+import {locate} from './follow.mjs';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Minus, Plus, ScanLine, X } from 'lucide-react';
 import { localMedia } from './model.mjs';
 import {useContext, useMemo} from 'react';
 import {BandContext} from './SpineBand.jsx';
-import {recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
-import { scorePages } from './score-layout.mjs';
+import {recordingToScore, scoreToRecording, recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
+import './score-interaction.css';
+import { cueTime, fitScore, scorePages, takeBarMap } from './score-layout.mjs';
 
 let library;
 function engravingLibrary() {
@@ -45,7 +49,7 @@ function draw(host, toolkit, page) {
   }
 }
 
-function reflowScore(xml, from, to, bars, rows, practice, labels) {
+function reflowScore(xml, from, to, bars, rows, practice, labels, generated) {
   const score = new DOMParser().parseFromString(xml, 'application/xml');
   const parts = [...score.querySelectorAll('score-partwise > part')].map(part => [...part.querySelectorAll(':scope > measure')]);
   if (!parts[0]?.length) throw new Error('The file has no measures to draw.');
@@ -61,6 +65,13 @@ function reflowScore(xml, from, to, bars, rows, practice, labels) {
     }
   }
   score.querySelectorAll('multiple-rest').forEach(mark=>mark.remove());
+  // Generated charts spell every unaltered chord with an explicit zero.
+  // Verovio displays this as a redundant natural after every chord name.
+  for (const root of score.querySelectorAll('harmony > root > root-alter')) {
+    if (generated && Number(root.textContent)===0) root.remove();
+  }
+  if (parts.length===1) score.querySelectorAll('part-name, part-abbreviation').forEach(mark=>mark.textContent='');
+
   const last = to ?? parts[0].length;
   const pages = scorePages(parts[0].length, from, last, bars, rows);
   const pageStarts = new Set(pages.slice(1).map(page => page.first));
@@ -105,18 +116,66 @@ function reflowScore(xml, from, to, bars, rows, practice, labels) {
   };
 }
 
+// Preserve rest attacks as well as notes. A rest need not be visible in
+// the audio event map to be a useful place to start playing.
+function readStaff(xml,from,to) {
+  const part=new DOMParser().parseFromString(xml,'application/xml').querySelector('score-partwise > part');
+  let divisions=1,meter=4;
+  const bars=Array.from(part?.querySelectorAll(':scope > measure') ?? [], measure=>{
+    divisions=Number(measure.querySelector('attributes > divisions')?.textContent ?? divisions);
+    const time=measure.querySelector('attributes > time');
+    if(time)meter=Number(time.querySelector('beats')?.textContent)*4/Number(time.querySelector('beat-type')?.textContent) || meter;
+    let beats=0, notes=0, rests=0;
+    const events=Array.from(measure.querySelectorAll(':scope > note'),note=>{
+      const rest=Boolean(note.querySelector('rest'));
+      const attack={beat:beats,rest,index:rest?rests++:notes++};
+      beats+=Number(note.querySelector('duration')?.textContent ?? 0)/divisions;
+      return attack;
+    });
+    const density=events.length+measure.querySelectorAll('accidental,tuplet[type="start"]').length*.6;
+    return {events,beats:beats||meter,density};
+  });
+  const excerpt=bars.slice(from-1,to);
+  return {bars,density:excerpt.reduce((sum,b)=>sum+b.density,0)/(excerpt.length || 1)};
+}
+
+const barOf=node=>Number(node?.closest('g.measure')?.dataset.scoreBar);
+const symbols=node=>Array.from(node.querySelectorAll('g.note, g.rest, g.mRest'));
+
 function Score({file, inlineXml, from = 1, to, label, transpose = '', position, measures = [], labels, complete = false}) {
   const host = useRef(null);
   const notesByBar = useRef(new Map());
   const [source, setSource] = useState(null);
   const [engraving, setEngraving] = useState(null);
   const [error, setError] = useState('');
-  const maxBars = to == null ? 5 : Math.min(5, to - from + 1);
-  const [density, setDensity] = useState(3);
-  const bars = Math.min(density, maxBars);
-  const length = to == null ? null : to - from + 1;
-  const rows = complete && bars >= 3 ? Math.ceil(length / bars)
-    : length === 6 && bars === 2 ? 3 : to == null && bars >= 3 ? 3 : 2;
+  const frame=useRef(null);
+  const [manual,setManual]=useState(null);
+  const [size,setSize]=useState({width:900,height:410});
+  const staff=useMemo(()=>source && readStaff(source.xml,from,to),[source,from,to]);
+  const length=Math.max(1,(to ?? staff?.bars.length ?? 12)-from+1);
+  const maxBars=Math.min(5,length);
+  const {bars,rows,pageWidth}=fitScore({...size,length,density:staff?.density ?? 6,manual});
+  useLayoutEffect(()=>{
+    const box=frame.current;
+    let pending;
+    const measure=()=>{
+      const width=box.clientWidth,height=box.clientHeight;
+      if (!width) return;
+      // Only a fixed stage has a height independent of its own SVG.
+      const fixed=box.closest('.sheet-slide,.score-room,.lesson-media-dialog');
+      const available=fixed && height>0 ? height : complete ? 520 : 310;
+      const rail=fixed && available>=344 && width>=520;
+      const w=Math.round(width)-(rail ? 48 : 0), h=Math.round(available)-(rail ? 0 : 44);
+      box.toggleAttribute('data-rail',Boolean(rail));
+      setSize(old=>old.width===w && old.height===h ? old : {width:w,height:h});
+    };
+    const observer=new ResizeObserver(()=>{
+      cancelAnimationFrame(pending);
+      pending=requestAnimationFrame(measure);
+    });
+    observer.observe(box);
+    return ()=>{observer.disconnect();cancelAnimationFrame(pending);};
+  },[complete]);
   const [anchor, setAnchor] = useState(from);
   const practice = measures.length > 0;
 
@@ -137,9 +196,10 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     if (!source || source.file !== file || source.inlineXml !== inlineXml) return;
     let toolkit;
     try {
-      const layout = reflowScore(source.xml, from, to, bars, rows, practice, labels);
+      const layout = reflowScore(source.xml, from, to, bars, rows, practice, labels, Boolean(inlineXml));
       toolkit = new source.verovio.toolkit();
-      toolkit.setOptions({inputFrom:'musicxml', breaks:'encoded', pageWidth:560 + bars * 320,
+      toolkit.setOptions({inputFrom:'musicxml', breaks:'encoded', pageWidth,
+        minLastJustification:length%bars===0 ? 0 : .8,
         pageHeight:2200, scale:55, adjustPageHeight:true, svgViewBox:true, header:'none', footer:'none',
         pageMarginTop:20, pageMarginBottom:20, pageMarginLeft:25, pageMarginRight:25, transpose});
       if (!toolkit.loadData(layout.xml) || toolkit.getPageCount() !== layout.pages.length) {
@@ -152,12 +212,19 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       setEngraving(null);
     }
     return () => toolkit?.destroy();
-  }, [source, file, inlineXml, from, to, bars, rows, practice, labels, transpose]);
+  }, [source, file, inlineXml, from, to, bars, rows, pageWidth, length, practice, labels, transpose]);
 
   const band = useContext(BandContext);
-  const map = file && band?.recordedScore?.score === file ? band.recordedScore : null;
+  const takeMap=useMemo(()=>measures.length && band?.barTimes ?
+    takeBarMap(band.barTimes,from,to,band.scoreOffset,band.scoreCycle,staff) : null,[staff,measures.length,band?.barTimes,from,to,band?.scoreOffset,band?.scoreCycle]);
+  const map = band?.recordedScore?.score === (file || 'inline-changes') ? band.recordedScore : takeMap;
+  const [cursor,setCursor]=useState(null);
+  const hold=useRef(null);
+  const suppressClick=useRef(false);
   const beats = useMemo(() => map && source ? scoreNoteBeats(source.xml,!map.straight) : null,[map,source]);
   const [following, setFollowing] = useState(null);
+  const followScore=useRef(null);
+  followScore.current=band?.staffLoop ? null : band?.followScore;
   const lastFollow = useRef(from);
   const [pick,setPick]=useState(null);
   const pickingRef=useRef(false);
@@ -167,14 +234,15 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       setFollowing(null);
       return;
     }
-    let frame;
+    let frame,playingHere=false;
     function tick() {
       const audio = band.ref.current;
       const moment = audio && !audio.paused && scoreMoment(map,audio.currentTime,audio.dataset.scoreMix === 'backing');
       if (moment && moment.bar >= from && (to == null || moment.bar <= to)) {
+        playingHere=true;
         const {bar,beat} = moment;
         let note=-1;
-        if (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly) {
+        if (audio.dataset.layer==='on' || (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly)) {
           note=map.noteEvents ? (map.noteEvents[bar]?.find(([on,off])=>audio.currentTime>=on && audio.currentTime<off)?.[2] ?? -1)
             : beats[bar-1]?.findIndex(n=>n.start<=beat && beat<n.end) ?? -1;
         }
@@ -182,57 +250,182 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         lastFollow.current = bar;
         setFollowing(old => old?.bar === bar && old.note === note ? old : {bar,note});
       } else {
+        // Only travel when playback actually leaves this phrase. Browsing
+        // another slide during the same recording must not snap back.
+        if (playingHere && moment && moment.bar>to && !pickingRef.current &&
+            audio.dataset.looping!=='true' && !document.querySelector('dialog[open]')) {
+          followScore.current?.(moment.bar);
+        }
+        playingHere=false;
         setFollowing(null);
       }
       frame = requestAnimationFrame(tick);
     }
     const audio = band.ref.current;
-    const retainPage = () => setAnchor(lastFollow.current);
+    const retainPage = () => {playingHere=false;setAnchor(lastFollow.current);};
     const seekPage = () => {
       const current=scoreMoment(map,audio.currentTime,audio.dataset.scoreMix==='backing');
       if (current && current.bar>=from && (to==null || current.bar<=to)) {
         lastFollow.current=current.bar;setAnchor(current.bar);
       }
     };
+    if (audio) seekPage();
+    audio?.addEventListener('yardbird-score-return',seekPage);
     audio?.addEventListener('seeked',seekPage);
     audio?.addEventListener('pause',retainPage);
     audio?.addEventListener('ended',retainPage);
     tick();
     return () => {
       cancelAnimationFrame(frame);
+      audio?.removeEventListener('yardbird-score-return',seekPage);
       audio?.removeEventListener('seeked',seekPage);
       audio?.removeEventListener('pause',retainPage);
       audio?.removeEventListener('ended',retainPage);
     };
   },[map,beats,band?.ref,from,to]);
   const [loopError,setLoopError]=useState('');
-  const canLoop=Boolean(band && (map || measures.length));
+  useEffect(()=>{
+    setCursor(null);setPick(null);setLoopError('');
+    return ()=>{clearTimeout(hold.current?.timer);hold.current=null;};
+  },[file,inlineXml,band?.file]);
+  const canLoop=Boolean(band?.setStaffLoop && (map || (!band.barTimes && measures.length)));
   useEffect(() => {
     if (!canLoop) {setPick(null);setLoopError('');}
   }, [canLoop]);
-  const followingBar=following?.bar ?? position?.bar;
+  const piano=usePianoPart({source,from,to,transpose,measures,band});
+  const followingBar=piano.event?.bar ?? (map ? following?.bar : position?.bar);
+  useEffect(()=>{
+    if (piano.event?.bar) setAnchor(piano.event.bar);
+  },[piano.event?.bar]);
   const focusBar=pick ? anchor : followingBar ?? anchor;
-  function chooseBar(bar) {
-    if (!pick || !Number.isInteger(bar)) return;
-    if (pick.first==null) {setPick({first:bar});return;}
-    const first=Math.min(bar,pick.first),last=Math.max(bar,pick.first);
+  function intervalFor(first,last) {
     const audio=band.ref.current;
-    const offset=map && audio.dataset.scoreMix==='backing' ? map.bandOffset : 0;
-    let interval;
-    if (map) interval=recordedLoop(map,first,last,audio.currentTime-offset);
-    else {
-      const a=measures.find(m=>m.number===first),b=measures.find(m=>m.number===last);
-      if (a && b) {
-        if (band.kind==='chorus') interval={start:a.start,end:b.end};
-        else if (band.kind==='workshop') interval={start:a.start/band.scale,end:b.end/band.scale};
-        else interval={start:band.start+a.start*band.rate,end:band.start+b.end*band.rate};
-      }
+    const backing=audio.dataset.scoreMix==='backing';
+    if (map) return recordedLoop(map,first,last,recordingToScore(map,audio.currentTime,backing) ?? map.bars[0][1]);
+    if (band.timeline) {
+      const o=locate(band,audio.currentTime)?.origin ?? 0;
+      return {start:band.timeline[o+first-1],end:band.timeline[o+last]};
     }
+    const a=measures.find(m=>m.number===first),b=measures.find(m=>m.number===last);
+    if (!a || !b) return;
+    if (band.kind==='chorus') return {start:a.start,end:b.end};
+    if (band.kind==='workshop') return {start:a.start/band.scale,end:b.end/band.scale};
+    return {start:band.start+a.start*band.rate,end:band.start+b.end*band.rate};
+  }
+  function chooseBar(bar,firstBar=pick?.first) {
+    if (!canLoop || !bar || !band.ref.current) return;
+    setLoopError('');setCursor(null);
+    if (!firstBar) {setPick({first:bar});return;}
+    const first=Math.min(bar,firstBar),last=Math.max(bar,firstBar);
+    const audio=band.ref.current;
+    const backing=audio.dataset.scoreMix==='backing';
+    const interval=intervalFor(first,last);
     if (!interval) {setLoopError('Choose bars in the same pass of the score.');setPick({});return;}
-    band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last});
-    audio.currentTime=interval.start+offset;
-    void audio.play().catch(()=>setLoopError('Tap Play to start the selected bars.'));
+    flushSync(()=>band.setStaffLoop({...interval,first,last,label:first===last?'Bar '+first:'Bars '+first+'–'+last}));
+    band.playAt(scoreToRecording(map,interval.start,backing));
     setAnchor(first);setPick(null);
+  }
+  function placeCursor(target,x,action) {
+    const bar=barOf(target);
+    if (!canLoop || !bar || !band.ref.current) return;
+    if (pick) return chooseBar(bar);
+    const interval=intervalFor(bar,bar);
+    if (!interval) {setLoopError('This bar is outside the recording.');return;}
+    const glyphs=symbols(target.closest('g.measure'));
+    // Native touch hit testing misses hollow heads and the space between stems.
+    const distance=node=>{
+      const box=(node.querySelector('.notehead') ?? node).getBoundingClientRect();
+      return Math.abs(x-box.left-box.width/2);
+    };
+    const exact=target.closest('g.note,g.rest,g.mRest');
+    const nearest=exact ?? (x==null ? glyphs[0] : glyphs.reduce((best,n)=>distance(n)<distance(best)?n:best,glyphs[0]));
+    const index=glyphs.indexOf(nearest);
+    const written=staff.bars[bar-1];
+    const event=written?.events[index];
+    const audio=band.ref.current;
+    const backing=audio.dataset.scoreMix==='backing';
+    let beat=event?.beat ?? 0;
+    let measured;
+    if (event && !event.rest) {
+      if (map) {
+        beat=beats[bar-1]?.[event.index]?.start ?? beat;
+        measured=map.noteEvents?.[bar]?.find(([on,,n])=>n===event.index && on>=interval.start && on<interval.end)?.[0];
+      } else {
+        const measure=measures.find(m=>m.number===bar);
+        const note=measure?.notes?.[event.index];
+        if (note) measured=interval.start+(note.start-measure.start)*(interval.end-interval.start)/(measure.end-measure.start);
+      }
+    } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
+    const scoreTime=cueTime(interval,beat,written?.beats,measured);
+    const at=scoreToRecording(map,scoreTime,backing);
+    if (band.staffLoop && (scoreTime<band.staffLoop.start || scoreTime>=band.staffLoop.end)) band.setStaffLoop(null);
+    setAnchor(bar);setLoopError('');
+    const now=performance.now();
+    // Two taps can land on different SVG elements of the same note. Match
+    // the musical event, not the DOM element or the browser's click count.
+    if (action==='play' || (action && cursor?.bar===bar && cursor.index===index &&
+        (action==='double' || now-cursor.when<400))) {
+      setCursor(null);
+      band.playAt(at);
+      return;
+    }
+    band.cueAt(at);
+    setCursor({bar,index,at,when:now});
+  }
+  function activateGrip(grip) {
+    const box=host.current;
+    if (!box?.isConnected || hold.current!==grip || grip.active) return;
+    clearTimeout(grip.timer);
+    grip.active=true;
+    box.dataset.scoreHold='true';
+    setAnchor(grip.first);setCursor(null);setPick({first:grip.first});setLoopError('');
+  }
+  function beginHold(e) {
+    suppressClick.current=false;
+    const first=barOf(e.target);
+    if (!canLoop || e.button!==0 || !e.isPrimary || !first) return;
+    const grip={x:e.clientX,y:e.clientY,first,pointer:e.pointerId,touch:e.pointerType==='touch'};
+    hold.current=grip;
+    // Keep targeting the original glyph until release, even across staff lines.
+    e.target.setPointerCapture?.(e.pointerId);
+    grip.timer=setTimeout(()=>activateGrip(grip),350);
+  }
+  function moveHold(e) {
+    const grip=hold.current;
+    if (!grip || grip.pointer!==e.pointerId) return;
+    if (!grip.active) {
+      const distance=Math.hypot(e.clientX-grip.x,e.clientY-grip.y);
+      if (grip.touch) {
+        // A quick finger swipe still belongs to the lesson.
+        if (distance>14) finishHold(e,true);
+        return;
+      }
+      if (distance<5) return;
+      activateGrip(grip);
+    }
+    const node=document.elementFromPoint(e.clientX,e.clientY);
+    const last=barOf(node);
+    if (last && host.current.contains(node) && grip.last!==last) {
+      grip.last=last;
+      setPick({first:grip.first,last});
+    }
+  }
+  function finishHold(e,cancelled=false) {
+    const grip=hold.current;
+    if (!grip || grip.pointer!==e.pointerId) return;
+    clearTimeout(grip.timer);
+    if (!cancelled && grip.active) moveHold(e);
+    hold.current=null;
+    suppressClick.current=cancelled || grip.active || grip.touch;
+    if (!grip.active) {
+      if (grip.touch && !cancelled) placeCursor(e.target,e.clientX,'touch');
+      return;
+    }
+    const box=host.current;
+    // The deck's touchend handler must see this flag even after pointerup.
+    setTimeout(()=>{if (!hold.current?.active) box.removeAttribute('data-score-hold');},80);
+    if (cancelled) setPick(null);
+    else chooseBar(grip.last ?? grip.first,grip.first);
   }
   const pages = engraving?.pages ?? [];
   const index = Math.max(0, pages.findIndex(page => page.first <= focusBar && page.last >= focusBar));
@@ -252,20 +445,22 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     for (const [bar, notes] of notesByBar.current) {
       const measure = measures.find(item => item.number === bar);
       const group = host.current?.querySelector('[data-score-bar="'+bar+'"]');
-      group?.classList.toggle('is-playing', (following?.bar ?? position?.bar) === bar);
-      const played = following?.bar === bar ? following.note : position?.soundsScore && position.bar === bar ? measure?.notes?.findIndex(note =>
+      group?.classList.toggle('is-playing', followingBar === bar);
+      const played = piano.event ? (piano.event.bar===bar ? piano.event.note : -1) : following?.bar === bar ? following.note : !map && position?.soundsScore && position.bar === bar ? measure?.notes?.findIndex(note =>
         position.trackTime >= note.start && position.trackTime < note.end) : -1;
       notes.forEach((note, order) => note.classList.toggle('sounding-note', order === played));
     }
-  }, [engraving, page, position, following, measures]);
+  }, [engraving, page, position, following, measures, piano.event]);
 
   useLayoutEffect(()=>{
     for (const node of host.current?.querySelectorAll('g.measure') ?? []) {
       const bar=Number(node.dataset.scoreBar);
-      const selected=pick?.first===bar || (!pick && band?.staffLoop && bar>=band.staffLoop.first && bar<=band.staffLoop.last);
+      const first=pick?.first,last=pick?.last ?? first;
+      const selected=pick ? bar>=Math.min(first,last) && bar<=Math.max(first,last) :
+        band?.staffLoop && bar>=band.staffLoop.first && bar<=band.staffLoop.last;
       node.classList.toggle('loop-measure',Boolean(selected));
-      node.setAttribute('tabindex',pick?'0':'-1');
-      if (pick) {node.setAttribute('role','button');node.setAttribute('aria-label','Select bar '+bar);}
+      node.setAttribute('tabindex',canLoop?'0':'-1');
+      if (canLoop) {node.setAttribute('role','button');node.setAttribute('aria-label',(pick?'Select bar ':'Cue bar ')+bar);}
       else {node.removeAttribute('role');node.removeAttribute('aria-label');}
       if (!node.querySelector('.measure-hit')) {
         const {x,y,width,height}=node.getBBox();
@@ -274,10 +469,29 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         rect.setAttribute('class','measure-hit');node.prepend(rect);
       }
     }
-  },[engraving,page,pick,band?.staffLoop]);
-  const paging = pages.length > 1 || to == null;
-  return <div className={to == null ? 'score-viewer' : 'engraved-excerpt'}>
-    {(paging || maxBars > 1) && <div className="score-toolbar" aria-label="Notation controls">
+  },[engraving,page,pick,band?.staffLoop,canLoop]);
+  useLayoutEffect(()=>{
+    if (!cursor || !host.current) return;
+    const node=host.current.querySelector('[data-score-bar="'+cursor.bar+'"]');
+    const audio=band?.ref.current;
+    if (!node || !audio) return;
+    const glyph=symbols(node)[cursor.index];
+    const {x,y,height}=node.getBBox();
+    const box=(glyph?.querySelector('.notehead') ?? glyph)?.getBoundingClientRect();
+    const center=box && new DOMPoint(box.left+box.width/2,box.top).matrixTransform(node.getScreenCTM().inverse());
+    const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+    line.setAttribute('d','M '+(center?.x ?? x)+' '+y+' v '+height);
+    line.setAttribute('class','score-cursor');
+    node.append(line);
+    const clear=()=>setCursor(null);
+    const seek=()=>{if(Math.abs(audio.currentTime-cursor.at)>.08) clear();};
+    audio.addEventListener('play',clear);audio.addEventListener('seeked',seek);
+    return ()=>{line.remove();audio.removeEventListener('play',clear);audio.removeEventListener('seeked',seek);};
+  },[engraving,page,cursor,size,band?.ref]);
+  const paging = pages.length > 1;
+  return <div ref={frame} className={'staff-frame '+(to == null ? 'score-viewer' : 'engraved-excerpt')}>
+    {(piano.button || paging || maxBars > 1 || canLoop) && <div className="score-toolbar" role="group" aria-label="Notation controls">
+      {piano.button}
       {paging && <>
         <button className="icon-control" aria-label="Previous score page" disabled={index === 0 || Boolean(!pick && followingBar)}
           onClick={() => setAnchor(pages[index - 1].first)}><ArrowLeft size={18}/></button>
@@ -285,29 +499,41 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         <button className="icon-control" aria-label="Next score page" disabled={index + 1 >= pages.length || Boolean(!pick && followingBar)}
           onClick={() => setAnchor(pages[index + 1].first)}><ArrowRight size={18}/></button>
       </>}
-      {canLoop && <button className="staff-loop-toggle" aria-pressed={Boolean(pick || band.staffLoop)}
+      {canLoop && <button className="staff-loop-toggle"
+        aria-label={pick?'Cancel selection':band.staffLoop?'Clear loop':'Select loop'}
+        title={pick?'Cancel selection':band.staffLoop?'Clear loop':'Select loop'}
+        aria-pressed={Boolean(pick || band.staffLoop)}
         onClick={()=>{
           setLoopError('');
           if (pick) setPick(null);
           else if (band.staffLoop) band.setStaffLoop(null);
           else {setAnchor(focusBar);setPick({});}
-        }}>{pick?'Cancel':band.staffLoop?'Clear loop':'Select loop'}</button>}
+        }}>{pick ? <X size={20}/> : <><ScanLine size={17}/><span className="loop-caption">{band.staffLoop?"Clear":"Loop"}</span></>}</button>}
       {maxBars > 1 && <div className="notation-density">
         <button className="icon-control" aria-label="Zoom out notation · more bars per line" disabled={bars >= maxBars}
-          onClick={() => {setAnchor(page?.first ?? from); setDensity(bars + 1);}}><Minus size={18}/></button>
-        <span aria-live="polite">{bars} {bars === 1 ? 'bar' : 'bars'} per line</span>
+          onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars + 1);}}><Minus size={18}/></button>
+        <button type="button" className="auto-density" aria-label={bars+' bars per line. Reset to automatic layout'} title="Reset to automatic layout"
+          disabled={!manual} onClick={()=>setManual(null)}>{manual ? bars : 'Auto'}</button>
         <button className="icon-control" aria-label="Zoom in notation · fewer bars per line" disabled={bars <= 1}
-          onClick={() => {setAnchor(page?.first ?? from); setDensity(bars - 1);}}><Plus size={18}/></button>
+          onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars - 1);}}><Plus size={18}/></button>
       </div>}
     </div>}
-    {pick && <small role="status">{pick.first==null?'Tap the first bar.':'Tap the last bar, or the same bar to loop it.'}</small>}
+    {piano.error && <small role="alert">{piano.error}</small>}
     {loopError && <small role="status">{loopError}</small>}
     {error && <p role="alert">{error}</p>}
     {!page && !error && <p>Opening notation…</p>}
     <div ref={host} className={'score-viewport' + (to == null ? '' : ' engraving')}
+      title={canLoop && matchMedia('(hover: hover)').matches ? 'Double-click to play · Drag across bars to loop' : undefined}
       data-picking={pick ? true : undefined}
-      onClick={e=>{const el=e.target.closest('g.measure');if(el)chooseBar(Number(el.dataset.scoreBar));}}
-      onKeyDown={e=>{if(pick && ['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();chooseBar(Number(e.target.closest('g.measure')?.dataset.scoreBar));}}}
+      data-interactive={canLoop || undefined}
+      onPointerDown={beginHold} onPointerMove={moveHold}
+      onPointerUp={e=>finishHold(e)} onPointerCancel={e=>finishHold(e,true)}
+      onContextMenu={e=>{if(canLoop && barOf(e.target)) e.preventDefault();}}
+      onClick={e=>{if(!suppressClick.current) placeCursor(e.target,e.clientX,e.detail===2?'double':'mouse');}}
+      onKeyDown={e=>{
+        if(e.key==='Escape' && pick){e.stopPropagation();setPick(null);}
+        if(canLoop && ['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();placeCursor(e.target,undefined,e.key==='Enter'?'play':undefined);}
+      }}
       aria-label={label} data-rows={page && page.lineStarts.length + 1}/>
   </div>;
 }

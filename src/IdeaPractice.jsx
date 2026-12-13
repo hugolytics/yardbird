@@ -1,3 +1,4 @@
+import {PracticeCue} from './PracticeCue.jsx';
 import React, {lazy, Suspense, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {BandContext,useBandClock} from './SpineBand.jsx';
 import {Headphones, Play, Repeat2, Square} from 'lucide-react';
@@ -33,6 +34,14 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
     number:i+1,start:i*4*beat,end:(i+1)*4*beat,
     notes:notes.map(n=>({start:(i*4+playedBeat(n))*beat,end:(i*4+playedBeat(n)+playedLength(n))*beat})),
   })),[bars,beat]);
+  if (shared?.guideTimes) {
+    const times=shared.guideTimes;
+    for (const [i,m] of measures.entries()){
+      const unit=(times[i+1]-times[i])/4;
+      m.start=times[i]-times[0];m.end=times[i+1]-times[0];
+      m.notes=bars[i].notes.map(n=>({start:m.start+n.beat*unit,end:m.start+(n.beat+n.length)*unit}));
+    }
+  }
   const clock=useBandClock(active,measures);
   function stop() {
     transport.current?.();
@@ -58,9 +67,9 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
   }
   if (!visible) return null;
   return <div className="practice-block has-engraving">
-    <p className="practice-cue">{cue}</p>
+    <PracticeCue cue={cue}/>
     {form && <p className="media-label">Concert form · {study.formCaption ?? form.join('　/　')}</p>}
-    {hosted && study && !study.fixedBacking && !study.parts[props.part].byEar && <p className="media-label">Bars {study.parts[props.part].start+1}–{study.parts[props.part].start+bars.length} · Concert {study.chart.slice(study.parts[props.part].start,study.parts[props.part].start+bars.length).map(c=>transposeChord(c,study.shift-9)).join(' | ')}</p>}
+    {hosted && study && study.rhythmOnly && !study.fixedBacking && !study.parts[props.part].byEar && <p className="media-label">Bars {study.parts[props.part].start+1}–{study.parts[props.part].start+bars.length} · Concert {study.chart.slice(study.parts[props.part].start,study.parts[props.part].start+bars.length).map(c=>transposeChord(c,study.shift-9)).join(' | ')}</p>}
     {altoNotes && <p className="media-label">Alto notes · {altoNotes}</p>}
     <Suspense fallback={<p>Opening notation…</p>}>
       <Score inlineXml={xml} from={1} to={bars.length} complete={bars.length>=7 && bars.length<=12} labels={study?.parts[props.part].labels ?? props.phraseLabels} label="Written E-flat alto part" position={clock.band ? clock.position : position} measures={measures}/>

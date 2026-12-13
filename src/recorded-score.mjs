@@ -1,7 +1,34 @@
+// Loop selections stay on the original performance clock. Interpolate only
+// within a measured visit, never extrapolate from a different band's tempo.
+function interpolateVisit(map,seconds,toBacking) {
+  const count=map.bars.length;
+  const source=i=>i===count ? map.end : map.bars[i][1];
+  const backing=i=>map.backingTimes[i];
+  const from=toBacking?source:backing, to=toBacking?backing:source;
+  if (seconds<from(0) || seconds>from(count)) return;
+  if (seconds===from(count)) return to(count);
+  let i=0,high=count;
+  while (i+1<high) {
+    const mid=(i+high)>>1;
+    if (from(mid)<=seconds) i=mid; else high=mid;
+  }
+  const fraction=(seconds-from(i))/(from(i+1)-from(i));
+  return to(i)+fraction*(to(i+1)-to(i));
+}
+export function recordingToScore(map,seconds,backing) {
+  if (!map || !backing || seconds==null) return seconds;
+  return map.backingTimes ? interpolateVisit(map,seconds,false) : seconds-(map.bandOffset ?? 0);
+}
+export function scoreToRecording(map,seconds,backing) {
+  if (!map || !backing || seconds==null) return seconds;
+  return map.backingTimes ? interpolateVisit(map,seconds,true) : seconds+(map.bandOffset ?? 0);
+}
+
 // The map uses seconds in the recorded sax performance. Repeated printed bars can
 // occur more than once. Native playbackRate changes the clock speed, not its units.
 export function scoreMoment(map, seconds, backing) {
-  const t = seconds - (backing ? map.bandOffset : 0);
+  const t = recordingToScore(map,seconds,backing);
+  if (t==null) return null;
   const visits = map.bars;
   if (t < visits[0][1] || t >= map.end) return null;
   let low = 0, high = visits.length;

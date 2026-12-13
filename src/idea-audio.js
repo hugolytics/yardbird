@@ -1,3 +1,4 @@
+import {renderPiano} from './piano.mjs';
 import {playedBeat, playedLength} from './practice-ideas.mjs';
 const sampleRate = 24000;
 const frequency = midi => 440 * 2 ** ((midi-69)/12);
@@ -6,23 +7,13 @@ export async function renderIdeaAudio(bars, bpm, withGuide, load, study) {
   const beat = 60/bpm;
   const length = bars.length*4*beat;
   const ctx = new OfflineAudioContext(2,Math.ceil(length*sampleRate),sampleRate);
-  function reed(time,duration,midi,articulation) {
-    const source = ctx.createOscillator();
-    const envelope = ctx.createGain();
-    source.setPeriodicWave(reedWave);
-    source.frequency.value = frequency(midi);
-    const peak=articulation==='accent'?.28:.21;
-    if (articulation==='staccato') duration*=.52;
-    const attack = Math.min(duration*.25,.035);
-    envelope.gain.setValueAtTime(.0001,time);
-    envelope.gain.linearRampToValueAtTime(peak,time+attack);
-    envelope.gain.linearRampToValueAtTime(.17,time+duration*.85);
-    envelope.gain.exponentialRampToValueAtTime(.0001,time+duration);
-    source.connect(envelope).connect(ctx.destination);
-    source.start(time);source.stop(time+duration);
+  if(withGuide){
+    const piano=await renderPiano(bars,Array.from({length:bars.length+1},(_,i)=>i*beat*4),sampleRate);
+    const track=ctx.createBuffer(1,piano.length,sampleRate);
+    track.copyToChannel(piano,0);
+    const keys=ctx.createBufferSource();
+    keys.buffer=track;keys.connect(ctx.destination);keys.start();
   }
-  const harmonics = new Float32Array([0,1,.48,.29,.12,.19,.12,.08,.04]);
-  const reedWave = ctx.createPeriodicWave(new Float32Array(harmonics.length),harmonics);
   const tempos = [60,72,80,84,96,120];
   const nearest = tempos.reduce((a,b)=>Math.abs(a-bpm)<=Math.abs(b-bpm)?a:b);
   const slot = tempo => Math.round(240/tempo*sampleRate)/sampleRate;
@@ -66,10 +57,6 @@ export async function renderIdeaAudio(bars, bpm, withGuide, load, study) {
   bars.forEach(({chord,notes},i)=>{
     const start = i*4*beat;
     if (!study) recordedBar(recordings[i],start,i%2);
-    if (withGuide) notes.forEach(note=>{
-      const at = start+playedBeat(note)*beat;
-      reed(at,playedLength(note)*beat*.96,note.midi-9,note.articulation);
-    });
   });
   return ctx.startRendering();
 }

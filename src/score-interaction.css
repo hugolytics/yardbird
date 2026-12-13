@@ -1,0 +1,85 @@
+.staff-frame {
+  position:relative;
+  min-width:0;
+  background:#fffefa;
+}
+.staff-frame .score-toolbar {
+  align-items:center;
+  gap:0;
+  flex-shrink:0;
+  color:var(--forest);
+  font-size:14px;
+}
+.staff-frame .score-toolbar button {
+  display:grid;
+  place-items:center;
+  width:44px;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:none;
+  border-radius:8px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.staff-frame .score-toolbar button[aria-pressed=true] {
+  background:var(--forest);
+  color:var(--paper);
+}
+.staff-frame .score-toolbar button:disabled {opacity:.4;cursor:default}
+.staff-frame .score-toolbar .auto-density {font-size:13px;font-weight:650;}
+.staff-frame .score-toolbar .auto-density:disabled {opacity:.85}
+.staff-frame[data-rail]:has(> .score-toolbar) { padding-inline-end:48px; }
+.staff-frame[data-rail] .score-toolbar {
+  position:absolute;
+  inset:0 0 0 auto;
+  width:48px;
+  flex-flow:column nowrap;
+  justify-content:center;
+  gap:0;
+  border:0;
+  border-inline-start:1px solid var(--line);
+}
+.staff-frame[data-rail] .score-toolbar .notation-density {flex-direction:column;margin:0;}
+.staff-frame[data-rail] .staff-loop-toggle {margin-block:8px}
+.staff-frame[data-rail] .score-toolbar .score-page {font-size:13px;line-height:20px;}
+.staff-frame .score-viewport[data-interactive] {
+  touch-action:pinch-zoom;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.staff-frame .score-viewport[data-interactive] g.measure {cursor:pointer;}
+/* Verovio injects page-id selectors that set a stroke on every SVG shape. */
+.staff-frame .measure-hit {stroke:none !important;}
+.staff-frame .score-viewport[data-interactive] .measure-hit {pointer-events:all;}
+.staff-frame .score-viewport[data-interactive] .is-playing:not(.loop-measure) .measure-hit {
+  fill:var(--forest);fill-opacity:.09;
+}
+.staff-frame .score-cursor {
+  stroke:#af461e !important;
+  stroke-width:3px;
+  vector-effect:non-scaling-stroke;
+  pointer-events:none;
+}
+.staff-frame > small[role=status]{
+  position:absolute;
+  inset:0 auto auto 50%;
+  transform:translateX(-50%);
+  max-width:80%;
+  background:var(--forest);
+  color:var(--paper);
+  padding:5px 12px;
+  border-radius:6px;
+  font-size:14px;
+  line-height:1.35;
+  pointer-events:none;
+  z-index:1;
+}
+@media (hover:hover) {
+  .staff-frame .score-toolbar button:hover:not(:disabled,[aria-pressed=true]) {background:#e8ecdf;}
+  .staff-frame .score-viewport[data-interactive] g.measure:hover .measure-hit {fill:var(--forest);fill-opacity:.12;}
+}

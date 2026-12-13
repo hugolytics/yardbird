@@ -1,7 +1,11 @@
+import {SongInfo} from './SongInfo.jsx';
 import React, {lazy, Suspense, useContext} from 'react';
 import { MessageCircle, Music2 } from 'lucide-react';
 import {BandContext} from './SpineBand.jsx';
-import {keyWarmup,chordPractice} from './key-warmup.mjs';
+import {PracticeCue} from './PracticeCue.jsx';
+import {ChangePractice} from './ChangePractice.jsx';
+import {chartSlots,timedChart} from './chord-practice.mjs';
+import {keyWarmup} from './key-warmup.mjs';
 import { BluesForm } from './BluesForm.jsx';
 import { IdeaPractice } from './IdeaPractice.jsx';
 import { Practice, ScoreRow } from './Practice.jsx';
@@ -52,11 +56,11 @@ function KeyWarmup({props,shift}) {
   let chart;
   try { chart=keyWarmup(props,shift); }
   catch (error) { return <p>{error.message}</p>; }
-  const slots=chart.bars.flatMap((bar,i)=>bar.map((symbol,j)=>({symbol,bar:i+(props.firstBar||1),beat:1+4*j/bar.length,split:bar.length>1})));
-  const interactive=band?.barTimes?.length===slots.length+1;
-  const index=interactive ? band.staffLoop?.index : null;
-  const symbol=index!=null ? slots[index].symbol : null;
-  const focus=symbol ? chordPractice(symbol) : {...chart,scale:props.scale};
+  const slots=chartSlots(chart.bars,props.firstBar||1);
+  if (!props.phraseScore && timedChart(band,slots.length)) {
+    return <ChangePractice {...{chart,props,band,slots,shift,ScoreExcerpt}}/>;
+  }
+  const focus={...chart,scale:props.scale};
   return <div className="key-warmup">
     <p className="warmup-key"><strong>Alto {focus.written} {focus.scale}</strong> · concert {focus.concert}</p>
     <p className="warmup-notes">{focus.scaleNotes.join(' · ')}</p>
@@ -65,13 +69,12 @@ function KeyWarmup({props,shift}) {
         ? <ScoreExcerpt file={props.phraseScore} from={props.from} to={props.to} complete label="Written alto warm-up" />
         : <ScoreExcerpt inlineXml={focus.xml} from={1} to={1} label="Written alto scale" />}
     </Suspense></BandContext.Provider>
-    <div className="warmup-form" aria-label="Written alto changes">{interactive ? slots.map(({symbol,bar,beat,split},i)=>
-      <button key={i} aria-pressed={index===i} aria-label={'Loop bar '+bar+(split?' beat '+beat:'')+' · '+symbol.replace('bass',' bass')}
-        onClick={()=>band.playChartRange(i, 'Bar '+bar+(split?' · beat '+beat:''))}><small>{bar}{split?' · '+beat:''}</small>{symbol.replace('bass',' bass')}</button>) :
-      chart.bars.map((bar,i)=><span key={i}><small>{i+(props.firstBar||1)}</small>{bar.map(symbol=>symbol.replace('bass',' bass')).join(' / ')}</span>)}{interactive && <button className="chorus-return" aria-pressed={Boolean(band.staffLoop) && index==null} onClick={()=>band.playChartRange(null)}>{band.wholeLabel ?? 'Whole chorus'}</button>}</div>
-    <dl className="warmup-shapes">{chart.chords.filter(c=>!symbol || c.symbol===symbol).map(({symbol,notes})=>
+    <div className="warmup-form" aria-label="Written alto changes">
+      {chart.bars.map((bar,i)=><span key={i}><small>{i+(props.firstBar||1)}</small>{bar.map(symbol=>symbol.replace('bass',' bass')).join(' / ')}</span>)}
+    </div>
+    <dl className="warmup-shapes">{chart.chords.map(({symbol,notes})=>
       <div key={symbol}><dt>{symbol.replace('bass',' bass')}</dt><dd>{notes.join(' ')}</dd></div>)}</dl>
-    <p className="warmup-cue">{focus.cue || (shift ? 'Play the scale over its home chord. Next pass, follow the bass with roots, then add the third of each chord.' : props.cue) || (interactive && 'Tap a chord to loop it.')}</p>
+    <PracticeCue cue={shift ? 'Play the scale over its home chord. Next pass, follow the bass with roots, then add the third of each chord.' : props.cue}/>
   </div>;
 }
 
@@ -91,9 +94,8 @@ function BlockContent({block, lesson, active, visible, onPin, preview, practiceK
       if (video) return <LessonVideo props={{...props,url:video}} active={active}/>;
       return <div className="listening-block">
         <div className="record-mark" aria-hidden="true"><Music2 size={64} strokeWidth={1.1}/></div>
-        <div><p className="listening-credit">{props.label}</p>
-          {props.timestamps && <p className="listening-time">{props.timestamps}</p>}
-          <p>{recording?.cue ?? props.cue}</p>
+        <div><SongInfo name={props.label} detail={props.timestamps} notes={recording?.credit ?? props.credit}/>
+          <PracticeCue cue={recording?.cue ?? props.cue}/>
           {active && <SourcePreview props={{...props,...recording}}/>}
         </div>
       </div>;
@@ -115,7 +117,7 @@ function BlockContent({block, lesson, active, visible, onPin, preview, practiceK
       </Suspense>;
     case 'scoreViewer':
       return <div className="interactive-score">
-        {props.cue && <p>{props.cue}</p>}
+        <PracticeCue cue={props.cue}/>
         {visible && <Suspense fallback={<p>Opening notation…</p>}>
           <ScoreViewer file={props.file} label={props.label} active={visible} transpose={(active && band?.transpose) || (props.file===lesson.musicXml ? lesson.practiceKeys?.find(k=>k.semitones===practiceKey)?.major.transpose : undefined)} />
         </Suspense>}

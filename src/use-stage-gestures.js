@@ -18,7 +18,7 @@ export function useStageGestures(root, enabled, navigate) {
     }
     function cancel() { touch=null; }
     function end(e) {
-      if (!touch || e.touches.length) return cancel();
+      if (!touch || e.touches.length || e.target.closest('[data-score-hold]')) return cancel();
       const finger=Array.from(e.changedTouches).find(t=>t.identifier===touch.identifier);
       if (!finger) return cancel();
       const dx=finger.clientX-touch.clientX, dy=finger.clientY-touch.clientY;

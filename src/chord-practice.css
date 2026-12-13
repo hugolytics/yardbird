@@ -1,0 +1,46 @@
+.present-deck .slide-content:has(.change-practice) {height:100%;max-width:none}
+.present-deck .stage-block:has(> .change-practice) {flex:1;min-height:0}
+.key-warmup.change-practice {
+  display:flex;flex-direction:column;height:100%;min-height:0;
+  gap:clamp(5px,1.1dvh,13px);line-height:1.28;
+}
+.change-practice .change-summary {
+  display:flex;align-items:baseline;gap:4px 1em;flex-wrap:wrap;
+  font-size:clamp(16px,1.65vw,24px);color:var(--muted);
+}
+.change-summary strong {color:var(--ink)}
+.change-summary .change-targets {color:var(--accent);font-weight:700}
+.change-practice .warmup-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:4px}
+.change-practice .warmup-form button {
+  position:relative;min-height:48px;padding:4px 5px;
+  font-size:clamp(16px,1.7vw,23px);line-height:1.15;align-self:stretch;
+}
+.change-practice .warmup-form small {font-size:12px;opacity:.85}
+.change-controls {display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:clamp(15px,1.45vw,20px)}
+.change-controls svg {margin-right:.35em;color:var(--muted)}
+.change-controls button {
+  min-height:44px;background:var(--soft);border:1px solid transparent;
+  padding:.25em .8em;border-radius:6px;color:var(--forest);font-weight:650
+}
+.change-controls .vamp-option {margin-left:auto;background:none;border-color:var(--forest)}
+.change-controls button[aria-pressed=true] {background:var(--forest);color:var(--paper)}
+.change-practice .warmup-shapes {gap:3px 1.15em}
+.change-practice .warmup-shapes>div {margin:0;font-size:clamp(15px,1.4vw,20px)}
+.change-practice .warmup-shapes dt {color:var(--accent)}
+.change-practice .practice-steps {font-size:clamp(15px,1.45vw,20px);margin:0}
+.change-staff {flex:1;min-height:0;display:flex}
+.change-staff > .engraved-excerpt {flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.change-staff .engraved-excerpt .score-viewport {flex:1;min-height:0;max-height:none}
+.change-staff .engraved-excerpt .score-viewport > svg {height:100%;max-height:none}
+@media(min-width:1000px){
+  .change-practice .warmup-form:has(> :nth-child(12):last-child){grid-template-columns:repeat(12,minmax(0,1fr))}
+}
+@media(max-width:999px){
+  .change-practice .warmup-form:has(> :nth-child(12):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .change-practice .warmup-form:has(> :nth-child(12):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}
+  .change-controls svg{display:none}
+  .change-controls .vamp-option {margin-left:0}
+  .change-controls button {padding:.2em .5em}
+}

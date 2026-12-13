@@ -1,5 +1,6 @@
 import { localMedia, positionAt } from './model.mjs';
 
+import {playerFor} from './loop-clock.mjs';
 let context;
 let currentTransport;
 const loaded = new Map();
@@ -10,7 +11,7 @@ export function interruptTransport() {
 
 export function pauseLessonAudio(except) {
   document.querySelectorAll('audio[data-lesson-audio]').forEach(audio => {
-    if (audio !== except) audio.pause();
+    if (audio !== except && playerFor(audio)!==except) playerFor(audio).pause();
   });
 }
 

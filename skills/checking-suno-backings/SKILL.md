@@ -13,6 +13,12 @@ Reuse owned downloads. For an authorized public playlist, use Sudodownloader wit
 
 To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
 
+## Check playable length
+
+For each open-practice backing, target **at least 240 continuous seconds** at native tempo. If part of a longer performance drifts, document and label any exception with at least two continuous minutes of verified playing. Resolve the default player choice and each alternate separately. Measure the actual delivery file with `ffprobe -v error -show_entries format=duration -of csv=p=0 FILE`. Verify stream length in its player when no file is available. Record asset length, default start, forced stop or automatic loop, optional cue range and usable uninterrupted time separately. Exclude count-ins, silence and material that drifts from the chart. A four-minute file alone does not establish four playable minutes. Treat an unmeasured stream as pending.
+
+Never use padding, speed changes, repeated audio or loop counts to meet the minimum. Keep short source listening, melody demonstrations, matched étude mixes and intentional chord loops distinct from open practice. Offer the full backing in one tap alongside a short exercise cue. For a short default, check the full source, extend with fresh playing or generate a longer performance. Audition transitions, remeasure the exported audio and verify the full harmony before promotion.
+
 ## Check the changes
 
 1. Transpose the full written chart to concert pitch. For E♭ alto, written E sounds concert G. Check the key intro, actual study and worksheet separately. Spell out repeats, mid-bar changes, count-in and pickup.
@@ -25,3 +31,11 @@ To fetch and verify in one command, pass `--playlist URL --downloader /path/to/s
 Generate the band from the corrected concert-pitch guide. State the rhythm section, count-in, feel and space for the learner. Verify the returned audio before enabling chord practice. A remixed generation can change the form. For a horn version, retain the checked bed and request an isolated Suno sax layer against it. Check its notes, placement and silence in answer bars. Switch the lead over the identical backing at the current position. If the overdub is unavailable or unverified, use backing alone. If no band passes, keep the chart available for unaccompanied practice and record the missing backing as pending. Never substitute sampled sax for this lesson. Allow note highlighting only when the audible line matches the score.
 
 Give one playable cue, one audible target and an optional harder pass. Example: “Play F on the next downbeat. On the repeat, leave beat one empty and enter on the ‘and’.” On a tablet, try Play, pause/resume, the loop seam and one swipe deeper. Capture the clip ID, hash, checked bars, chart and remaining uncertainty in the handoff.
+
+## Continuous accompaniment
+
+Use one unbroken performance. If the harmony drifts, regenerate from the concert chart. Prefer four minutes or longer. When only part matches, a continuous passage of two or more minutes is useful. Keep complete cycles at the native pitch, tempo and meter. Note the source, start and stop times, strongest chord evidence and any uncertain extensions. Never assemble unrelated bars, paste choruses together or re-time a different meter to manufacture a match.
+
+Probe the exported playback files and hosted durations after all lesson overrides. Check the first play on a fresh page, the remaining time from its cue, every alternate and the path after a swipe. Block an open backing shorter than a minute, any unknown duration and automatic short repeats. Review every backing below four minutes. Keep intentional demonstrations, original solo excerpts and optional matched rehearsal clips clearly labeled. Test that turning Loop off lets the same performance continue.
+
+On each pitched staff, provide a direct way to hear the written line. Try a recorded guide first and verify the notes. Otherwise use a damped sampled vibraphone or piano. Offer a combined mix only where the two clocks are aligned. If a practice arrangement changes the harmony, label the variant, show its actual chords and preserve the original score separately.
