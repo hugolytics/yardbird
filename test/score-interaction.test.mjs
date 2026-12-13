@@ -1,8 +1,9 @@
+import {practiceLayer,scoreLayer} from '../src/score-layer.mjs';
 import {scoreRoute} from '../src/score-route.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fitScore, takeBarMap, cueTime} from '../src/score-layout.mjs';
-import {recordedLoop} from '../src/recorded-score.mjs';
+import {scoreMoment,recordedLoop} from '../src/recorded-score.mjs';
 
 test('balance whole phrases across landscape and portrait, zoom wins over automatic fitting',()=>{
   const fit=(length,width,height,extra)=>fitScore({width,height,length,density:6,...extra});
@@ -101,4 +102,38 @@ test('alternate bands retain each printed visit and fractional beat, including l
   assert.equal(scoreToRecording(map,4,true),undefined);
   assert.equal(recordingToScore({bandOffset:-5},7,true),12);
   assert.equal(scoreToRecording({bandOffset:-5},12,true),7);
+});
+
+const line={measures:[{number:4},{number:5}],bars:[{notes:[{midi:60}]},{notes:[{midi:62}]}],times:[0,2,4]};
+
+test('a written part alone cannot establish synchronisation with a recording',()=>{
+  const solo=scoreLayer(line);
+  assert.equal(practiceLayer({tempo:120,start:0},solo).independent,true);
+  assert.equal(scoreLayer(line,{bars:[[1,0]],end:2}).independent,true);
+  assert.equal(scoreLayer(line,{bars:[[4,0],[5,2]],end:1}).independent,true);
+});
+
+test('recorded repeats follow measured visits, leaving unprinted bars silent',()=>{
+  const map={bars:[[3,0],[4,2],[5,4],[0,6],[4,8],[5,10],[6,12]],end:14,
+    backingTimes:[1,3,5.1,7,9,11.3,13,15]};
+  const result=scoreLayer(line,map);
+  assert.deepEqual(result.times,[3,5.1,7,9,11.3,13]);
+  assert.deepEqual(result.bars,[...line.bars,{notes:[]},...line.bars]);
+  assert.deepEqual(scoreLayer(line,{bars:[[4,1],[5,3]],end:5,bandOffset:1}).times,[2,4,6]);
+});
+
+test('a dedicated performance timeline takes precedence over a stand-alone score',()=>{
+  const timeline=[0.1,2.1,4.2];
+  const band={bars:line.bars,guideTimes:line.times,timeline};
+  assert.deepEqual(practiceLayer(band,scoreLayer(line)),{bars:line.bars,times:timeline});
+});
+
+test('calls keep the answer in the loop and the guide leaves it silent',()=>{
+  const map={bars:[[4,1,4],[5,5,4]],answers:{4:3,5:7},end:9};
+  const layer=scoreLayer(line,map);
+  assert.deepEqual(layer.times,[1,3,5,7,9]);
+  assert.deepEqual(layer.bars,[line.bars[0],{notes:[]},line.bars[1],{notes:[]}]);
+  assert.deepEqual(recordedLoop(map,4,4,1),{start:1,end:5});
+  assert.equal(scoreMoment(map,2,false).beat,2);
+  assert.equal(scoreMoment(map,3,false).sounds,false);
 });

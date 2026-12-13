@@ -38,7 +38,8 @@ export function scoreMoment(map, seconds, backing) {
     else high = mid;
   }
   const [bar, start, beats = 4, sounds = true] = visits[low];
-  const end = visits[low + 1]?.[1] ?? map.end;
+  const end = map.answers?.[bar] ?? visits[low + 1]?.[1] ?? map.end;
+  if(t>=end)return {bar,beat:beats,sounds:false};
   return {bar, beat:beats * (t - start) / (end - start), sounds};
 }
 

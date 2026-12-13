@@ -1,3 +1,4 @@
+import {ScoreDock} from './ScoreDock.jsx';
 import {PracticeCue} from './PracticeCue.jsx';
 import React, {lazy, Suspense, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {BandContext,useBandClock} from './SpineBand.jsx';
@@ -42,6 +43,7 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
       m.notes=bars[i].notes.map(n=>({start:m.start+n.beat*unit,end:m.start+(n.beat+n.length)*unit}));
     }
   }
+  const dock=React.useContext(ScoreDock);
   const clock=useBandClock(active,measures);
   function stop() {
     transport.current?.();
@@ -74,7 +76,7 @@ export function IdeaPractice({props, study, active, visible, practiceKey, setPra
     <Suspense fallback={<p>Opening notation…</p>}>
       <Score inlineXml={xml} from={1} to={bars.length} complete={bars.length>=7 && bars.length<=12} labels={study?.parts[props.part].labels ?? props.phraseLabels} label="Written E-flat alto part" position={clock.band ? clock.position : position} measures={measures}/>
     </Suspense>
-    {!clock.band && (allowSynthHorn || !hosted) && <div className="transport">
+    {!dock && !clock.band && (allowSynthHorn || !hosted) && <div className="transport">
       {!hosted && <div className="practice-settings">
         <label>Harmony <select value={practiceKey} onChange={event=>setPracticeKey(Number(event.target.value))}>
           {shifts.map(shift=>{

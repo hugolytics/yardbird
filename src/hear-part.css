@@ -37,3 +37,8 @@
     stroke:#ff7468 !important;
   }
 }
+
+.band-controls .score-mix button[aria-disabled=true] {
+  opacity:.55;
+  cursor:help;
+}

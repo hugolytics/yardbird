@@ -1,10 +1,10 @@
 # Practice playback
 
-Use **Hear notes** on the staff for the written part. Choose a guide sound in player settings. The default is vibraphone. The public demo synthesizes a damped mallet when an instrument bank is unavailable.
+Choose **Band** for the backing, **Notes** for the written part or **Both** to hear them together. Press **Play** once. Switch sounds while you play, or choose one while paused. A score without a backing has a single **Play notes** button. Choose a guide sound in player settings. The default is vibraphone. The public demo synthesizes a damped mallet when an instrument bank is unavailable.
 
 Press and hold a bar, then drag to the last bar of the phrase. The loop includes both bars and excludes the next downbeat. Clear it to continue through the same recording. You can also use the loop button and tap the two ends of the phrase. A double tap starts playback on a mapped score.
 
-**Band**, **Notes** and **Both** share a clock when a rehearsal has a measured bar map and a matching part. A red note follows the sounding guide. A mapped accompaniment without a lead can follow the bar without claiming you can hear the printed notes. A streaming embed supplies neither a sample clock nor evidence of the harmony.
+**Band**, **Notes** and **Both** share a clock when a rehearsal has a measured bar map and a matching part. Without a timing map, **Notes** plays separately and **Band** returns to the parked recording. **Both** requires an aligned part or a matching performance. A red note follows the sounding guide. A mapped accompaniment without a lead can follow the bar without claiming you can hear the printed notes. A streaming embed supplies neither a sample clock nor evidence of the harmony.
 
 ## Testing a loop
 

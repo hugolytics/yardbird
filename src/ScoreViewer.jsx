@@ -1,3 +1,4 @@
+import {useDockScore} from './ScoreDock.jsx';
 import {flushSync} from 'react-dom';
 import {usePianoPart} from './hear-part.jsx';
 import {locate} from './follow.mjs';
@@ -214,10 +215,13 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     return () => toolkit?.destroy();
   }, [source, file, inlineXml, from, to, bars, rows, pageWidth, length, practice, labels, transpose]);
 
-  const band = useContext(BandContext);
-  const takeMap=useMemo(()=>measures.length && band?.barTimes ?
-    takeBarMap(band.barTimes,from,to,band.scoreOffset,band.scoreCycle,staff) : null,[staff,measures.length,band?.barTimes,from,to,band?.scoreOffset,band?.scoreCycle]);
-  const map = band?.recordedScore?.score === (file || 'inline-changes') ? band.recordedScore : takeMap;
+  const timing = useContext(BandContext);
+  const takeMap=useMemo(()=>measures.length && timing?.barTimes ?
+    takeBarMap(timing.barTimes,from,to,timing.scoreOffset,timing.scoreCycle,staff) : null,[staff,measures.length,timing?.barTimes,from,to,timing?.scoreOffset,timing?.scoreCycle]);
+  const synced = timing?.recordedScore?.score === (file || 'inline-changes') ? timing.recordedScore : takeMap;
+  const dock=useDockScore({source,from,to,transpose,measures,band:timing,map:synced});
+  const band=dock?.solo ?? timing;
+  const map=dock?.solo?.recordedScore ?? synced;
   const [cursor,setCursor]=useState(null);
   const hold=useRef(null);
   const suppressClick=useRef(false);
@@ -243,7 +247,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         const {bar,beat} = moment;
         let note=-1;
         if (audio.dataset.layer==='on' || (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly)) {
-          note=map.noteEvents ? (map.noteEvents[bar]?.find(([on,off])=>audio.currentTime>=on && audio.currentTime<off)?.[2] ?? -1)
+          note=map.noteEvents && (audio.dataset.layer!=='on' || dock?.solo) ? (map.noteEvents[bar]?.find(([on,off])=>audio.currentTime>=on && audio.currentTime<off)?.[2] ?? -1)
             : beats[bar-1]?.findIndex(n=>n.start<=beat && beat<n.end) ?? -1;
         }
         if (!pickingRef.current && lastFollow.current !== bar) setAnchor(bar);
@@ -292,7 +296,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   useEffect(() => {
     if (!canLoop) {setPick(null);setLoopError('');}
   }, [canLoop]);
-  const piano=usePianoPart({source,from,to,transpose,measures,band});
+  const piano=usePianoPart({source:dock ? null : source,from,to,transpose,measures,band});
   const followingBar=piano.event?.bar ?? (map ? following?.bar : position?.bar);
   useEffect(()=>{
     if (piano.event?.bar) setAnchor(piano.event.bar);
@@ -356,7 +360,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         if (note) measured=interval.start+(note.start-measure.start)*(interval.end-interval.start)/(measure.end-measure.start);
       }
     } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
-    const scoreTime=cueTime(interval,beat,written?.beats,measured);
+    const callEnd=map?.answers?.[bar];
+    const scoreTime=cueTime(callEnd!=null ? {...interval,end:callEnd} : interval,beat,written?.beats,measured);
     const at=scoreToRecording(map,scoreTime,backing);
     if (band.staffLoop && (scoreTime<band.staffLoop.start || scoreTime>=band.staffLoop.end)) band.setStaffLoop(null);
     setAnchor(bar);setLoopError('');
@@ -491,7 +496,6 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
   const paging = pages.length > 1;
   return <div ref={frame} className={'staff-frame '+(to == null ? 'score-viewer' : 'engraved-excerpt')}>
     {(piano.button || paging || maxBars > 1 || canLoop) && <div className="score-toolbar" role="group" aria-label="Notation controls">
-      {piano.button}
       {paging && <>
         <button className="icon-control" aria-label="Previous score page" disabled={index === 0 || Boolean(!pick && followingBar)}
           onClick={() => setAnchor(pages[index - 1].first)}><ArrowLeft size={18}/></button>
@@ -517,6 +521,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         <button className="icon-control" aria-label="Zoom in notation · fewer bars per line" disabled={bars <= 1}
           onClick={() => {setAnchor(cursor?.bar ?? page?.first ?? from); setManual(bars - 1);}}><Plus size={18}/></button>
       </div>}
+      {piano.button}
     </div>}
     {piano.error && <small role="alert">{piano.error}</small>}
     {loopError && <small role="status">{loopError}</small>}

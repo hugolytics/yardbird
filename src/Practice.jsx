@@ -1,3 +1,4 @@
+import {ScoreDock} from './ScoreDock.jsx';
 import {PracticeCue} from './PracticeCue.jsx';
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {useBandClock} from './SpineBand.jsx';
@@ -76,6 +77,7 @@ const phaseLabel = {
 export function Practice({lesson, props, active, onPin, preview = false, visible = active, practiceKey = 0, setPracticeKey, streamPractice}) {
   const {from, to, countIn, cue} = props;
   const measures = rangeFor(lesson, props);
+  const dock=React.useContext(ScoreDock);
   const clock=useBandClock(active,measures,props.complete);
   const [speed, setSpeed] = useState(1);
   const keys = lesson.practiceKeys;
@@ -135,7 +137,7 @@ export function Practice({lesson, props, active, onPin, preview = false, visible
       {cue && <PracticeCue cue={cue}/>}
       <ScoreRow key={from + ':' + to} measures={measures} position={clock.band ? clock.position : active ? position : null} onPin={onPin} unit={unit}
         file={lesson.musicXml} complete={props.complete} labels={props.phraseLabels} visible={visible} transpose={clock.band?.transpose ?? version[quality]?.transpose} />
-      {!clock.band && !(streamPractice && lesson.allowSynthHorn === false) && <div className="transport">
+      {!dock && !clock.band && !(streamPractice && lesson.allowSynthHorn === false) && <div className="transport">
         {!streamPractice && (lesson.slowTracks || keys) && <div className="practice-settings">
           {lesson.slowTracks && <label>Tempo <select value={speed} onChange={event => {
             stop();
