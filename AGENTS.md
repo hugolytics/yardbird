@@ -14,3 +14,4 @@ For each obstacle, read the matching teaching skill in `skills/<name>/SKILL.md` 
 
 - **hear-chord-changes** for recognizing a change by ear, chord quality and cadence landings.
 - **trade-and-transform-phrases** for call and response, transforming a source lick and improvising independently.
+- **teach-rhythmic-placement** for groove, offbeats, articulation, displacement and barline problems.
