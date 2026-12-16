@@ -2,7 +2,7 @@ import {practiceLayer,scoreLayer} from '../src/score-layer.mjs';
 import {scoreRoute} from '../src/score-route.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fitScore, takeBarMap, cueTime} from '../src/score-layout.mjs';
+import {beatPath, fitScore, takeBarMap, cueTime} from '../src/score-layout.mjs';
 import {scoreMoment,recordedLoop} from '../src/recorded-score.mjs';
 
 test('balance whole phrases across landscape and portrait, zoom wins over automatic fitting',()=>{
@@ -39,6 +39,38 @@ test('note / rest cues interpolate in the selected recorded visit, preferring me
   assert.equal(cueTime(visit,1.5,4,5.81),5.81);
   assert.equal(cueTime(visit,1.5,4,1.81),5.75);
   assert.equal(cueTime(visit,1,3),5+2/3);
+});
+
+test('the playhead crosses engraved notes and rests on the measured clock even without a lead',()=>{
+  const written={beats:4,events:[{beat:0,rest:true},{beat:2,rest:true},{beat:2.5},{beat:3}]};
+  const at=beatPath(written,[130,190,220,245],100,300,false);
+  const map=takeBarMap([1,3,6],1,1);
+  // Same printed bar, two different visits. No pitch is attributed to the band.
+  for (const [start,end] of [[1,3],[3,6]]) {
+    for (const [beat,x] of [[0,130],[1,160],[2,190],[2.5,220],[3,245],[3.5,272.5]]) {
+      const now=scoreMoment(map,cueTime({start,end},beat,4),true,[written]);
+      assert.equal(now.sounds,false);
+      assert.equal(at(now.beat),x);
+    }
+  }
+  assert.equal(scoreMoment(map,6,true,[written]),null);
+});
+
+test('a full-bar rest spans both barlines and the playhead stops in an unprinted answer',()=>{
+  const at=beatPath({events:[{beat:0,rest:true}],beats:4},[80],10,150,false);
+  assert.equal(at(0),10);
+  assert.equal(at(2),80);
+  const map={bars:[[1,0]],answers:{1:2},end:4,barFollowOnly:true};
+  assert.equal(at(scoreMoment(map,3,false).beat),undefined);
+});
+
+test('a short pickup uses its printed duration and swung attacks land with the guide',()=>{
+  const pickup={beats:1,events:[{beat:0},{beat:.5}]};
+  const map={bars:[[1,2,4,false]],end:5,barFollowOnly:true};
+  const at=beatPath(pickup,[10,60],0,100,true);
+  const now=scoreMoment(map,4,false,[pickup]);
+  assert.equal(now.beat,2/3);
+  assert.equal(at(now.beat),60);
 });
 
 test('a later exercise maps only its own excerpt on subsequent choruses',()=>{

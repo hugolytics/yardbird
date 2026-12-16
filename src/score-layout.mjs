@@ -1,3 +1,5 @@
+import {playbackBeat} from './recorded-score.mjs';
+
 export function scorePages(total, from, to, barsPerLine, rowsPerPage) {
   if (from < 1 || from > to || to > total) throw new Error('This range is outside the score.');
   const capacity = barsPerLine * rowsPerPage;
@@ -69,4 +71,25 @@ export function takeBarMap(times,from,to,offset=0,cycle,staff) {
 export function cueTime({start,end},beat,beats,measured) {
   if(measured>=start && measured<end) return measured;
   return start+(end-start)*(beats>0 ? Math.max(0,Math.min(1,beat/beats)) : 0);
+}
+
+// Engraving spacing is not proportional to duration. Pass through each
+// printed attack (rests included), then travel to the closing barline.
+export function beatPath({events,beats},centers,left,right,swing) {
+  const anchors=[];
+  if (centers.length===events.length && !(events.length===1 && events[0].rest)) {
+    for (const [i,event] of events.entries()) {
+      const beat=playbackBeat(event.beat,swing),x=centers[i];
+      if (beat<beats && beat>(anchors.at(-1)?.beat ?? -1) && x>(anchors.at(-1)?.x ?? left) && x<right)
+        anchors.push({beat,x});
+    }
+  }
+  if (anchors[0]?.beat!==0) anchors.unshift({beat:0,x:left});
+  anchors.push({beat:beats,x:right});
+  return beat=>{
+    if (!(beat>=0 && beat<beats)) return;
+    const i=anchors.findIndex(a=>a.beat>beat);
+    const a=anchors[i-1],b=anchors[i];
+    return a.x+(b.x-a.x)*(beat-a.beat)/(b.beat-a.beat);
+  };
 }

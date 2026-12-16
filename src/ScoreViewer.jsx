@@ -7,9 +7,9 @@ import { ArrowLeft, ArrowRight, Minus, Plus, ScanLine, X } from 'lucide-react';
 import { localMedia } from './model.mjs';
 import {useContext, useMemo} from 'react';
 import {BandContext} from './SpineBand.jsx';
-import {recordingToScore, scoreToRecording, recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
+import {playbackBeat, recordingToScore, scoreToRecording, recordedLoop, scoreMoment, scoreNoteBeats} from './recorded-score.mjs';
 import './score-interaction.css';
-import { cueTime, fitScore, scorePages, takeBarMap } from './score-layout.mjs';
+import { beatPath, cueTime, fitScore, scorePages, takeBarMap } from './score-layout.mjs';
 
 let library;
 function engravingLibrary() {
@@ -143,6 +143,33 @@ function readStaff(xml,from,to) {
 const barOf=node=>Number(node?.closest('g.measure')?.dataset.scoreBar);
 const symbols=node=>Array.from(node.querySelectorAll('g.note, g.rest, g.mRest'));
 
+// Read geometry only when entering a bar or after Verovio redraws the page.
+// All coordinates stay local to the engraved staff, including during zoom.
+function makePlayhead(host,bar,written,swing) {
+  const node=host?.querySelector('[data-score-bar="'+bar+'"]');
+  const staff=node?.querySelector('g.staff');
+  const lines=staff?.querySelectorAll(':scope > path');
+  if (!lines?.length || !written) return;
+  const {x,y,width}=lines[0].getBBox();
+  const bottom=lines[lines.length-1].getBBox().y;
+  const centers=symbols(staff).map(glyph=>{
+    const box=(glyph.querySelector('.notehead') ?? glyph).getBBox();
+    return box.x+box.width/2;
+  });
+  const at=beatPath(written,centers,x,x+width,swing);
+  const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+  line.setAttribute('class','score-playhead');
+  const extension=(bottom-y)/8;
+  line.setAttribute('d','M 0 '+(y-extension)+' V '+(bottom+extension));
+  line.setAttribute('aria-hidden','true');
+  node.append(line);
+  return {bar,line,move(beat){
+    const x=at(beat);
+    line.style.display=x==null ? 'none' : '';
+    if (x!=null) line.setAttribute('transform','translate('+x+' 0)');
+  }};
+}
+
 function Score({file, inlineXml, from = 1, to, label, transpose = '', position, measures = [], labels, complete = false}) {
   const host = useRef(null);
   const notesByBar = useRef(new Map());
@@ -238,15 +265,25 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       setFollowing(null);
       return;
     }
-    let frame,playingHere=false;
+    let frame,playingHere=false,playhead;
     function tick() {
       const audio = band.ref.current;
-      const moment = audio && !audio.paused && scoreMoment(map,audio.currentTime,audio.dataset.scoreMix === 'backing');
-      if (moment && moment.bar >= from && (to == null || moment.bar <= to)) {
+      const moment = audio && !audio.paused && scoreMoment(map,audio.currentTime,audio.dataset.scoreMix === 'backing',staff.bars);
+      const inRange=moment && moment.bar>=from && (to==null || moment.bar<=to);
+      if (playhead && (!inRange || playhead.bar!==moment.bar || !playhead.line.isConnected)) {
+        playhead.line.remove();
+        playhead=null;
+      }
+      if (inRange) {
         playingHere=true;
         const {bar,beat} = moment;
+        if (map.barFollowOnly) {
+          playhead??=makePlayhead(host.current,bar,staff.bars[bar-1],!map.straight);
+          playhead?.move(beat);
+        }
         let note=-1;
-        if (audio.dataset.layer==='on' || (moment.sounds && audio.dataset.soundsScore==='true' && !audio.muted && audio.volume>0 && !map.barFollowOnly)) {
+        const recordedNote=moment.sounds && audio.dataset.soundsScore==='true' && !map.barFollowOnly;
+        if (!audio.muted && audio.volume>0 && (audio.dataset.layer==='on' || recordedNote)) {
           note=map.noteEvents && (audio.dataset.layer!=='on' || dock?.solo) ? (map.noteEvents[bar]?.find(([on,off])=>audio.currentTime>=on && audio.currentTime<off)?.[2] ?? -1)
             : beats[bar-1]?.findIndex(n=>n.start<=beat && beat<n.end) ?? -1;
         }
@@ -281,12 +318,13 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     tick();
     return () => {
       cancelAnimationFrame(frame);
+      playhead?.line.remove();
       audio?.removeEventListener('yardbird-score-return',seekPage);
       audio?.removeEventListener('seeked',seekPage);
       audio?.removeEventListener('pause',retainPage);
       audio?.removeEventListener('ended',retainPage);
     };
-  },[map,beats,band?.ref,from,to]);
+  },[map,beats,staff,band?.ref,from,to]);
   const [loopError,setLoopError]=useState('');
   useEffect(()=>{
     setCursor(null);setPick(null);setLoopError('');
@@ -359,7 +397,7 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
         const note=measure?.notes?.[event.index];
         if (note) measured=interval.start+(note.start-measure.start)*(interval.end-interval.start)/(measure.end-measure.start);
       }
-    } else if (map && !map.straight && Math.abs(beat%1-.5)<.001) beat+=1/6;
+    } else if (map) beat=playbackBeat(beat,!map.straight);
     const callEnd=map?.answers?.[bar];
     const scoreTime=cueTime(callEnd!=null ? {...interval,end:callEnd} : interval,beat,written?.beats,measured);
     const at=scoreToRecording(map,scoreTime,backing);

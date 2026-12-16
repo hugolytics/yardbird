@@ -59,6 +59,23 @@
 .staff-frame .score-viewport[data-interactive] .is-playing:not(.loop-measure) .measure-hit {
   fill:var(--forest);fill-opacity:.09;
 }
+/* The transcription writer marks uncertain pitches in burnt orange. Keep
+   these persistent estimates distinct from red playback in both themes. */
+.staff-frame .score-viewport g.note[color="#A44C10" i]:not(.sounding-note) {
+  color:#906d00;
+  fill:currentColor;
+}
+.staff-frame .score-playhead {
+  stroke:#cf3024 !important;
+  stroke-width:3px;
+  stroke-linecap:round;
+  vector-effect:non-scaling-stroke;
+  pointer-events:none;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .staff-frame .score-viewport g.note[color="#A44C10" i]:not(.sounding-note) {color:#ffd05c;}
+  .staff-frame .score-playhead {stroke:#ff7468 !important;}
+}
 .staff-frame .score-cursor {
   stroke:#af461e !important;
   stroke-width:3px;
