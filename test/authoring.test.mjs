@@ -42,3 +42,20 @@ test('one opening, contents and grouped independent exercise maps',()=>{
   assert.throws(()=>build(opening,call,call));
   assert.throws(()=>build(opening,call,chapter('gap'),reply));
 });
+
+test('listening opener, looped warm-up and new reply on the same recorded take',()=>{
+  const opening={id:'start',band:plan.band,duration:12,listen:{id:'listen',title:'Hear it',cue:'Sing the pickup.',start:1,end:10}};
+  const first={...plan,id:'guide',topic:'answers',exercises:[{...plan.exercises[0],loop:true,from:1,to:2,
+    warmup:{tonic:'F',scale:'major',changes:'F7|Bb7'}}]};
+  const reply={...plan,id:'answer',topic:'answers',shareWith:'guide',score:'reply.musicxml',exercises:[plan.exercises[2]]};
+  const build=(...chapters)=>compose('listen-first',{title:'Leave room',chapters}).lesson;
+  const lesson=build(opening,first,reply);
+  assert.equal(lesson.slides[0].kind,'listen');
+  assert.equal(lesson.slides[2].blocks[0].type,'keyWarmup');
+  assert.equal(lesson.slides[2].loopRange,true);
+  assert.equal(lesson.slides[3].practiceRoom,'guide');
+  assert.equal(lesson.slides[3].scoreOnSameGrid,'media/reply.musicxml');
+  assert.throws(()=>build({...opening,duration:5},first));
+  assert.throws(()=>build(opening,first,{...reply,band:'other.mp3'}));
+  assert.throws(()=>build(opening,first,{...reply,bar_times:plan.bar_times.map(t=>t*.99)}));
+});

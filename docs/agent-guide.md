@@ -154,3 +154,11 @@ Use the [short musical interview](../skills/plan-practice-session/SKILL.md) and 
 With direct Suno signed in through Codex, check `npm run studio -- suno account`. Confirm the intended account and plan. After running guide, preview locally with `npm run studio -- suno generate .yardbird/work/guide-1 --title "Unique study name" --model MODEL`. Choose an advertised model. The brief's variationPercent sets weirdness, default 35%, and variety is a distinct integer 1–4. Check current provider support. With permission to generate, append `--submit --handle HANDLE --plan "PLAN NAME"` using the exact values returned. This uploads only the concert MIDI and sends the description. Inspect the pair receipt. If interrupted check the library before taking further action. Respect provider rejections. Never retry a rejected source in disguise.
 
 For a finished clip use `npm run studio -- suno review .yardbird/work/guide-1 CLIP_ID`. Rerun for a pending listening job. The provider report can miss a change. Check local audio against chart and actual downbeats before attaching. This wrapper does not export or publish tracks.
+
+### Listening, scales and a shared band
+
+These options cover the hand edits needed in a fresh author trial.
+
+- For an opening or a final test without a visible chart, use a chapter like `{"id":"listen","band":"song.mp3","bandLabel":"Original recording","duration":180,"listen":{"id":"first","title":"Catch the entrance","start":12,"end":24,"cue":"Sing the first three notes."}}`. Give at least one other chapter a timed score. Set `loop:true` inside listen to repeat the range.
+- For an alto exercise, add `"warmup":{"tonic":"E","scale":"natural minor","changes":"Em7|Em7|B7|B7"}` to an exercise covering four bars. Its part should actually teach this change. Check the visible spellings. Other instruments can use a written part with an ordinary cue.
+- Set `"loop":true` on a scored exercise to repeat the reviewed range by default. To pin one playing band under consecutive variations, put the same `topic` on both chapters and set `shareWith` to the earlier chapter ID on the second. Use identical band files, feel, role and grids. Different charts or cues need separate assessment. Start a new room for different timings.
