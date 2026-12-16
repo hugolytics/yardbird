@@ -1,4 +1,5 @@
 // Entry point for the agent. Keep the player install light and the model runtimes private.
+import {connectSuno, describeSuno, sunoStatus} from './suno-connection.mjs';
 import {spawnSync} from 'node:child_process';
 import {existsSync, mkdirSync} from 'node:fs';
 import {resolve, delimiter} from 'node:path';
@@ -29,19 +30,13 @@ if(command==='setup'){
   const {installEngraver}=await import('./engraver.mjs');
   const {example}=await import('./personal-lesson.mjs');
   await installEngraver(example);
-  if(args.includes('--codex-suno')){
-    const url='https://api.suno.com/mcp';
-    const list=spawnSync('codex',['mcp','list','--json'],{encoding:'utf8'});
-    if(list.status!==0)throw Error('Codex CLI required to register Suno. Existing settings left untouched.');
-    const servers=JSON.parse(list.stdout);
-    const existing=servers.find(server=>server.name==='suno');
-    if(existing && (existing.transport?.url!==url || existing.enabled===false))
-      throw Error('A different or disabled suno entry already exists. Verify it before continuing.');
-    if(!existing)run('codex','mcp','add','suno','--url',url);
-    else console.log('Direct Suno server already configured. Confirm the account in the agent.');
-  }
+  if(args.includes('--codex-suno')) connectSuno(run,{login:false});
+}else if(command==='connect-suno'){
+  connectSuno(run);
 }else{
   if(!existsSync(python))throw Error('Run npm run setup in this checkout first.');
   process.env.PATH=resolve(home,'bin')+delimiter+process.env.PATH;
+  if(command==='doctor'||command==='start'||command==='resume')
+    process.env.YARDBIRD_SUNO_STATUS=describeSuno(sunoStatus());
   run(python,'tools/author/studio.py',...(command?[command,...args]:[]));
 }

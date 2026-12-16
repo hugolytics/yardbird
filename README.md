@@ -2,7 +2,7 @@
 
 > “I play alto. I want to learn Hank Mobley’s solo on *Recado Bossa Nova*. Help me get the phrasing right, then give me a band to play it with.”
 
-**That’s the whole brief.** Yardbird gives your coding agent the tools and teaching instructions to turn a song, a score or a practice goal into an interactive music lesson. The agent handles setup, finds the take, separates the instruments, transcribes the solo and builds exercises around the phrases you want to play. With your Suno account connected, it also makes and checks a backing track.
+**Start with that one request.** Yardbird gives your coding agent the tools and teaching instructions to turn a song, a score or a practice goal into an interactive music lesson. The agent handles setup, finds the take, separates the instruments, transcribes the solo and builds exercises around the phrases you want to play. With your Suno account connected, it also makes and checks a backing track.
 
 **[▶ Try the live lessons](https://hugolytics.github.io/yardbird/)** &nbsp; · &nbsp; [See how a recording becomes a lesson](docs/from-brief-to-lesson.md) &nbsp; · &nbsp; [Get started](#make-a-lesson-with-your-own-agent) &nbsp; · &nbsp; [Teach a class](#give-your-pupils-a-lesson)
 
@@ -28,6 +28,16 @@ After setup, just ask for music. In ChatGPT, use a coding agent with access to y
 **[Look inside a real run →](docs/from-brief-to-lesson.md)** Hear the five-note call, see the pitches the model found and try the answer. Follow a second example from a chord chart to a swing recording. See which two accidentals the score reader missed.
 
 [What installs and how it works](docs/agent-guide.md) · [Manual setup](#run-it-locally) · [What needs a sign-in](docs/agent-guide.md#connect-a-band)
+
+### What happens on the first request?
+
+For *Recado*, the agent finds the release and checks the available audio. If it needs your help, expect a question like this.
+
+> I found the 2005 remaster. Can I use that recording for local transcription, or would you like to give me your own copy? Can we connect Suno for the backing band?
+
+If you have permission to download the take, the agent handles that with yt-dlp. Sign in directly with Suno when prompted. The agent checks the account and generation allowance before sending a new accompaniment guide. Your reference recording stays local. If you already have a backing, you can supply that instead.
+
+Yardbird saves your request in the private checkout. After sign-in, say **“Continue my Recado lesson.”** The agent picks up the same recording and goal. A full solo and a band stay on the list until each is ready. [How the handoff works](docs/agent-guide.md#start-and-resume-a-request)
 
 ## Bring your instrument
 
