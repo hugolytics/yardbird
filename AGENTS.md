@@ -9,3 +9,7 @@ Assume personal practice for a lesson request. When the task needs a YouTube rec
 Follow the [start and resume workflow](docs/agent-guide.md#start-and-resume-a-request). Ask to connect Suno if a requested band needs it. Continue working on the solo while sign-in is pending. If a necessary recording remains unavailable after a real attempt, explain the failure and ask for an accessible copy. Resume the same request. Never silently replace a solo with a short exercise or a band with a synthetic pulse.
 
 For development tasks, keep the player and GitHub Pages builds independent of the authoring models. Run `npm test` and `npm run build:showcase`. Never commit private audio, scores, student details, tokens, local project settings or analysis folders. Keep new work in `my-lessons/` and `.yardbird/work/` unless explicitly cleared for public use.
+
+For each obstacle, read the matching teaching skill in `skills/<name>/SKILL.md` before writing that exercise. Apply the relevant technique, keep the teacher's notes separate and give the player one immediate cue.
+
+- **hear-chord-changes** for recognizing a change by ear, chord quality and cadence landings.
