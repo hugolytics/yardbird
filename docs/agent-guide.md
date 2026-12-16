@@ -23,7 +23,7 @@ Setup installs missing player dependencies, verifies Verovio and provisions Pyth
 
 | The request | Installed route | Defaults |
 | --- | --- | --- |
-| Identify a take | [yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/EJS), FFmpeg and ffprobe | Five search candidates, a single authorized download, source metadata, no browser cookies |
+| Identify a take | [yt-dlp](https://github.com/yt-dlp/yt-dlp/wiki/EJS), FFmpeg and ffprobe | Five search candidates, one local practice recording, source metadata, no browser cookies |
 | Separate instruments | [Demucs](https://github.com/facebookresearch/demucs) and [FiloSax](https://huggingface.co/xavriley/demucs_v3_saxophone_separation) | Distinct v4 and v3 environments, CPU, one shift, fixed seed, floating-point stems |
 | Transcribe a line | [Basic Pitch](https://github.com/spotify/basic-pitch) with ONNX | Minimum note length 80 ms, timed notes and MIDI. Prefer an isolated pitched line. |
 | Read an étude | [HOMR](https://pypi.org/project/homr/) | CPU models, full image or PDF, title recognition disabled, MusicXML output |
@@ -40,12 +40,12 @@ npm run studio -- find "Hank Mobley Recado Bossa Nova"
 npm run studio -- start recado "I play alto. I want to learn Hank Mobley’s solo on Recado Bossa Nova. Help me get the phrasing right, then give me a band to play it with." --youtube 'https://www.youtube.com/watch?v=tmIY3CwAUvA' --suno
 ```
 
-Use the musician’s actual words and the chosen release. Omit `--youtube` for local material and `--suno` when no new band is requested. The first call to `start` saves the request, checks the audio format with yt-dlp in simulation mode and reports any missing direct connection. It spends no credits. The brief and verified recording stay under the ignored `.yardbird/` directory. Keep the same checkout.
+Use the musician’s actual words and the chosen release. Omit `--youtube` for local material and `--suno` when no new band is requested. The first call to `start` saves the request, downloads a selected YouTube take with yt-dlp, checks that the audio decodes and records its hash. It spends no credits. The brief and downloaded audio stay under the ignored `.yardbird/` directory. Keep the same checkout.
 
-**Ask at the first missing input.** Name the performance. If permission to download it is unclear, ask the musician to confirm they can use it or supply their copy. When a requested band needs a Suno connection, ask for that in the same turn. Use the user's existing permissions. Do not assume a missing account means the musician wants a synthesized band. If a download fails, report the actual error, keep the brief and offer the file route.
+**Assume personal practice.** When the lesson requires a YouTube take, fetch it locally without asking the musician for download authorization. For a search or metadata-only request use `find` or `start --probe-only`. Keep the recording private. If download fails, report the actual problem and retry temporary errors. Respect access controls and ask for an accessible file if necessary. When a requested band needs Suno, ask the musician to connect it. Continue with the score while waiting.
 
 ```sh
-# For an authorized YouTube download
+# Retry an interrupted download or continue after a metadata-only lookup
 npm run studio -- resume recado --fetch
 # Alternatively, for a recording the musician provides
 npm run studio -- resume recado --file "/path/to/recording.flac"
@@ -71,7 +71,7 @@ The following are agent operations. Results go into `.yardbird/work/<run-id>/`, 
 
 ```sh
 npm run studio -- find "Hank Mobley Recado Bossa Nova"
-# When authorized, replace VIDEO_ID with the selected performance.
+# For a separate local download outside a saved request, replace VIDEO_ID.
 npm run studio -- fetch source-1 "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
