@@ -1,0 +1,51 @@
+{
+  "title": "Through the last bar",
+  "action": "generate",
+  "slides": [
+    "turn-call",
+    "turn-answer",
+    "turn-solo"
+  ],
+  "goal": "Hear the third of the dominant rise into home and invent the next two bars.",
+  "instrument": "E-flat alto saxophone",
+  "concertKey": "F",
+  "writtenKey": "D",
+  "writtenToConcert": -9,
+  "meter": "4/4",
+  "beatUnit": 4,
+  "tempoBpm": 120,
+  "feel": "bossa",
+  "concertBars": [
+    "Gm7",
+    "C7",
+    "Fmaj7",
+    "Fmaj7"
+  ],
+  "writtenBars": [
+    "Em7",
+    "A7",
+    "Dmaj7",
+    "Dmaj7"
+  ],
+  "form": "Repeat four bars 30 times. Include two full tonic bars before returning to ii.",
+  "targetSeconds": 240,
+  "countInBars": 0,
+  "loopBars": [
+    1,
+    4
+  ],
+  "callBars": [
+    1,
+    2
+  ],
+  "replyBars": [
+    3,
+    4
+  ],
+  "guide": "One external count bar. Separate score guide for both turns, then calls only in 1–2. Band alone on the same timeline.",
+  "bandBrief": "Instrumental straight-eighth bossa. Upright bass marks roots and fifths on 1 and 3. Nylon guitar plays short low chords with clear thirds and sevenths. Soft cross-stick keeps time through the rests. Leave the top register open.",
+  "exclude": "vocal, horn, solo, guitar fills, breaks, key change, fade before last cycle",
+  "variationPercent": 35,
+  "variety": 1,
+  "check": "Verify concert E to F, both tonic bars, late cycles and seam. Measure downbeats and end. Listen for empty response space, then test with and without the guide. If the return drifts, retry within budget or leave pending."
+}

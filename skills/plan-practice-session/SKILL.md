@@ -5,6 +5,8 @@ description: Use when turning a tune, score or teaching request into a practice 
 
 # Start with the sound the musician wants
 
+Use [Plan a practice backing](../plan-practice-backing/SKILL.md) for each exercise, even if the player never mentions accompaniment. Include the decision in the teacher plan and save a spec for each missing band. Recheck it when the task changes.
+
 Read the request and previous feedback first. Keep the outcome, bottleneck, preferred way to practise, instrument, time and the next listening test in the private request folder. Carry those decisions into the next revision.
 
 1. For a broad brief, ask for a maximum of two missing musical choices together. “What do you want to play at the end?” and “Where do you lose it?” Offer plausible answers. Skip questions answered by context. If the player delegates, make a reversible choice.

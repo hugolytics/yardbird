@@ -15,6 +15,32 @@ SHOW = ROOT / "docs/showcase"
 
 
 class Authoring(unittest.TestCase):
+    def test_prevent_wrong_band(self):
+        spec = json.loads((SHOW/"relay-brief.json").read_text())
+        spec.update(action="generate",writtenToConcert=-9,writtenBars=["D7","G7"],
+                    goal="Answer over IV",form="I then IV",instrument="Alto",beatUnit=4,
+                    targetSeconds=300,concertKey="F",writtenKey="D",loopBars=[1,2],
+                    callBars=[1],replyBars=[2],countInBars=0,
+                    guide="Play the call on one, rest on two",exclude="horn and vocal leads",
+                    check="Check the third and the repeat",slides=["trade"],variationPercent=35)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def run(**patch):
+                (root/"spec.json").write_text(json.dumps({**spec,**patch}))
+                guide(root/"spec.json",root)
+            for bad in [dict(action="reuse"),dict(writtenBars=["D7","Gm7"]),
+                        dict(replyBars=[1]),dict(loopBars=[1,1]),dict(concertKey="G"),
+                        dict(beatUnit=8),dict(targetSeconds=30),dict(variationPercent=0),
+                        dict(guide=""),dict(check="")]:
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    run(**bad)
+            run()
+            request=json.loads((root/"suno.json").read_text())
+            self.assertGreaterEqual(request["targetSeconds"],300)
+            self.assertEqual(request["cycles"],95)
+            self.assertEqual(request["chords"],["F7","Bb7"])
+            self.assertNotIn("slides",request)
+
     def test_review_crop_and_marks(self):
         from compare import reconcile
         with TemporaryDirectory() as tmp:

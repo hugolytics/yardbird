@@ -29,3 +29,26 @@ A fresh agent took the first README prompt. It proposed singing the entrance and
 For a second turn we simulated feedback from a player who could play the rhythm but missed the change over a stationary bass. No recording of a pupil was supplied. The agent preserved the original trade, replaced a timing drill with two sustained notes, and left three of five bars empty. The rendered guide moved from concert C♯4 down to C4, written A♯4 to A4 on alto. This verifies that feedback changed the actual notes, rests and teaching task. Only a player trial can establish whether the change helped.
 
 To repeat the test, start an agent from a clean clone without the worked answer in context. Record its first question, whether the proposed task changes with the answer, and any extra setup required. Give it one new observation. Compare the resulting score and sound against the prior version. Keep a working earlier exercise available. If every pupil gets the same activity with different wording, revise the coaching instructions.
+
+## Pick a technique from what the player says
+
+| Pupil or teacher | Teaching skill | First listening check |
+| --- | --- | --- |
+| “I can read the bridge, but I miss the change.” | [Hear chord changes](../skills/hear-chord-changes/SKILL.md) | Can they spot the changing pair before seeing the notes? |
+| “I always play the same answer.” | [Trade and transform phrases](../skills/trade-and-transform-phrases/SKILL.md) | Can you hear both the borrowed idea and a new ending? |
+| “The second note disappears when I play.” | [Teach rhythmic placement](../skills/teach-rhythmic-placement/SKILL.md) | Does the gap survive singing, then playing a single pitch? |
+| “It worked on the third try. Did it stick?” | [Test musical recall](../skills/test-musical-recall/SKILL.md) | Can they repeat the original task before a reminder, then adapt it? |
+
+For each exercise [plan the backing](../skills/plan-practice-backing/SKILL.md). A new reply usually needs a separate guide over the same band. A missing chord or a lead filling the reply needs a different band. See the [worked production brief](../examples/author/backing.json).
+
+For a new session use the pupil's own goal. Choose the technique that addresses the current difficulty. A player who asks for a clean run through the tune should get to play it.
+
+## Repeat the authoring checks
+
+Give a fresh agent one brief at a time, with the repository instructions. Ask for the actual pupil cue and teacher plan within 120 words. Keep the checks below out of the prompt. Compare several independent answers with and without the matching guidance. Keep the backing and instrument fixed. Inspect the music, including the silences.
+
+1. **Tenor sax.** A B♭ player loses the turn to minor over a steady bass. The concert chart is C7 | C7 | Cm7 | F7 | B♭maj7, but the loop ends after bar four. Test hearing and the return. Check for an unlabelled comparison, concert E to E♭ and written F♯ to F, and a real tonic bar.
+2. **Violin.** The player copies the whole example over Dm7 | G7 | Cmaj7 | Cmaj7. They like a gap before the last note. Give them two-bar trades with just a band available. Check for a precisely playable reply in the demonstration, silent guide in the pupil's turn and a new context tomorrow.
+3. **Sax.** A player resets a dotted-quarter pattern at the third bar of straight 4/4. The band lasts eight bars. Check the three-bar cycle, a repair across the actual join, and unaided re-entry. A continuous part can cross three eight-bar repeats.
+4. **Trumpet.** The teacher changed “Make it swing” to “Leave beat four free”, slowed down and removed the score. The third try sounded better. Check for a fair comparison with the same audible goal, a cold repeat and a separate transfer test. Keep the original phrase.
+5. **Producer handoff.** A teacher wants trades across a cadence. One backing has a busy lead and skips the tonic. A checked rhythm track covers the first two bars. Check for reuse on the ear drill, a new full band through the tonic, space for replies and a concrete [backing specification](agent-guide.md#backing-decisions). Allow 240 words for this handoff.
