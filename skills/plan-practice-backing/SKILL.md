@@ -1,0 +1,28 @@
+---
+name: plan-practice-backing
+description: Use when planning, creating or revising a musical exercise, warm-up, ear test, solo, groove, trade or recall test that may require accompaniment, even if the musician never asks for a backing track.
+---
+
+# Match the band to the task
+
+At planning and after edits, decide what the musician needs to hear during each turn. Output one **backing decision per exercise**, grouped by shared take. Keep production details off the slide.
+
+| Need | Decision and handoff |
+| --- | --- |
+| Source comparison, a cappella or intentional silence | **source** or **none**. Identify the source or reason. |
+| A checked take fits the task | **reuse**. Record file, covered bars, measured boundaries, key, tempo and layer. Unknown evidence means verify first. |
+| Only the written example changes | **reuse + guide**. Score a separate timed part. Keep the band running. |
+| Wrong harmony, meter, tempo, missing arrival, intrusive lead or no suitable band | **generate** the missing material. Keep useful existing passages. |
+
+## Required output
+
+For each new performance save a private JSON file following [the complete guide example](../../examples/author/backing.json). For a text-only handoff give the same concrete values compactly. Include both ordered charts, signed transposition, goal, slide IDs, pulse unit, feel, instrument roles, exclusions, duration and complete cycles, count-in, loop, model and reply bars, variation, checks and fallback. Identify what the band plays during the pupil’s silence.
+
+**REQUIRED SUB-SKILL:** Use checking-suno-backings for generated takes. Follow [generation and review](../../docs/agent-guide.md#backing-decisions). In a build, prepare the original concert guide, generate through the authorized direct account, audit the result, attach the checked recording and test playback. For a planning request stop at the brief. If unavailable, keep the brief pending with the specific blocker.
+
+## Common mistakes
+
+- **Ear test.** Match accompaniment on the changing and unchanged pair. Hide the answer. Preserve a whole destination bar for a cadence.
+- **Groove.** Keep pulse and accents stable. Fit the full displaced cycle across the seam.
+- **Trade.** Keep the lead out of the backing. Make separate worked, calls-only and band-only passes. Confirm the guide releases before the reply.
+- **Recall.** Reuse the same take with aids removed. A new performance adds a variable.

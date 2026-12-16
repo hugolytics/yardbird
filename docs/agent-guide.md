@@ -162,3 +162,21 @@ These options cover the hand edits needed in a fresh author trial.
 - For an opening or a final test without a visible chart, use a chapter like `{"id":"listen","band":"song.mp3","bandLabel":"Original recording","duration":180,"listen":{"id":"first","title":"Catch the entrance","start":12,"end":24,"cue":"Sing the first three notes."}}`. Give at least one other chapter a timed score. Set `loop:true` inside listen to repeat the range.
 - For an alto exercise, add `"warmup":{"tonic":"E","scale":"natural minor","changes":"Em7|Em7|B7|B7"}` to an exercise covering four bars. Its part should actually teach this change. Check the visible spellings. Other instruments can use a written part with an ordinary cue.
 - Set `"loop":true` on a scored exercise to repeat the reviewed range by default. To pin one playing band under consecutive variations, put the same `topic` on both chapters and set `shareWith` to the earlier chapter ID on the second. Use identical band files, feel, role and grids. Different charts or cues need separate assessment. Start a new room for different timings.
+
+## Backing decisions
+
+[Plan a practice backing](../skills/plan-practice-backing/SKILL.md) whenever the musical task changes. Put the decisions beside the private request. For every new take, save an individual spec like [backing.json](../examples/author/backing.json) under `.yardbird/requests/ID/`. Do this before generating. Supply the actual values in a text handoff too.
+
+| Spec fields | Musical meaning |
+| --- | --- |
+| action, title, slides, goal, instrument | Which exercise this band enables, what the pupil does and the register to leave open. Use `generate` only for missing performances. |
+| concertKey, writtenKey, writtenToConcert, concertBars, writtenBars | Use compact symbols such as Gm and Em. The signed shift maps written to concert, −9 for alto. One chord per bar in playback order, including repeated bars and the full resolution. |
+| meter, beatUnit, tempoBpm, feel, form | Specify pulse unit, grouping, subdivision, pickup, intro, changes, substitutions and ending. |
+| targetSeconds, countInBars, loopBars | At least 240 seconds of continuous music. Round up to complete cycles. State the number of cycles. Use inclusive one-based bar numbers. Keep the count outside the loop. |
+| callBars, replyBars, guide | Lists of individual bar numbers within the loop, or two empty arrays. Specify model entrance and release, what stays silent, aid removal and external count-in. These are instructions for a separate timed score. |
+| bandBrief, exclude, variationPercent, variety | What bass, harmony and percussion actually play, where to leave space, what could interfere. Use 25–50% variation as a starting point. The direct wrapper uses that for weirdness and a separate variety of 1–4. |
+| check | Name the audible change, seam, duration, lead space and failure response. Save actual evidence separately. |
+
+Run `npm run studio -- guide band-1 examples/author/backing.json` for the worked example. Substitute the private spec in a real lesson. The preset supports 4/4, one chord per bar, quarter-note BPM, straight, swing or bossa and no embedded count-in. Use 0 for countInBars and specify a separate count in guide. For another meter or split harmony, preserve the actual beat-level chart, arrange a custom concert guide and check it before generation. Never force it into this preset. Guide creation spends no credits.
+
+In a build continue to [direct generation](#direct-generation) with the musician's existing authorization. Verify account and allowance. Use a current supported standard model and moderate nonzero variation. Keep student details, source recordings and private annotations local. Track the request, model, parameters, generation cost, file and take ID. Check the delivered performance against the measured grid including chord qualities, release space, late cycles and return. Retry an unsuitable arrangement within the approved budget. Respect provider refusals. Keep the full take and mark the checked range. A short drill can cue an excerpt within a long performance. Never pad with repeated clips. Test the actual lesson mixes and loop before declaring it ready.
