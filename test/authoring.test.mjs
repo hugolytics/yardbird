@@ -28,3 +28,17 @@ test('reject unreviewed, incomplete or misaligned assignments',()=>{
   }
   assert.throws(()=>compose('../exercise',plan));
 });
+
+test('one opening, contents and grouped independent exercise maps',()=>{
+  const chapter=(id,topic=id)=>({...plan,id,topic,exercises:[{...plan.exercises[0],id}]});
+  const opening={...chapter('ear'),role:'recording'};
+  const call=chapter('call','trade'), reply=chapter('reply','trade');
+  const build=(...chapters)=>compose('session',{title:'Leave room',chapters}).lesson;
+  const lesson=build(opening,call,reply);
+  assert.deepEqual(presentationChapters(lesson.slides).map(c=>c.slides.length),[1,1,2]);
+  assert.equal(lesson.spineBands.ear.recordedScore.melodyFile,lesson.spineBands.ear.file);
+  assert.equal(lesson.spineBands.reply.recordedScore.melodyFile,undefined);
+  assert.throws(()=>build(opening,call,{...reply,duration:.1}));
+  assert.throws(()=>build(opening,call,call));
+  assert.throws(()=>build(opening,call,chapter('gap'),reply));
+});

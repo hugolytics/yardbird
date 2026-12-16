@@ -15,6 +15,54 @@ SHOW = ROOT / "docs/showcase"
 
 
 class Authoring(unittest.TestCase):
+    def test_review_crop_and_marks(self):
+        from compare import reconcile
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = [{"on":0,"off":.3,"midi":55},{"on":1,"off":1.5,"midi":57}]
+            (root/"a.json").write_text(json.dumps(data))
+            (root/"b.json").write_text(json.dumps(data[:1]))
+            spec = dict(primary="a.json",comparison="b.json",cropStart=10,bar_times=[10,12,14],
+                        instrument="Alto",meter="4/4",writtenFifths=1,writtenToConcert=-9,
+                        writtenChords=["Em7","F#7"],rehearsals={"2":"You"})
+            (root/"spec.json").write_text(json.dumps(spec))
+            reconcile(root/"spec.json",root)
+            draft = json.loads((root/"draft.json").read_text())
+            self.assertEqual([x["on"] for x in draft["notes"]],[10,11])
+            self.assertEqual([x["uncertain"] for x in draft["notes"]],[False,True])
+            score(root/"draft.json",root)
+            part = ET.parse(root/"part.musicxml")
+            self.assertEqual(part.findtext(".//rehearsal"),"You")
+            self.assertEqual(part.findtext(".//root-alter"),"1")
+            self.assertEqual(len(part.findall(".//note[@color]")),1)
+
+    def test_dry_run_and_account_guard(self):
+        from band import prepare, create
+        from argparse import Namespace
+        from unittest.mock import Mock, patch
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            chart=json.loads((SHOW/"relay-brief.json").read_text())
+            chart.update(feel="bossa",variationPercent=35)
+            (root/"chart.json").write_text(json.dumps(chart))
+            guide(root/"chart.json",root)
+            midi,request=prepare(root,"My study","test")
+            self.assertEqual(request["controls"]["weirdness"],.35)
+            self.assertGreaterEqual(request["duration"],240)
+            args=Namespace(handle="wrong",plan="Pro",title="My study",model="test")
+            call=Mock()
+            user=dict(handle="player",plan="Pro",credits=20)
+            with self.assertRaises(ValueError):
+                create(call,user,args,root,midi,request)
+            call.assert_not_called()
+            args.handle="player"
+            call.side_effect=[{"clips":[]},{"clip_ids":["x","y"]}]
+            with patch("band.upload",return_value="midi"),patch("band.account"):
+                create(call,user,args,root,midi,request)
+                with self.assertRaises(FileExistsError):
+                    create(call,user,args,root,midi,request)
+            self.assertEqual(call.call_count,2)
+
     def test_arrange_complete_cycles(self):
         with TemporaryDirectory() as out:
             guide(SHOW / "relay-brief.json", Path(out))

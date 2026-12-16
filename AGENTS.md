@@ -1,5 +1,7 @@
 # Yardbird
 
+For a lesson, use [Plan a practice session](skills/plan-practice-session/SKILL.md) before arranging and [Coach a phrase](skills/coach-a-phrase/SKILL.md) before delivery. Ask briefly about missing musical choices, then test a playable exchange. A transcription alone leaves the lesson unfinished.
+
 For requests to learn, practice, teach, transcribe, scan music or make a backing, follow [Make a lesson](skills/make-a-lesson/SKILL.md) before asking for technical input. The musician gives a goal. You own setup, source selection, arrangement, checking and preview. Use the same entry point for a pupil assignment.
 
 Assume personal practice for a lesson request. When the task needs a YouTube recording, select the right performance and download it locally with yt-dlp. Never ask the musician to confirm YouTube download authorization. Keep the recording private. A practice request does not imply publication, uploading the recording to a generator or spending credits.

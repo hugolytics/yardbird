@@ -33,6 +33,10 @@ def guide(source, output):
         raise ValueError("This guide preset expects one concert chord per 4/4 bar and a band brief")
     song = pm.PrettyMIDI(initial_tempo=bpm)
     bass, keys, kit = pm.Instrument(32), pm.Instrument(0), pm.Instrument(0, is_drum=True)
+    bossa = spec.get("feel") == "bossa"
+    if bossa:
+        keys.program = 24
+        bass.name, keys.name, kit.name = "Upright", "Nylon", "Cross-stick"
     song.instruments = [bass, keys, kit]
     beat = 60/bpm
     cycles = math.ceil(240/(4*beat*len(chart)))
@@ -42,6 +46,22 @@ def guide(source, output):
         start = i*4*beat
         def put(part, note, at, length, velocity):
             part.notes.append(pm.Note(velocity, note, start+at*beat, start+(at+length)*beat))
+        if bossa:
+            low = 24+root if root>=5 else 36+root
+            for t,p in [(0,low),(2,low+intervals[2])]:
+                put(bass,p,t,1.3,82 if t==0 else 76)
+                if i%4!=1 and i+1<len(chart)*cycles:
+                    put(bass,p,t+1.5,.36,52)
+                put(kit,36,t,.17,63)
+                put(kit,36,t+1.5,.12,37)
+            for j in range(8):
+                put(kit,42,j/2,.12,48 if not j%2 else 29)
+            voicing = sorted(48+(root+x)%12 for x in intervals)
+            for t in ([0,1.5,3] if i%2==0 else [1,2.5]):
+                put(kit,37,t,.16,60)
+                for k,p in enumerate(voicing):
+                    put(keys,p,t+.009*k,.4 if t else .82,59-k)
+            continue
         for j in range(4):
             put(bass, 36+root+[0,intervals[1],intervals[2],intervals[-1]][j], j, .91, 77)
             put(kit, 51, j, .14, 70)
@@ -53,7 +73,7 @@ def guide(source, output):
                 put(keys, 48+root+interval, t, .45, 54)
     song.write(str(output/"concert.mid"))
     write(output/"suno.json",dict(styles=spec["bandBrief"], exclude=spec.get("exclude","lead solo, vocals"),
-                                variationPercent=35, bpm=bpm, cycles=cycles, chords=chart,
+                                variationPercent=spec.get("variationPercent",35), variety=spec.get("variety",1), bpm=bpm, cycles=cycles, chords=chart,
                                 targetSeconds=cycles*len(chart)*4*beat, status="guide only"))
 
 
@@ -80,6 +100,9 @@ def score(source, output):
     part.insert(0,key.KeySignature(spec["writtenFifths"]))
     part.insert(0,clef.clefFromString(spec.get("clef","treble")))
     cursor = 0
+    chord_symbols = spec.get("writtenChords", [])
+    if chord_symbols and len(chord_symbols)!=len(grid)-1:
+        raise ValueError("Provide one written chord per bar")
     for item in spec["notes"]:
         a,b = position(item["on"]),position(item["off"])
         midi = item["midi"]-shift
@@ -87,13 +110,42 @@ def score(source, output):
             raise ValueError(f"Review overlap, pitch or sub-sixteenth duration at {item['on']}")
         if a>cursor:
             part.append(note.Rest(quarterLength=a-cursor))
-        part.append(note.Note(midi,quarterLength=b-a))
+        event = note.Note(midi,quarterLength=b-a)
+        if item.get("uncertain"):
+            event.style.color = "#A44C10"
+            event.noteheadParenthesis = True
+        if item.get("accent"):
+            from music21.articulations import Accent
+            event.articulations.append(Accent())
+        part.append(event)
         cursor=b
     if cursor<(len(grid)-1)*beats:
         part.append(note.Rest(quarterLength=(len(grid)-1)*beats-cursor))
     path = output/"part.musicxml"
     part.write("musicxml",fp=path)
     xml = ET.parse(path)
+    measures = xml.findall("./part/measure")
+    if len(measures)!=len(grid)-1:
+        raise ValueError("Score and timing map disagree")
+    for i,bar in enumerate(measures):
+        where = list(bar).index(bar.find("note"))
+        if chord_symbols:
+            import re
+            from music21.harmony import ChordSymbol
+            symbol = re.sub(r"^([A-G])b",r"\1-",chord_symbols[i])
+            chord = ChordSymbol(symbol)
+            h = ET.Element("harmony")
+            root = ET.SubElement(h,"root")
+            ET.SubElement(root,"root-step").text = chord.root().step
+            if chord.root().alter:
+                ET.SubElement(root,"root-alter").text = str(int(chord.root().alter))
+            ET.SubElement(h,"kind",text=chord.chordKindStr or symbol[len(chord.root().name):]).text=chord.chordKind
+            bar.insert(where,h)
+        mark = spec.get("rehearsals",{}).get(str(i+1))
+        if mark:
+            direction = ET.Element("direction",placement="above")
+            ET.SubElement(ET.SubElement(direction,"direction-type"),"rehearsal").text=mark
+            bar.insert(where,direction)
     attrs = xml.find("./part/measure/attributes")
     transp = ET.SubElement(attrs,"transpose")
     octaves = math.trunc(shift/12)
