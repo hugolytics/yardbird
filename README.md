@@ -37,7 +37,7 @@ For *Recado*, the agent finds the release and downloads its audio locally with y
 
 Sign in directly with Suno when prompted. The agent checks the account and generation allowance before sending a new accompaniment guide. Your reference recording stays local. If you already have a backing, you can supply that instead.
 
-**How will you practise it?** Try the [two-bar teaching example](docs/teaching-examples.md). Keep the first two attacks, write your own ending, then try the chorus with the guide off. Your agent uses a [short planning conversation](skills/plan-practice-session/SKILL.md) and [four teaching techniques](docs/teaching-lab.md#pick-a-technique-from-what-the-player-says) to choose the next challenge.
+**How will you practise it?** Try the [two-bar teaching example](docs/teaching-examples.md). Keep the first two attacks, write your own ending, then try the chorus with the guide off. Your agent uses a [short planning conversation](docs/lesson-brief.md) and [four teaching techniques](docs/teaching-lab.md#pick-a-technique-from-what-the-player-says) to choose the next challenge.
 
 Yardbird saves your request in the private checkout. After sign-in, say **“Continue my Recado lesson.”** The agent picks up the same recording and goal. A full solo and a band stay on the list until each is ready. [How the handoff works](docs/agent-guide.md#start-and-resume-a-request)
 
