@@ -31,9 +31,35 @@ Setup installs missing player dependencies, verifies Verovio and provisions Pyth
 
 For eligible **noncommercial** work on macOS, use `npm run setup -- --muscriptor` instead of the default install. This also installs CMake and Ninja, builds the [native reader](https://github.com/DamRsn/muscriptor.cpp) against its pinned ggml revision and verifies the [medium weights](https://huggingface.co/DamRsn/muscriptor-gguf) by SHA-256. It needs Apple developer command-line tools and curl. The weights have their own CC BY-NC 4.0 terms. Choose the appropriate route for each studio. Yardbird’s MIT license does not relicense other models or music.
 
+## Start and resume a request
+
+Pick a fresh ID for a new request. For “continue”, look up the relevant ID in `.yardbird/requests/` and go straight to `resume`. Keep a private progress note there with the analysis run IDs, completed sections and outstanding musical checks. Never store secrets. For example, after setup:
+
+```sh
+npm run studio -- find "Hank Mobley Recado Bossa Nova"
+npm run studio -- start recado "I play alto. I want to learn Hank Mobley’s solo on Recado Bossa Nova. Help me get the phrasing right, then give me a band to play it with." --youtube 'https://www.youtube.com/watch?v=tmIY3CwAUvA' --suno
+```
+
+Use the musician’s actual words and the chosen release. Omit `--youtube` for local material and `--suno` when no new band is requested. The first call to `start` saves the request, checks the audio format with yt-dlp in simulation mode and reports any missing direct connection. It spends no credits. The brief and verified recording stay under the ignored `.yardbird/` directory. Keep the same checkout.
+
+**Ask at the first missing input.** Name the performance. If permission to download it is unclear, ask the musician to confirm they can use it or supply their copy. When a requested band needs a Suno connection, ask for that in the same turn. Use the user's existing permissions. Do not assume a missing account means the musician wants a synthesized band. If a download fails, report the actual error, keep the brief and offer the file route.
+
+```sh
+# For an authorized YouTube download
+npm run studio -- resume recado --fetch
+# Alternatively, for a recording the musician provides
+npm run studio -- resume recado --file "/path/to/recording.flac"
+# With consent, open Suno authorization in Codex
+npm run studio -- connect-suno
+# Reopen the brief and verify the source after a pause or sign-in
+npm run studio -- resume recado
+```
+
+Run only the commands that apply. Resume verifies the recording hash and reuses the saved path. A changed file needs review. Keep the original brief intact and use a fresh ID for a different take. If sign-in requires a new agent session, reopen the same checkout and resume. Use the saved source for the split and transcription steps below. Keep the original goal pending until you have the full requested part, exercises, and verified accompaniment. Do not fill missing audio with a generated click track to satisfy the compiler.
+
 ## Connect a band
 
-For a request that needs new music, use the musician’s authorized [direct Suno connection](https://help.suno.com/en/articles/14486145). With permission, `npm run setup -- --codex-suno` adds the official remote server to Codex if missing. The two flags can be combined. In another host use its MCP registration flow with `https://api.suno.com/mcp`. Let the musician complete sign-in. Check the intended account, plan, tools and credit permissions before creating anything. Never copy credentials into a lesson. The installer does not buy credits, log in on someone’s behalf or upload recordings.
+For a request that needs new music, use the musician’s authorized [direct Suno connection](https://help.suno.com/en/articles/14486145). With permission, `npm run studio -- connect-suno` registers the direct server if missing and starts [Codex sign-in](https://developers.openai.com/codex/mcp/) when needed. It preserves disabled or conflicting entries. `npm run setup -- --codex-suno` also supports registration during installation. A configured server alone cannot verify a subscription. If credentials have expired, use `codex mcp login suno` with the registered name after consent. In another host use its MCP registration flow with `https://api.suno.com/mcp`. Let the musician complete sign-in. Check the intended account, plan, tools and credit permissions before creating anything. Never copy credentials into a lesson. The installer does not buy credits, log in on someone’s behalf or upload recordings.
 
 Run the chart guide below. Upload the concert MIDI using the connected service's MIDI upload, send and complete operations. Pass the resulting ID to audio creation with the musical brief. Use audio guidance instead when the groove or articulation depends on a rendered guide and the account supports it. Record the take IDs privately. Use an authorized export or a local copy. For a direct export, pass the HTTPS download link on standard input to `npm run studio -- take take-1 -`. Confirm the codec in `audio.json` before giving the file its proper extension. For a playlist archive use [the inventory check](../tools/suno-backing-audit/README.md). Never make a private playlist public without consent.
 
@@ -49,7 +75,7 @@ npm run studio -- find "Hank Mobley Recado Bossa Nova"
 npm run studio -- fetch source-1 "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-For the public example, use the bundled audio directly. Keep the original in stereo. Record actual crop times, including any pickup and release. A nine-second window below demonstrates a single phrase.
+For a musician’s lesson, use their verified recording. The following nine-second example is a tool check using bundled audio only. Keep the original in stereo. Record actual crop times, including any pickup and release.
 
 ```sh
 npm run studio -- split horn-1 examples/side-door/media/guide.mp3 --seconds 9 --sax

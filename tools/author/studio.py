@@ -9,12 +9,13 @@ import re
 import shutil
 import subprocess
 from urllib.parse import urlparse
+from intake import DL, checkpoint, check_audio, fetch, youtube_url
 from muscriptor import HOME, MODEL, TOOL, WEIGHT, digest
 from setup_tools import env, SAX, SAX_HASH
 
 env()
 TYPES = ("audio", "stems", "sax", "scan")
-DL = ["yt-dlp", "--ignore-config", "--js-runtimes", "node", "--no-playlist", "--no-progress"]
+
 
 
 def run(*cmd, **kwargs):
@@ -103,6 +104,16 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("find").add_argument("query")
     sub.add_parser("doctor")
+    start = sub.add_parser("start", help="Save a private brief and check the selected take without downloading")
+    start.add_argument("id")
+    start.add_argument("brief")
+    start.add_argument("--youtube")
+    start.add_argument("--suno", action="store_true")
+    resume = sub.add_parser("resume", help="Continue a saved brief, reusing verified audio")
+    resume.add_argument("id")
+    source_choice = resume.add_mutually_exclusive_group()
+    source_choice.add_argument("--fetch", action="store_true", help="Download the selected authorized take")
+    source_choice.add_argument("--file", type=Path, help="Use a supplied recording")
     for action in ("fetch", "take", "scan", "split", "transcribe", "analyze", "guide", "score", "audit"):
         cmd = sub.add_parser(action)
         cmd.add_argument("id")
@@ -120,6 +131,11 @@ def main():
             cmd.add_argument("chart", type=Path)
     args = parser.parse_args()
     action = args.action
+    suno = os.environ.get("YARDBIRD_SUNO_STATUS", "Check the direct Suno connection in the agent.")
+    if action in ("start", "resume"):
+        if checkpoint(args, HOME, digest):
+            print(suno)
+        return
     if action == "doctor":
         for name in TYPES:
             if not (HOME/name/"bin/python").exists():
@@ -127,8 +143,8 @@ def main():
         for tool in ("ffmpeg", "ffprobe", "yt-dlp", "yardbird-audit"):
             if not shutil.which(tool):
                 raise RuntimeError("Missing "+tool)
-        print("Local environments found. MuScriptor binary:", TOOL.exists(),
-              "· Suno sign-in and permissions are checked by your agent before generation.")
+        print("Local environments found. MuScriptor binary:", TOOL.exists())
+        print(suno)
         return
     if action == "find":
         run(*DL, "--flat-playlist", "--print", "%(id)s | %(channel)s | %(title)s | %(duration_string)s",
@@ -136,9 +152,7 @@ def main():
         return
     source = Path(args.source).resolve()
     if action == "fetch":
-        url = urlparse(args.source)
-        if url.scheme != "https" or url.hostname not in ("youtu.be", "youtube.com", "www.youtube.com", "music.youtube.com", "m.youtube.com"):
-            raise ValueError("Use an authorized HTTPS YouTube video URL")
+        youtube_url(args.source)
     elif action == "take":
         if args.source != "-":
             raise ValueError("Pipe an authorized download link on stdin using - as the source")
@@ -147,8 +161,7 @@ def main():
     output = workspace(args.id)
     print("Private output",output,flush=True)
     if action == "fetch":
-        run(*DL, "--write-info-json", "-f", "bestaudio", "-o", output/"%(id)s.%(ext)s", "--", args.source)
-        source, = [f for f in output.iterdir() if f.suffix not in (".json",".part")]
+        source = fetch(args.source, output)
     if action == "take":
         # Read an authorized export link from the agent without saving signed URLs in logs.
         import sys
@@ -158,13 +171,7 @@ def main():
         source = output/"take.audio"
         run("curl", "--fail", "--proto", "=https", "--silent", "--show-error", "--location",
             "--output", source, "--config", "-", input=('url = "' + url + '"\n').encode())
-        info = json.loads(run("ffprobe","-v","error","-select_streams","a:0","-show_entries",
-                             "stream=codec_name:format=duration","-of","json",source,
-                             stdout=subprocess.PIPE).stdout)
-        if not info["streams"] or float(info["format"]["duration"])<=0:
-            raise ValueError("No audio on that export")
-        run("ffmpeg","-v","error","-xerror","-i",source,"-map","0:a:0","-f","null","-")
-        save(output/"audio.json",info)
+        save(output/"audio.json", check_audio(source))
     metadata = dict(action=action, source=source.name, sha256=digest(source))
     if action in ("transcribe","split"):
         channel = args.channel if action == "transcribe" else "stereo"
