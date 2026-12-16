@@ -33,6 +33,8 @@ For eligible **noncommercial** work on macOS, use `npm run setup -- --muscriptor
 
 ## Start and resume a request
 
+Start with [the short teaching brief](lesson-brief.md). Keep the original request intact and add decisions alongside it. For a series, choose the kind of lesson and test the first exchange before producing all the materials.
+
 Pick a fresh ID for a new request. For “continue”, look up the relevant ID in `.yardbird/requests/` and go straight to `resume`. Keep a private progress note there with the analysis run IDs, completed sections and outstanding musical checks. Never store secrets. For example, after setup:
 
 ```sh
@@ -40,7 +42,7 @@ npm run studio -- find "Hank Mobley Recado Bossa Nova"
 npm run studio -- start recado "I play alto. I want to learn Hank Mobley’s solo on Recado Bossa Nova. Help me get the phrasing right, then give me a band to play it with." --youtube 'https://www.youtube.com/watch?v=tmIY3CwAUvA' --suno
 ```
 
-Use the musician’s actual words and the chosen release. Omit `--youtube` for local material and `--suno` when no new band is requested. The first call to `start` saves the request, downloads a selected YouTube take with yt-dlp, checks that the audio decodes and records its hash. It spends no credits. The brief and downloaded audio stay under the ignored `.yardbird/` directory. Keep the same checkout.
+Use the musician’s actual words and the chosen release. Omit `--youtube` for local material and `--suno` when the exercise needs no new band. The first call to `start` saves the request, downloads a selected YouTube take with yt-dlp, checks that the audio decodes and records its hash. It spends no credits. The brief and downloaded audio stay under the ignored `.yardbird/` directory. Keep the same checkout.
 
 **Assume personal practice.** When the lesson requires a YouTube take, fetch it locally without asking the musician for download authorization. For a search or metadata-only request use `find` or `start --probe-only`. Keep the recording private. If download fails, report the actual problem and retry temporary errors. Respect access controls and ask for an accessible file if necessary. When a requested band needs Suno, ask the musician to connect it. Continue with the score while waiting.
 
