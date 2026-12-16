@@ -16,11 +16,11 @@ Give [Codex](https://developers.openai.com/codex/quickstart/) or your preferred 
 
 > Install Yardbird from https://github.com/hugolytics/yardbird and make me a lesson. I play flute. I want to improvise over a Cuban montuno without losing the “and” of two.
 
-After setup, just ask for music. In ChatGPT, use a coding agent with access to your computer for installation, audio processing and a playable preview. The [instructions travel with the repository](AGENTS.md). You choose the musical goal and authorize access to your recordings or accounts. The agent chooses the tools and runs them.
+After setup, just ask for music. In ChatGPT, use a coding agent with access to your computer for installation, audio processing and a playable preview. The [instructions travel with the repository](AGENTS.md). You choose the musical goal and sign in to any services you want to use. The agent chooses the tools and runs them.
 
 | Tell your agent | What it will prepare |
 | --- | --- |
-| “Teach me this solo.” | The right take from your files or an authorized YouTube download, a separated lead, a checked MusicXML transcription in your written key and phrases to loop and vary. |
+| “Teach me this solo.” | The right take from your files or YouTube, a separated lead, a checked MusicXML transcription in your written key and phrases to loop and vary. |
 | “Turn this photo of my étude into a lesson.” | Sheet music recognition, a check against the page and a reflowing score with a playable note guide. |
 | “Give me a band for these changes.” | A concert-pitch MIDI arrangement, a Suno backing with space for your part, and a check of the actual bass movement and downbeats. |
 | “My pupil always rushes the chorus.” | A listening test, a simpler line, a rhythmic variation and a final pass from memory. You get a link to the exact exercise. |
@@ -31,11 +31,11 @@ After setup, just ask for music. In ChatGPT, use a coding agent with access to y
 
 ### What happens on the first request?
 
-For *Recado*, the agent finds the release and checks the available audio. If it needs your help, expect a question like this.
+For *Recado*, the agent finds the release and downloads its audio locally with yt-dlp for personal practice. If you ask for a new band and Suno is missing, expect a question like this.
 
-> I found the 2005 remaster. Can I use that recording for local transcription, or would you like to give me your own copy? Can we connect Suno for the backing band?
+> I’m working on the 2005 remaster. Can we connect Suno for your backing band?
 
-If you have permission to download the take, the agent handles that with yt-dlp. Sign in directly with Suno when prompted. The agent checks the account and generation allowance before sending a new accompaniment guide. Your reference recording stays local. If you already have a backing, you can supply that instead.
+Sign in directly with Suno when prompted. The agent checks the account and generation allowance before sending a new accompaniment guide. Your reference recording stays local. If you already have a backing, you can supply that instead.
 
 Yardbird saves your request in the private checkout. After sign-in, say **“Continue my Recado lesson.”** The agent picks up the same recording and goal. A full solo and a band stay on the list until each is ready. [How the handoff works](docs/agent-guide.md#start-and-resume-a-request)
 

@@ -60,6 +60,8 @@ def checkpoint(args, home, digest):
         request = json.loads(file.read_text())
     print("Original request:", request["brief"])
     print("Continue with npm run studio -- resume", args.id, flush=True)
+    download = getattr(args, "fetch", False) or (
+        args.action == "start" and request["youtube"] and not args.probe_only)
     record = job/"recording.json"
     if record.exists():
         saved = json.loads(record.read_text())
@@ -67,16 +69,21 @@ def checkpoint(args, home, digest):
         if not source.is_file() or digest(source) != saved["sha256"]:
             raise ValueError("The reviewed source is missing or changed. Check it before continuing.")
         print("Reuse the saved recording:", source)
-    elif getattr(args, "fetch", False) or getattr(args, "file", None):
-        if args.fetch:
+    elif download or getattr(args, "file", None):
+        if download:
             if not request["youtube"]:
                 raise ValueError("No YouTube take selected. Use --file.")
-            source = fetch(request["youtube"], job/"source")
+            print("Local practice recording:", request["youtube"], flush=True)
+            try:
+                source = fetch(request["youtube"], job/"source")
+            except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                raise RuntimeError(f"Brief saved. Retry with resume {args.id} --fetch "
+                                   "or use --file PATH for an accessible recording.") from error
         else:
             source = args.file.resolve(strict=True)
             check_audio(source)
         record.write_text(json.dumps(dict(path=str(source), sha256=digest(source),
-            youtube=request["youtube"] if args.fetch else None), indent=2)+"\n")
+            youtube=request["youtube"] if download else None), indent=2)+"\n")
         print("Verified local audio:", source)
     elif request["youtube"]:
         url = request["youtube"]
@@ -86,7 +93,6 @@ def checkpoint(args, home, digest):
                 "%(title)s | %(channel)s | %(duration_string)s | %(acodec)s", "--", url])
             if probe.returncode:
                 print("Format lookup failed. Check the error and ask for an accessible copy if needed.")
-        print("Use resume", args.id, "--fetch for an authorized download or --file PATH for a supplied recording.")
-        print("If permission is unclear, ask the musician now. Keep the whole solo pending.")
+        print("Use resume", args.id, "--fetch for the local audio or --file PATH for a supplied recording.")
     print("Do not substitute a short exercise or synthetic band for an unfinished request.")
     return request["suno"]

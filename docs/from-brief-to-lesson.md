@@ -8,7 +8,7 @@ The musician supplies the idea. The agent follows [Yardbird’s lesson instructi
 
 ## 1. Find the performance and take a phrase apart
 
-A song title rarely identifies a solo. A search for *Recado Bossa Nova* returned both an [8:12 remaster](https://www.youtube.com/watch?v=tmIY3CwAUvA) and an [8:14 release](https://www.youtube.com/watch?v=jnM_zW7JoH0) on Hank Mobley’s channel. The agent checks the edition and the player before putting timestamps on anything. It uses an authorized download or a recording you supply. The example below uses **Side Door**, our public montuno, so you can follow the whole phrase here.
+A song title rarely identifies a solo. A search for *Recado Bossa Nova* returned both an [8:12 remaster](https://www.youtube.com/watch?v=tmIY3CwAUvA) and an [8:14 release](https://www.youtube.com/watch?v=jnM_zW7JoH0) on Hank Mobley’s channel. The agent checks the edition and the player before putting timestamps on anything. For personal practice, it downloads the take locally with yt-dlp or uses a recording you supply. The example below uses **Side Door**, our public montuno, so you can follow the whole phrase here.
 
 [![Follow the red notes in the opening sax call, then move to an answer over the same groove](showcase/two-ways.gif)](https://hugolytics.github.io/yardbird/play/)
 
