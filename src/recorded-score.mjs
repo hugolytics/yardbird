@@ -26,7 +26,7 @@ export function scoreToRecording(map,seconds,backing) {
 
 // The map uses seconds in the recorded sax performance. Repeated printed bars can
 // occur more than once. Native playbackRate changes the clock speed, not its units.
-export function scoreMoment(map, seconds, backing) {
+export function scoreMoment(map, seconds, backing, writtenBars) {
   const t = recordingToScore(map,seconds,backing);
   if (t==null) return null;
   const visits = map.bars;
@@ -37,10 +37,17 @@ export function scoreMoment(map, seconds, backing) {
     if (visits[mid][1] <= t) low = mid;
     else high = mid;
   }
-  const [bar, start, beats = 4, sounds = true] = visits[low];
+  const [bar, start, count = 4, sounds = true] = visits[low];
+  // For a bar-only grid the whole visit spans the printed measure, including
+  // a partial pickup. Use the same units as cueTime and the written guide.
+  const beats = (map.barFollowOnly && writtenBars?.[bar-1]?.beats) || count;
   const end = map.answers?.[bar] ?? visits[low + 1]?.[1] ?? map.end;
   if(t>=end)return {bar,beat:beats,sounds:false};
   return {bar, beat:beats * (t - start) / (end - start), sounds};
+}
+
+export function playbackBeat(t, swing) {
+  return swing && Math.abs(t % 1 - .5) < .001 ? t + 1/6 : t;
 }
 
 // Preserve rests and ties in the read-through. Note order matches the sax staff
@@ -52,10 +59,9 @@ export function scoreNoteBeats(xml,swing=true) {
     divisions = Number(measure.querySelector('attributes > divisions')?.textContent ?? divisions);
     const notes = [];
     let beat = 0;
-    const swung = t => swing && Math.abs(t % 1 - .5) < .001 ? t + 1/6 : t;
     for (const note of measure.querySelectorAll(':scope > note')) {
       const duration = Number(note.querySelector('duration')?.textContent ?? 0) / divisions;
-      if (note.querySelector('pitch')) notes.push({start:swung(beat),end:swung(beat+duration)});
+      if (note.querySelector('pitch')) notes.push({start:playbackBeat(beat,swing),end:playbackBeat(beat+duration,swing)});
       beat += duration;
     }
     return notes;
