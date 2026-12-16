@@ -28,11 +28,23 @@ test('register and authorize once, including hosts where add opens OAuth',()=>{
       calls.push(command);
       entries=[{...server,auth_status:onAdd||command[2]==='login'?'o_auth':'not_logged_in'}];
     };
-    for(let i=0;i<2;i++)connectSuno(run,{inspect:()=>inspect(entries)});
+    const connect=()=>connectSuno(run,{inspect:()=>inspect(entries)});
+    if(onAdd)connect();
+    else assert.throws(connect,/Finish the current sign-in/);
+    assert.equal(calls.length,1);
+    connect();
+    connect();
     assert.deepEqual(calls[0],['codex','mcp','add','suno','--url',endpoint]);
     assert.equal(calls.length,onAdd?1:2);
     if(!onAdd)assert.deepEqual(calls[1],['codex','mcp','login','suno']);
   }
+});
+test('a late registration callback does not launch a second Suno window',()=>{
+  let entries=[];
+  const register=()=>{entries=[{...server,auth_status:'unknown'}];};
+  connectSuno(register,{login:false,inspect:()=>inspect(entries)});
+  entries=[server];
+  connectSuno(assert.fail,{inspect:()=>inspect(entries)});
 });
 test('checkpoint and download contracts work without model weights',()=>{
   const result=spawnSync('python3',['tools/author/test_intake.py'],{encoding:'utf8'});

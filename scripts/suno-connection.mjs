@@ -30,16 +30,17 @@ export function describeSuno({state}) {
 
 export function connectSuno(run,{login=true,inspect=sunoStatus}={}) {
   let status=inspect();
+  // Registration can itself open a browser. Never start a second OAuth
+  // request on a delayed or cancelled callback in the same invocation.
   if(status.state==='missing'){
-    // Some Codex versions begin OAuth on add. Recheck before starting a login.
     run('codex','mcp','add','suno','--url',endpoint);
     status=inspect();
-  }
-  if(!status.name) throw Error(describeSuno(status));
-  if(login && status.state==='unverified'){
+  }else if(login && status.state==='unverified'){
     run('codex','mcp','login',status.name);
     status=inspect();
   }
+  if(!status.name) throw Error(describeSuno(status));
+  if(login && status.state!=='configured')
+    throw Error('Suno access unconfirmed. Keep the lesson open. Finish the current sign-in, then check studio doctor. Only retry connect-suno if no sign-in opened or it expired.');
   console.log(describeSuno(status));
-  if(login && status.state!=='configured') throw Error('Suno access unconfirmed. Keep the lesson open.');
 }
