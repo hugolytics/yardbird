@@ -24,7 +24,7 @@ class Authoring(unittest.TestCase):
             (root/"b.json").write_text(json.dumps(data[:1]))
             spec = dict(primary="a.json",comparison="b.json",cropStart=10,bar_times=[10,12,14],
                         instrument="Alto",meter="4/4",writtenFifths=1,writtenToConcert=-9,
-                        writtenChords=["Em7","F#7"],rehearsals={"2":"You"})
+                        writtenChords=["Em7","F#m7b5"],rehearsals={"2":"You"})
             (root/"spec.json").write_text(json.dumps(spec))
             reconcile(root/"spec.json",root)
             draft = json.loads((root/"draft.json").read_text())
@@ -34,6 +34,7 @@ class Authoring(unittest.TestCase):
             part = ET.parse(root/"part.musicxml")
             self.assertEqual(part.findtext(".//rehearsal"),"You")
             self.assertEqual(part.findtext(".//root-alter"),"1")
+            self.assertEqual(part.findall(".//kind")[1].text,"half-diminished")
             self.assertEqual(len(part.findall(".//note[@color]")),1)
 
     def test_dry_run_and_account_guard(self):

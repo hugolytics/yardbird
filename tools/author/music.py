@@ -139,7 +139,11 @@ def score(source, output):
             ET.SubElement(root,"root-step").text = chord.root().step
             if chord.root().alter:
                 ET.SubElement(root,"root-alter").text = str(int(chord.root().alter))
-            ET.SubElement(h,"kind",text=chord.chordKindStr or symbol[len(chord.root().name):]).text=chord.chordKind
+            suffix = symbol[len(chord.root().name):]
+            # ChordSymbol normalizes m7b5 to a minor seventh with an altered
+            # fifth. Our compact XML does not export degree modifications.
+            kind = "half-diminished" if suffix=="m7b5" else chord.chordKind
+            ET.SubElement(h,"kind",text=chord.chordKindStr or suffix).text=kind
             bar.insert(where,h)
         mark = spec.get("rehearsals",{}).get(str(i+1))
         if mark:

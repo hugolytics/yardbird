@@ -61,7 +61,7 @@ function KeyWarmup({props,shift}) {
     return <ChangePractice {...{chart,props,band,slots,shift,ScoreExcerpt}}/>;
   }
   const focus={...chart,scale:props.scale};
-  return <div className="key-warmup">
+  return <div className={props.phraseScore ? "key-warmup warmup-phrase" : "key-warmup"}>
     <p className="warmup-key"><strong>Alto {focus.written} {focus.scale}</strong> · concert {focus.concert}</p>
     <p className="warmup-notes">{focus.scaleNotes.join(' · ')}</p>
     <BandContext.Provider value={props.phraseScore ? band : null}><Suspense fallback={<p>Opening notation…</p>}>

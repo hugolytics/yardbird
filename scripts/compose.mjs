@@ -19,12 +19,15 @@ function single(id, spec) {
   if(!/\.(xml|musicxml)$/i.test(musicXml)||!/\.(mp3|wav|m4a|flac|ogg)$/i.test(band))
     throw Error('Use an uncompressed MusicXML part and an audio file.');
   const measures=grid.slice(0,-1).map((start,i)=>({number:i+1,start,end:grid[i+1]}));
-  const slides=exercises.map(({id,title,from,to,cue})=>{
+  const slides=exercises.map(({id,title,from,to,cue,warmup,loop=false})=>{
     if(!cue?.trim() || !Number.isInteger(from)||!Number.isInteger(to)||from<1||to>bars||to<from)
       throw Error('Check the cue and inclusive bar range for '+id);
-    return {id,title,chapter:'practice',kind:'practice',
+    if(warmup && (!warmup.tonic || !warmup.scale || warmup.changes?.split('|').length!==to-from+1))
+      throw Error('A warm-up needs its written tonic, scale and changes for the visible bars.');
+    return {id,title,chapter:'practice',kind:'practice',loopRange:loop===true,
       audioCue:{start:grid[from-1],end:grid[to],label:'Bars '+from+'–'+to},
-      blocks:[{id:id+'-cue',type:'paragraph',props:{},children:[],
+      blocks:warmup ? [{id:id+'-key',type:'keyWarmup',children:[],
+        props:{...warmup,cue,firstBar:from,from,to,phraseScore:musicXml}}] : [{id:id+'-cue',type:'paragraph',props:{},children:[],
         content:[{type:'text',styles:{},text:cue}]},
         {id:id+'-part',type:'engravedExcerpt',props:{file:musicXml,label:instrument,from,to,complete:true},children:[]}]};
   });
@@ -48,6 +51,7 @@ export function compose(id,spec) {
   const bands={};
   const slides=[];
   let first;
+  const maps=new Map();
   for(const chapter of spec.chapters){
     const {id:key,topic=key}=chapter;
     if(!/^[a-zA-Z0-9_-]+$/.test(key||'') || keys.has(key) ||
@@ -56,13 +60,32 @@ export function compose(id,spec) {
     keys.add(key);
     topics.add(topic);
     last=topic;
-    const {lesson}=single(id,{title:spec.title,instrument:spec.instrument,...chapter});
-    bands[key]=lesson.spineBands.practice;
-    slides.push(...lesson.slides.map(s=>({...s,chapter:key,topic})));
-    if(!first){
+    if(chapter.listen){
+      const {band,bandLabel,key:detail,listen:{id,title,cue,start,end}}=chapter;
+      const file='media/'+basename(band);
+      if(!/^media\/[\w.-]+\.(mp3|wav|m4a|flac|ogg)$/i.test(file) || !cue?.trim() ||
+         ![start,end,chapter.duration].every(Number.isFinite) || !(0<=start && start<end && end<=chapter.duration))
+        throw Error('Use a listening cue within the source duration.');
+      bands[key]={file,label:bandLabel||title,keyName:detail,cueWhilePaused:true};
+      slides.push({id,title,chapter:key,topic,kind:'listen',loopRange:chapter.listen.loop===true,
+        audioCue:{start,end,label:'Listen'},blocks:[{id:id+'-cue',type:'paragraph',children:[],props:{},
+          content:[{type:'text',styles:{},text:cue}]}]});
+    }else{
+      const {lesson}=single(id,{title:spec.title,instrument:spec.instrument,...chapter});
+      first??=lesson;
+      const practice=lesson.spineBands.practice;
+      const room=chapter.shareWith??key;
+      const signature=JSON.stringify([practice.file,practice.recordedScore.bars,practice.recordedScore.end,
+        practice.recordedScore.straight,practice.recordedScore.melodyFile,topic]);
+      if(room!==key && maps.get(room)!==signature)
+        throw Error('Share only a previous take with the same topic, feel, role and measured grid.');
+      maps.set(key,signature);
+      bands[key]=practice;
+      slides.push(...lesson.slides.map(s=>({...s,chapter:key,topic,practiceRoom:room,scoreOnSameGrid:lesson.musicXml})));
+    }
+    if(keys.size===2){
       if(slides.length!==1 || spec.chapters[1]?.topic===topic || spec.chapters[1]?.id===topic)
         throw Error('Start with a single opening in its own topic.');
-      first=lesson;
       slides.push({id:'contents',chapter:'contents',kind:'contents',title:spec.title,blocks:[]});
     }
   }
@@ -75,18 +98,20 @@ async function make(id,file){
   const project=compose(id,spec);
   const assets=new Map();
   for(const chapter of spec.chapters??[spec]){
-    const [part,audio]=[chapter.score,chapter.band].map(f=>resolve(dirname(file),f));
-    for(const path of [part,audio]){
+    const audio=resolve(dirname(file),chapter.band);
+    const part=chapter.listen ? null : resolve(dirname(file),chapter.score);
+    for(const path of [part,audio].filter(Boolean)){
       const name=basename(path).toLowerCase();
       if(assets.has(name) && assets.get(name)!==path) throw Error('Rename conflicting assets: '+name);
       assets.set(name,path);
     }
+    const track=await stat(audio);
+    if(!track.isFile() || !track.size)throw Error('Empty or missing backing');
+    if(!part)continue;
     const xml=await readFile(part,'utf8');
     const firstPart=xml.match(/<part\b(?!-)[^>]*>([\s\S]*?)<\/part>/)?.[1];
     if(!firstPart?.includes('<chromatic>') || firstPart.match(/<measure\b/g)?.length!==chapter.bar_times.length-1)
       throw Error('Use a first part with explicit written-to-concert transpose and one measure per visit. Unfold repeats first.');
-    const track=await stat(audio);
-    if(!track.isFile() || !track.size)throw Error('Empty or missing backing');
   }
   const folder=personalLesson(id);
   await mkdir(new URL('../',folder),{recursive:true});

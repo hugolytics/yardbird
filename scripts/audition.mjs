@@ -31,11 +31,12 @@ try {
     assert.equal(new URL(page.url()).hash,'#/'+slide);
     const play=page.locator('.practice-play:visible').first();
     await play.click();
-    const time=()=>page.evaluate(()=>document.querySelector('audio[data-lesson-audio]')?.currentTime);
-    await page.waitForFunction(()=>[...document.querySelectorAll('audio[data-lesson-audio]')].some(a=>!a.paused && a.readyState>=2));
-    const at=await time();
-    await page.waitForTimeout(380);
-    assert.ok(await time()>at,'Transport did not advance on '+slide);
+    // With a decoded loop the media element stays paused. The transport
+    // slider follows both the audio-thread clock and normal streaming.
+    const seek='.spine-band input[type="range"]';
+    await page.locator('.spine-band .practice-play[aria-label="Pause playback"]').waitFor();
+    const at=await page.locator(seek).inputValue();
+    await page.waitForFunction(({seek,at})=>Math.abs(Number(document.querySelector(seek)?.value)-Number(at))>.08,{seek,at});
     const group=page.getByRole('group',{name:'Score and backing'});
     const modes=group.getByRole('button');
     const names=[];
@@ -44,7 +45,8 @@ try {
       if(await modes.nth(i).isDisabled()) continue;
       names.push(await modes.nth(i).innerText());
       await modes.nth(i).click();
-      await page.waitForTimeout(160);
+      await page.waitForTimeout(230);
+      assert.equal(await modes.nth(i).getAttribute('aria-pressed'),'true');
     }
     await play.click();
     await page.setViewportSize({width:390,height:844});
