@@ -5,6 +5,8 @@ description: Use when a musician or teacher wants a Yardbird lesson, song, solo,
 
 # Start from what the player wants to hear
 
+For a lesson, use [Plan a practice session](../plan-practice-session/SKILL.md) before arranging and [Coach a phrase](../coach-a-phrase/SKILL.md) before delivery. Ask briefly about missing musical choices, then test a playable exchange. A transcription alone leaves the lesson unfinished.
+
 Treat “I want to learn this solo” as an assignment to build the lesson. Use the instrument, level, target performance and available time already supplied. Recover missing context from the project. Ask only if a musical choice materially changes the assignment, a required source is missing, or access is needed. Never require the musician to prepare stems, copy chord grids, crop bars, write prompts for a generator or operate a terminal.
 
 ## Set up the studio

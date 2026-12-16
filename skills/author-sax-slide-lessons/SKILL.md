@@ -3,6 +3,8 @@ name: author-sax-slide-lessons
 description: Use when building or revising a Reveal.js sax practice lesson, including solo transcription, score follow, backing tracks and phrase exercises.
 ---
 
+For a lesson, use [Plan a practice session](../plan-practice-session/SKILL.md) before arranging and [Coach a phrase](../coach-a-phrase/SKILL.md) before delivery. Ask briefly about missing musical choices, then test a playable exchange. A transcription alone leaves the lesson unfinished.
+
 Read the live session, related songs and études, printed-chart checks and accepted recording notes. Keep the existing Notion pages intact. Work on the local lesson JSON and media. Use the existing blocks in the editor.
 
 Design presentation mode for a player holding a saxophone at an iPad. From any practice link, one tap starts the band. Give the player enough material for a few minutes on that screen. Write a first pass to learn the phrase, a second to vary one feature and a third to answer or play from memory. Put all the notes, chord symbols, key and cue on one screen. Make the ordinary path work with a single swipe between tasks. Keep key, tempo and guide changes optional and reachable with one hand. Exercise dropdowns interrupt that path.

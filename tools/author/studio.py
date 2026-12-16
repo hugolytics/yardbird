@@ -100,8 +100,13 @@ def transcribe(args, output):
 
 
 def main():
+    import sys
+    if sys.argv[1:2] == ["suno"]:
+        import band
+        return band.main(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("suno", help="Check direct account, prepare or submit a guide and review takes")
     sub.add_parser("find").add_argument("query")
     sub.add_parser("doctor")
     start = sub.add_parser("start", help="Save a private brief and download the selected YouTube take for local practice")
@@ -115,7 +120,7 @@ def main():
     source_choice = resume.add_mutually_exclusive_group()
     source_choice.add_argument("--fetch", action="store_true", help="Resume the selected practice download")
     source_choice.add_argument("--file", type=Path, help="Use a supplied recording")
-    for action in ("fetch", "take", "scan", "split", "transcribe", "analyze", "guide", "score", "audit"):
+    for action in ("fetch", "take", "scan", "split", "transcribe", "analyze", "guide", "score", "reconcile", "audit"):
         cmd = sub.add_parser(action)
         cmd.add_argument("id")
         cmd.add_argument("source")
@@ -192,6 +197,9 @@ def main():
         if not list(output.rglob("*.musicxml")):
             raise ValueError("No notation recognized. Inspect the page.")
         metadata["draft"] = True
+    elif action == "reconcile":
+        from compare import reconcile
+        reconcile(source, output)
     elif action == "audit":
         run("yardbird-audit", source, args.chart, "--out", output/"evidence.json")
     elif action not in ("fetch", "take"):

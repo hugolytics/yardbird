@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {validateProject} from '../src/model.mjs';
 import {personalLesson} from './personal-lesson.mjs';
 
-export function compose(id, spec) {
+function single(id, spec) {
   personalLesson(id); // Same ID rules as the existing lesson commands.
   const {title,instrument,tempoBpm:bpm,bar_times:grid,concert_chords:changes,
     beats=4,key,feel,exercises,reviewed}=spec;
@@ -30,28 +30,69 @@ export function compose(id, spec) {
   });
   const practice={file:band,label:spec.bandLabel||title,keyName:key,chords:changes.join(' | '),tempo:bpm,
     startWithGuide:false,cueWhilePaused:true,recordedScore:{score:musicXml,bandOffset:0,
-      straight:feel==='straight',barFollowOnly:true,end:grid.at(-1),
+      straight:feel==='straight',barFollowOnly:true,
+      ...(spec.role==='recording' ? {melodyFile:band} : {}),end:grid.at(-1),
       bars:measures.map(m=>[m.number,m.start,beats,false])}};
   return validateProject({revision:1,comments:[],lesson:{id,title,tune:title,instrument,bpm,beatUnit:4,
     trackDuration:spec.duration,musicXml,tracks:{backing:band,demonstration:band},
     slides,measures,spineBands:{practice}}});
 }
 
+// A topic is one horizontal stop. Its successive chapters can use independent
+// parts and time maps, even when two exercises use the same backing.
+export function compose(id,spec) {
+  if(!spec.chapters) return single(id,spec);
+  const keys=new Set(['contents']);
+  const topics=new Set(['contents']);
+  let last;
+  const bands={};
+  const slides=[];
+  let first;
+  for(const chapter of spec.chapters){
+    const {id:key,topic=key}=chapter;
+    if(!/^[a-zA-Z0-9_-]+$/.test(key||'') || keys.has(key) ||
+       !/^[a-zA-Z0-9_-]+$/.test(topic||'') || (topic!==last && topics.has(topic)))
+      throw Error('Use distinct chapter IDs and keep each topic together.');
+    keys.add(key);
+    topics.add(topic);
+    last=topic;
+    const {lesson}=single(id,{title:spec.title,instrument:spec.instrument,...chapter});
+    bands[key]=lesson.spineBands.practice;
+    slides.push(...lesson.slides.map(s=>({...s,chapter:key,topic})));
+    if(!first){
+      if(slides.length!==1 || spec.chapters[1]?.topic===topic || spec.chapters[1]?.id===topic)
+        throw Error('Start with a single opening in its own topic.');
+      first=lesson;
+      slides.push({id:'contents',chapter:'contents',kind:'contents',title:spec.title,blocks:[]});
+    }
+  }
+  if(!first || !spec.title || spec.chapters.length<2) throw Error('Supply a title, an opening and a study.');
+  return validateProject({revision:1,comments:[],lesson:{...first,title:spec.title,tune:spec.title,slides,spineBands:bands}});
+}
+
 async function make(id,file){
   const spec=JSON.parse(await readFile(file,'utf8'));
   const project=compose(id,spec);
-  const paths=[spec.score,spec.band].map(f=>resolve(dirname(file),f));
-  const xml=await readFile(paths[0],'utf8');
-  const firstPart=xml.match(/<part\b(?!-)[^>]*>([\s\S]*?)<\/part>/)?.[1];
-  if(!firstPart?.includes('<chromatic>') || firstPart.match(/<measure\b/g)?.length!==project.lesson.measures.length)
-    throw Error('Use a first part with explicit written-to-concert transpose and one measure per visit. Unfold repeats first.');
-  const track=await stat(paths[1]);
-  if(!track.isFile() || !track.size)throw Error('Empty or missing backing');
+  const assets=new Map();
+  for(const chapter of spec.chapters??[spec]){
+    const [part,audio]=[chapter.score,chapter.band].map(f=>resolve(dirname(file),f));
+    for(const path of [part,audio]){
+      const name=basename(path).toLowerCase();
+      if(assets.has(name) && assets.get(name)!==path) throw Error('Rename conflicting assets: '+name);
+      assets.set(name,path);
+    }
+    const xml=await readFile(part,'utf8');
+    const firstPart=xml.match(/<part\b(?!-)[^>]*>([\s\S]*?)<\/part>/)?.[1];
+    if(!firstPart?.includes('<chromatic>') || firstPart.match(/<measure\b/g)?.length!==chapter.bar_times.length-1)
+      throw Error('Use a first part with explicit written-to-concert transpose and one measure per visit. Unfold repeats first.');
+    const track=await stat(audio);
+    if(!track.isFile() || !track.size)throw Error('Empty or missing backing');
+  }
   const folder=personalLesson(id);
   await mkdir(new URL('../',folder),{recursive:true});
   await mkdir(folder);
   await mkdir(new URL('media/',folder));
-  for(const path of paths) await copyFile(path,new URL('media/'+basename(path),folder));
+  for(const path of assets.values()) await copyFile(path,new URL('media/'+basename(path),folder));
   await writeFile(new URL('lesson.json',folder),JSON.stringify(project,null,2)+'\n');
   await writeFile(new URL('index.html',folder),'<!doctype html><html lang="en" data-reader="true"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+id+' · Yardbird</title><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
   console.log('Open the new sequence with npm run demo -- '+id);

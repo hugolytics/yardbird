@@ -22,7 +22,8 @@
     "build:showcase": "node scripts/build-showcase.mjs",
     "setup": "node scripts/studio.mjs setup",
     "studio": "node scripts/studio.mjs",
-    "lesson:compose": "node scripts/compose.mjs"
+    "lesson:compose": "node scripts/compose.mjs",
+    "lesson:audition": "node scripts/audition.mjs"
   },
   "dependencies": {
     "@blocknote/core": "0.57.0",
@@ -43,6 +44,7 @@
     "tone": "15.1.22"
   },
   "devDependencies": {
+    "playwright-core": "^1.66.0",
     "vite": "8.3.8"
   },
   "license": "MIT"
