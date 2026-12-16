@@ -13,3 +13,4 @@ For development tasks, keep the player and GitHub Pages builds independent of th
 For each obstacle, read the matching teaching skill in `skills/<name>/SKILL.md` before writing that exercise. Apply the relevant technique, keep the teacher's notes separate and give the player one immediate cue.
 
 - **hear-chord-changes** for recognizing a change by ear, chord quality and cadence landings.
+- **trade-and-transform-phrases** for call and response, transforming a source lick and improvising independently.
