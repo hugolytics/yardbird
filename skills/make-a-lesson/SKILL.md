@@ -52,6 +52,10 @@ A listening teaser and contents can open the lesson. Teach the pulse, bass and s
 
 Give each rhythm study somewhere to go. Keep its accents on one pitch, restore the intervals from a timestamped solo fragment, move one entrance or release, then leave room for an answer. Label reductions and invented replies. Keep the original solo out of the reply.
 
+## When the player releases Loop
+
+For each scored backing, verify the [exercise and continuation separately](../checking-suno-backings/SKILL.md#verify-the-exercise-and-the-continuation) on the final file. Match the staff to the exact phrase. Follow [the release example and player test](../../docs/playing-beyond-the-loop.md) for each take. The band keeps playing. After the written phrase, replace the staff with the actual changes in the student’s key. Check any substitution and its return. Stop before the first unresolved bar. Keep an unverified continuation out of open practice.
+
 ## Check the player's downbeat
 
 Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).

@@ -20,7 +20,7 @@ A source solo belongs only with its matching transcription or an explicit listen
 
 For each new performance save a private JSON file following [the complete guide example](../../examples/author/backing.json). For a text-only handoff give the same concrete values compactly. Include both ordered charts, signed transposition, goal, slide IDs, pulse unit, feel, instrument roles, exclusions, duration and complete cycles, count-in, loop, model and reply bars, variation, checks and fallback. Identify what the band plays during the pupil’s silence.
 
-**REQUIRED SUB-SKILL:** Use checking-suno-backings for generated takes. Follow [generation and review](../../docs/agent-guide.md#backing-decisions). In a build, prepare the original concert guide, generate through the authorized direct account, audit the result, attach the checked recording and test playback. For a planning request stop at the brief. If unavailable, keep the brief pending with the specific blocker.
+**REQUIRED SUB-SKILL:** Use [checking-suno-backings](../checking-suno-backings/SKILL.md) for generated takes. Follow [generation and review](../../docs/agent-guide.md#backing-decisions). In a build, prepare the original concert guide, generate through the authorized direct account, audit the result, attach the checked recording and test playback. For a planning request stop at the brief. If unavailable, keep the brief pending with the specific blocker.
 
 ## Common mistakes
 
@@ -33,7 +33,12 @@ For each new performance save a private JSON file following [the complete guide 
 
 For a harmony or improvisation task, plan a sparse take first. Write the bass arrivals and give the comping instrument the third and seventh where they distinguish the chords. Plan a second performance with a short answer in a specified gap. Leave the student's reply bars empty of foreground melody on both. A different tempo can be useful but does not count as a different musical role. Keep percussion-only takes for rhythm or deliberate internal-hearing tests.
 
-Write out each beat in a split bar. For example, a descending chord on beats 1, 2, 3 and 4 followed by a whole bar of dominant is an eight-beat cell. Record the precise phrase start, the release point and the subsequent written changes for each take. If the band departs from the exercise after the loop, teach the actual continuation. See [the player contract](../../docs/playing-beyond-the-loop.md).
+Write out each beat in a split bar. For example, a descending chord on beats 1, 2, 3 and 4 followed by a whole bar of dominant is an eight-beat cell. Record the precise phrase start, the release point and the subsequent written changes for each take. Include two fields in the private handoff for each slide and take.
+
+- **Exercise** — which occurrence fits the staff, the entry bar, pickup, split changes, phrase end and space to answer.
+- **Loop off** — what the player should hear and see next, which substitutions are acceptable after the phrase and where playback must stop. Mark this pending until the exported performance is measured and heard.
+
+Before delivery, replace predictions with the observed written chart and boundaries. Use [the player contract](../../docs/playing-beyond-the-loop.md) to check both paths. A correct phrase alone never clears a full performance.
 
 ## Check the player's downbeat
 
