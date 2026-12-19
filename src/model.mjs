@@ -169,12 +169,34 @@ export function validateProject(project) {
   const chapterIds = chaptersFor(lesson.slides).map(chapter => chapter.key);
   requireValue(chapterIds.every(validId) && new Set(chapterIds).size === chapterIds.length,
     'Keep each chapter’s slides together.');
+  if (lesson.sleeve) {
+    const {image,title,subtitle,listen,paper,ink}=lesson.sleeve;
+    requireValue(localMedia(image) && /\.(webp|png|jpe?g)$/i.test(image) &&
+      [title,subtitle,listen].every(text=>typeof text==='string' && text.trim()) &&
+      [paper,ink].every(color=>/^#[\da-f]{6}$/i.test(color)), 'Check the cover image, copy and colors.');
+  }
   const slideIds = new Set();
   const blockIds = new Set();
   for (const slide of lesson.slides) {
     requireValue(validId(slide.id) && !slideIds.has(slide.id) &&
       typeof slide.title === 'string' && slide.title.trim() && DISPLAY_TYPES.includes(slide.kind),
     'Slides need unique IDs and titles.');
+    if (slide.sourceExcerpt) {
+      const {file,label,startAt,stopAt,cue}=slide.sourceExcerpt;
+      requireValue(localMedia(file) && /\.(mp3|m4a|wav|ogg|flac)$/i.test(file) &&
+        typeof label==='string' && label.trim() && (cue==null || typeof cue==='string') &&
+        Number.isFinite(startAt) && startAt>=0 &&
+        Number.isFinite(stopAt) && stopAt>startAt, 'Check the original recording and its listening range.');
+      // A reference can share a recording with a demonstrably lead-free passage,
+      // but never put the original phrase under a different written answer.
+      const band=slide.practiceAudio ?? lesson.spineBands?.[slide.practiceRoom ?? slide.chapter ?? slide.id];
+      if (band?.file===file) {
+        const {start,end}=slide.audioCue ?? band;
+        requireValue(Number.isFinite(start) && Number.isFinite(end) && end>start &&
+          slide.loopRange && (end<=startAt || start>=stopAt),
+          'Use a separate backing or loop a lead-free passage outside the original excerpt.');
+      }
+    }
     slideIds.add(slide.id);
     requireValue(Array.isArray(slide.blocks), 'Each slide needs a list of blocks.');
     walkBlocks(slide.blocks, block => {

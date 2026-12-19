@@ -13,7 +13,7 @@ const scaleIntervals={
 const shapes={bass:[0],'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],maj7:[0,4,7,11],m7:[0,3,7,10],
   '6':[0,4,7,9],m6:[0,3,7,9],sus4:[0,5,7],'ø7':[0,3,6,10],'m7♭5':[0,3,6,10],dim7:[0,3,6,9],
   '7♯11':[0,4,7,10,18], '13♯11':[0,4,7,10,18,21], maj9:[0,4,7,11,14], m9:[0,3,7,10,14], '9':[0,4,7,10,14],
-  '7♭9':[0,4,7,10,13]};
+  '7♭5':[0,4,6,10], '7♭9':[0,4,7,10,13]};
 const extraShapes = {
   '11':[[0,5,7,10,14],[0,3,4,6,8]], 'm11':[[0,3,7,10,14,17],[0,2,4,6,8,10]],
   '7♯5':[[0,4,8,10],[0,2,4,6]], '7♯9':[[0,4,7,10,15],[0,2,4,6,8]],
@@ -78,7 +78,7 @@ export function chordPractice(symbol) {
   }
   const scale=({'':'major', maj7:'major',maj9:'major','6':'major',m:'natural minor',m7:'Dorian',m9:'Dorian',m6:'Dorian',
     'dim7':'diminished seventh','7♯11':'Lydian dominant','13♯11':'Lydian dominant'})[suffix] ?? 'Mixolydian';
-  if (['7♭9','ø7','m7♭5','dim','7♯9','7♯5','7♯5♯9'].includes(suffix)) {
+  if (['7♭5','7♭9','ø7','m7♭5','dim','7♯9','7♯5','7♯5♯9'].includes(suffix)) {
     const chord=keyWarmup({tonic,scale:'major',changes:symbol}).chords[0];
     const pitches=chordPitches(root);
     return {written:tonic,concert:transposeChord(tonic,-9),scale:suffix+' arpeggio',scaleNotes:chord.notes,

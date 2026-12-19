@@ -19,7 +19,7 @@ import { scaleTitle } from './practice-ideas.mjs';
 import {LessonTour} from './LessonTour.jsx';
 import { Block } from './Blocks.jsx';
 import { LessonTrack, TakeComparison } from './LessonMedia.jsx';
-import { chaptersFor, presentationChapters, slideCoordinates } from './model.mjs';
+import { localMedia, chaptersFor, presentationChapters, slideCoordinates } from './model.mjs';
 
 const CoverScore=React.lazy(()=>import('./ScoreViewer.jsx'));
 
@@ -57,7 +57,8 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const cueAt=useRef(null);
   const currentSlide = column.slides[nav.vertical];
   const firstSlide=lesson.slides[0];
-  const cover=lessonCovers[lesson.id];
+  const cover=lesson.sleeve ? {...lesson.sleeve,image:localMedia(lesson.sleeve.image)} : lessonCovers[lesson.id];
+  const reference=currentSlide.sourceExcerpt;
   const [openedCover,setOpenedCover]=useState(null);
   const showingCover=presenting && cover && selectedId===firstSlide.id && openedCover!==firstSlide.id;
   function openCover() {
@@ -314,7 +315,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
                 <LessonCover cover={cover} open={openCover}/>
               </section>
             );
-            const openingArt=presenting && slide.id===firstSlide.id && cover;
+            const openingArt=presenting && slide.kind!=='practice' && slide.id===firstSlide.id && cover;
             const comparing = presenting && slide.compareTakes && !overview;
             const recordings = comparing ? slide.blocks.filter(b=>b.type==='track') : [];
             const idea = slide.blocks.find(block => block.type === 'idea')?.props;
@@ -389,6 +390,10 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
         </div>
         <div className="deck-tools">
           {presenting && <Fullscreen/>}
+          {presenting && reference && !showingCover &&
+            <MediaDialog key={currentSlide.id} label="Original">
+              <LessonTrack props={reference} active/>
+            </MediaDialog>}
           {presenting && <LessonTour autoStart={autoTour} footer={footer} hasDepth={hasDepth} showHelp={contents ? selectedId===contents.id : nav.horizontal===0 && nav.vertical===0}/>}
           {column.slides[nav.vertical].bandRoom && lesson.slides.some(s=>s.id===column.slides[nav.vertical].bandRoom) && <a className="quiet-button band-room-shortcut" href={'#/'+column.slides[nav.vertical].bandRoom}
             onClick={event=>jump(column.slides[nav.vertical].bandRoom,event)} aria-label="Suno band">Suno<span> band</span></a>}

@@ -106,7 +106,7 @@ export function LessonTrack({props, active}) {
     {(!active || !src) && <SongInfo name={label}/>}
     {cue && <p className="media-cue">{cue}</p>}
     {active && src && <div className="local-recording"><PracticePlay audioRef={audio} label={'Play '+label}
-      onStart={()=>{const a=audio.current;if(startAt>0 && (a.currentTime<startAt || (stopAt>startAt && a.currentTime>=stopAt)))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><PlaybackLine audioRef={audio} title={label}/><audio ref={audio} data-lesson-audio hidden preload="metadata" src={src}
+      onStart={()=>{const a=audio.current;if(startAt>=0 && (a.currentTime<startAt || (stopAt>startAt && (a.currentTime===0 || a.currentTime>=stopAt))))playExcerpt();else void a.play().catch(()=>setError('Tap Play to try again.'));}}/><PlaybackLine audioRef={audio} title={label}/><audio ref={audio} data-lesson-audio hidden preload="metadata" src={src}
       aria-label={label}
       onPlay={event => {
         interruptTransport();

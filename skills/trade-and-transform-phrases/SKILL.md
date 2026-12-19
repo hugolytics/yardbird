@@ -3,6 +3,8 @@ name: trade-and-transform-phrases
 description: Use when teaching call and response, trading twos or fours, developing a solo motif, or helping a musician who copies a lick exactly and freezes when the guide stops.
 ---
 
+For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
 # Let the reply belong to the player
 
 Keep one detail the pupil likes. It might be the gap before the last note. Give the player control over one other detail. A memorable answer can be shorter than the call.
