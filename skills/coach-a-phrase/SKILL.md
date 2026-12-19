@@ -3,6 +3,8 @@ name: coach-a-phrase
 description: Use when designing, reviewing or adapting a playable exercise, a teacher cue, a trade or a test of improvisation and recall.
 ---
 
+For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
 # Let the player answer
 
 Choose a real bar or audible detail. Give its source, written and sounding key, pulse and role. Mark quotations, uncertain notes and new studies separately. Before the lick, put the scale, the changes and their smallest audible connection under the fingers with a matching band.

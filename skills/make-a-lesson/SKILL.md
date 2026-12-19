@@ -3,6 +3,10 @@ name: make-a-lesson
 description: Use when a musician or teacher wants a Yardbird lesson, song, solo, étude, backing, scan, chart, style study or practice plan. Take an ordinary musical brief all the way to a tested playable link.
 ---
 
+For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
+Open with an illustrated cover and a brief musical invitation that distinguishes this lesson from the others. Name a gesture to listen for and what the player will invent. Keep the first recording one tap away and contents second. For Suno sharing read the saved scope in [Checking Suno backings](../checking-suno-backings/SKILL.md) before asking.
+
 # Start from what the player wants to hear
 
 Use [Plan a practice backing](../plan-practice-backing/SKILL.md) for each exercise, even if the player never mentions accompaniment. Include the decision in the teacher plan and save a spec for each missing band. Recheck it when the task changes.
@@ -40,4 +44,4 @@ Prefer a verified separate lead on the same backing. Otherwise pair the band wit
 
 Use [the playing and navigation conventions](../author-sax-slide-lessons/SKILL.md) adapted to this instrument. Start a full lesson with a short listening challenge and clickable contents. Introduce the key and changes before playing. Keep complete phrases together. Swipe across for topics and up for deeper variations on the same backing. Include timing, articulation and space as well as pitch. End with a pass from memory and a way to check it. Credit sources and separate transcriptions from adaptations.
 
-Compile a reviewed sequence or write the full lesson. Preview locally, inspect the notation, play each mix and a two-bar loop, navigate across a phrase boundary, and check a narrow screen. A passing schema cannot validate the music. Return a working link, a first playing cue and any remaining uncertainty. Preserve the private work. Publish only to an authorized destination. For a class, follow [the teacher guide](../../docs/teacher-guide.md) and check who has access before sharing.
+Compile a reviewed sequence or write the full lesson. Preview locally, inspect the notation, play each mix and a two-bar loop, navigate across a phrase boundary, and check a narrow screen. Run the [per-slide listening and practice check](../../docs/phrase-design.md#keep-the-listening-example-out-of-the-reply) on the final export, including all deeper variations. A passing schema cannot validate the music. Return a working link, a first playing cue and any remaining uncertainty. Preserve the private work. Publish only to an authorized destination. For a class, follow [the teacher guide](../../docs/teacher-guide.md) and check who has access before sharing.

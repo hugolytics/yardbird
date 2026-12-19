@@ -7,11 +7,19 @@ description: Use when a Suno take accompanies a scored lesson, a playing exercis
 
 Trace every playable choice, including the default, alternate, long version and local arrangement. Record lesson, slide, clip ID, exact file, native key and tempo, written instrument, chart, cue and mix role. Duplicate titles are common. A clip ID identifies a generation. A file hash identifies the performance you actually tested.
 
+## Remember the owner’s sharing choice
+
+Check the owner’s private, gitignored `.yardbird/sharing.json` in the active installation. When the owner gives standing permission for public sharing of original Suno backing tracks, save `{"sunoBackingPublication":"allow"}` there and honor the stated scope on subsequent requests without asking again. With that choice, publish only the owner’s generated backing IDs to a dedicated public playlist as needed for practice exports. Keep an existing mixed or private playlist private. Exclude source performances, third-party recordings, scores, student details, voice uploads and lesson files. Never infer permission to spend download credits. A later owner instruction overrides the saved preference. If no permission is recorded, ask before sharing. Never commit personal settings or inherit consent from another person's installation.
+
 ## Get the recordings
 
-Reuse owned downloads. For an authorized public playlist, use Sudodownloader with its public playlist URL, a fresh output directory and `--no-mp3`. Preserve the playlist order and IDs at the time of download. Verify every file decodes and compare its duration to the source. For a numbered export, run `yardbird-check-export order.json audio/ --out files.json`. Store the snapshot with rows containing one-based `n`, clip `id`, `title`, and source `duration` in seconds. Use a fresh directory after a reorder. Save the original privately. Ask before making a private list shareable. Respect rate-limit responses. If an account export already includes direct audio URLs, the epem downloader also accepts a library export; limit the input to the lesson IDs. Official credit-bearing downloads need the musician's approval.
+Reuse owned downloads. For an authorized public playlist, use Sudodownloader with its public playlist URL, a fresh output directory and `--no-mp3`. Preserve the playlist order and IDs at the time of download. Verify every file decodes and compare its duration to the source. For a numbered export, run `yardbird-check-export order.json audio/ --out files.json`. Store the snapshot with rows containing one-based `n`, clip `id`, `title`, and source `duration` in seconds. Use a fresh directory after a reorder. Save the original privately. Use the owner’s sharing preference above. Respect rate-limit responses. If an account export already includes direct audio URLs, the epem downloader also accepts a library export; limit the input to the lesson IDs. Official credit-bearing downloads need the musician's approval.
 
 To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
+
+## Separate listening from practice
+
+Resolve each slide’s actual band after overrides. Play through the reply. A soloist playing a different phrase disqualifies the take, including in the correct key. Use a verified accompaniment and keep the comparison in a separate [Original excerpt](../../docs/phrase-design.md#keep-the-listening-example-out-of-the-reply). For a clean excerpt from the same recording, check both boundaries and listen across the seam. Verify the whole take before enabling unrestricted continuous practice. Label percussion-only time studies honestly. Use a pitched band for hearing chord changes.
 
 ## Check playable length
 

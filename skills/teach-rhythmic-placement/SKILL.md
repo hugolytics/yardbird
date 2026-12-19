@@ -3,6 +3,8 @@ name: teach-rhythmic-placement
 description: Use when a musician rushes an offbeat, loses a cross-rhythm at a barline, swallows repeated notes, or needs a challenging groove, displacement or articulation exercise.
 ---
 
+For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
 # Find the first attack that moves
 
 Keep the band steady. Pick one arrival that must survive every variation. A good groove study lets a teacher locate the first lost subdivision and give the player a way back in.

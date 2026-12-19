@@ -3,6 +3,8 @@ name: plan-practice-session
 description: Use when brainstorming, planning or revising a music lesson, practice session, assignment or series for a musician, pupil or teacher, including requests that name only a tune or style.
 ---
 
+For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
 # Agree on what to play
 
 **Before arranging or generating**, read the request and previous feedback. Keep a [short private brief](../../docs/lesson-brief.md) in `.yardbird/requests/ID/`. Separate confirmed facts, assumptions and what the first attempt should reveal.

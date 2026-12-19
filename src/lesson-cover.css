@@ -21,3 +21,13 @@
   .present-deck .sleeve-type p {margin-top:.65em;font-size:clamp(16px,3.8cqw,30px);max-width:32ch;}
   .sleeve-type button {margin-top:2.5cqh;}
 }
+
+.present-deck .stage-slide .sleeve-type p {max-width:31ch;font-size:clamp(16px,min(2.15cqw,4.2cqh),32px);}
+@media (max-aspect-ratio: 1/1) {
+  .present-deck .stage-slide .sleeve-type p {font-size:clamp(15px,3.35cqw,27px);max-width:38ch;}
+}
+@media (max-height:520px) {
+  .sleeve-type {padding:3cqh 4cqw;}
+  .present-deck .stage-slide .sleeve-type h1 {font-size:clamp(23px,min(6cqw,12cqh),56px);}
+  .sleeve-type button,.present-deck .stage-slide .sleeve-type p {margin-top:2cqh;}
+}

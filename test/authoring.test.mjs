@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {compose} from '../scripts/compose.mjs';
-import {presentationChapters} from '../src/model.mjs';
+import {presentationChapters,validateProject} from '../src/model.mjs';
 
 const plan=JSON.parse(await readFile(new URL('../examples/author/sequence.json',import.meta.url)));
 test('compose builds an independent three-pass sequence over measured audio',()=>{
@@ -58,4 +58,39 @@ test('listening opener, looped warm-up and new reply on the same recorded take',
   assert.throws(()=>build({...opening,duration:5},first));
   assert.throws(()=>build(opening,first,{...reply,band:'other.mp3'}));
   assert.throws(()=>build(opening,first,{...reply,bar_times:plan.bar_times.map(t=>t*.99)}));
+});
+
+test('illustrated practice and separate source playback stay local and distinct',()=>{
+  const project=compose('turnaround',plan);
+  const {lesson}=project;
+  const slide=lesson.slides[0];
+  const sleeve=lesson.sleeve={image:'media/cover.webp',title:'Play the gaps',subtitle:'Answer the pickup.',
+    listen:'Hear the first bar',ink:'#000000',paper:'#f9dc80'};
+  const ref=slide.sourceExcerpt={file:'media/original.m4a',label:'Quartet',startAt:0,stopAt:5};
+  assert.doesNotThrow(()=>validateProject(project));
+  for (const invalid of [{file:'https://example.org/song.mp3'},{file:'media/../song.mp3'},
+    {startAt:-1},{stopAt:0},{stopAt:Infinity},{cue:{}}]){
+    slide.sourceExcerpt={...ref,...invalid};
+    assert.throws(()=>validateProject(project),/original recording/);
+  }
+  slide.sourceExcerpt=ref;
+  for (const invalid of [{image:'media/original.mp3'},{image:'../cover.webp'},{ink:'red'},{subtitle:''}]){
+    lesson.sleeve={...sleeve,...invalid};
+    assert.throws(()=>validateProject(project),/cover image/);
+  }
+  lesson.sleeve=sleeve;
+  ref.file=lesson.spineBands.practice.file;
+  slide.loopRange=true;
+  slide.audioCue={start:4,end:8};
+  assert.throws(()=>validateProject(project),/separate backing/);
+  slide.audioCue={start:5,end:8};
+  assert.doesNotThrow(()=>validateProject(project));
+  slide.loopRange=false;
+  assert.throws(()=>validateProject(project),/separate backing/);
+});
+
+test('the chord drill keeps the flattened fifth from the written turnaround',async()=>{
+  const {chordPractice}=await import('../src/key-warmup.mjs');
+  assert.deepEqual(chordPractice('A7b5').scaleNotes,['A','C♯','E♭','G']);
+  assert.deepEqual(chordPractice('D7♭5').scaleNotes,['D','F♯','A♭','C']);
 });

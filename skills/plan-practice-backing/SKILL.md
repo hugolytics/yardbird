@@ -14,6 +14,8 @@ At planning and after edits, decide what the musician needs to hear during each 
 | Only the written example changes | **reuse + guide**. Score a separate timed part. Keep the band running. |
 | Wrong harmony, meter, tempo, missing arrival, intrusive lead or no suitable band | **generate** the missing material. Keep useful existing passages. |
 
+A source solo belongs only with its matching transcription or an explicit listening comparison. When the pupil changes the lick, the rhythm or the reply, check the lead is gone. Supply an independent continuous band, or a verified lead-free section. Keep the source available separately. A common key or the same tune title cannot establish a match.
+
 ## Required output
 
 For each new performance save a private JSON file following [the complete guide example](../../examples/author/backing.json). For a text-only handoff give the same concrete values compactly. Include both ordered charts, signed transposition, goal, slide IDs, pulse unit, feel, instrument roles, exclusions, duration and complete cycles, count-in, loop, model and reply bars, variation, checks and fallback. Identify what the band plays during the pupil’s silence.
