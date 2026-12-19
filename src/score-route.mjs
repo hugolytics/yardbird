@@ -11,8 +11,14 @@ export function scoreRoute(slides,currentId,band,resolveBand) {
     const block=slide.blocks.find(b=>b.type==='scoreViewer' || b.type==='engravedExcerpt');
     if (!block) continue;
     const other=slide.id===currentId ? band : resolveBand(slide);
-    if (!other?.recordedScore || other.group!==band.group || other.file!==band.file ||
+    if (!other?.recordedScore || other.file!==band.file ||
         other.guide!==band.guide || other.recordedScore.score!==block.props.file) continue;
+    // Adjacent excerpts may have independent chapter IDs. Only bridge them
+    // when the recording, notation and complete playback map agree.
+    if(other.group!==band.group && (band.guide || !map ||
+        map.end!==other.recordedScore.end || map.bandOffset!==other.recordedScore.bandOffset ||
+        JSON.stringify(map.bars)!==JSON.stringify(other.recordedScore.bars) ||
+        JSON.stringify(map.backingTimes)!==JSON.stringify(other.recordedScore.backingTimes)))continue;
     map ??= other.recordedScore;
     if (map.score!==block.props.file) continue;
     const {from=1,to=Infinity}=block.props;
