@@ -56,7 +56,10 @@ export function mountClock(el,report){
     playing=false;
   }
   function position(){
-    if(!voice)return cursor;
+    // A replacement may still be decoding or preparing the selected bars.
+    // Report the requested position immediately so the range input's
+    // change event cannot seek back to the retiring source.
+    if(!voice || voice.generation!==token)return cursor;
     const seconds=Math.max(0,context.currentTime-voice.begins)+voice.offset;
     const bounds=voice.bounds;
     return bounds ? bounds.start+(seconds%voice.period)/voice.period*(bounds.end-bounds.start) :
@@ -110,7 +113,7 @@ export function mountClock(el,report){
     const begins=context.currentTime+.006;
     gain.gain.setValueAtTime(0,begins);
     gain.gain.linearRampToValueAtTime(1,begins+.003);
-    voice={source,guideFor,main,part,keys,gain,begins,offset,period:cycle.duration,bounds:range};
+    voice={generation:my,source,guideFor,main,part,keys,gain,begins,offset,period:cycle.duration,bounds:range};
     main.gain.value=guide && mode!=='Band' ? (mode==='Notes'?0:.55):1;
     if(keys)keys.gain.value=mode!=='Band'?.88:0;
     gains();

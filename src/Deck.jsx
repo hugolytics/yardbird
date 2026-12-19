@@ -1,3 +1,5 @@
+import {arrangeBand} from './band-form.mjs';
+import {BandChart} from './BandChart.jsx';
 import {ScoreDock} from './ScoreDock.jsx';
 import {studyBars} from './study.mjs';
 import {Fullscreen} from './Fullscreen.jsx';
@@ -89,16 +91,22 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
   const selectedTake = takes.find(take=>take.id===selection) ??
     (!localBand || (currentSlide.preferSuno && selection === undefined) ? defaultTake : null);
   const nativeTake=nativeTakeBand(selectedTake,currentSlide.takeBars);
-  const resolvedBand = nativeTake || localBand;
-  const choices = takes?.length ? [
+  const options=localBand?.recordedScore && !nativeTake ? lesson.spineBands?.[currentSlide.chapter]?.arrangements : undefined;
+  const arrangement=options?.find(t=>t.id===selection) ?? options?.[0];
+  const resolvedBand=React.useMemo(()=>arrangeBand(nativeTake || localBand,arrangement),
+    [nativeTake,localBand,arrangement]);
+  const choices = options || (takes?.length ? [
     ...(localBand ? [{id:null,label:'Score rehearsal'}] : []),
     ...takes.map(t=>({id:t.id,label:t.label || t.title}))
-  ] : [];
-  const choiceIndex = choices.findIndex(t=>t.id === (selectedTake?.id ?? null));
+  ] : []);
+  const choiceIndex = choices.findIndex(t=>t.id === (arrangement?.id ?? selectedTake?.id ?? null));
   function pickAccompaniment(id) {
     // Staff selections are in seconds of the old recording. A new performance
     // can keep the same bar numbers but has a different clock.
-    if (nativeTake && pickedLoop?.scope===loopScope && pickedLoop.first) {
+    if (arrangement && pickedLoop?.scope===loopScope) {
+      const next=arrangeBand(localBand,options.find(t=>t.id===id));
+      setPickedLoop(matchingLoop(resolvedBand.barTimes,next.barTimes,pickedLoop));
+    } else if (nativeTake && pickedLoop?.scope===loopScope && pickedLoop.first) {
       const next=nativeTakeBand(takes.find(t=>t.id===id),currentSlide.takeBars);
       setPickedLoop(matchingLoop(nativeTake.barTimes,next?.barTimes,pickedLoop));
     }
@@ -118,7 +126,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     const bars=studyBars(study,studyProps.part,0);
     return {bars,times:nativeTake.barTimes};
   },[mappedStudy,part,study,selectedId,selectedTake?.id,studyProps?.part]);
-  const activeBand=resolvedBand && chartBand({...resolvedBand,layer,loopRange:currentSlide.loopRange,
+  const activeBand=resolvedBand && chartBand({...resolvedBand,layer,loopRange:arrangement ? true : currentSlide.loopRange,
     allowSynthHorn:lesson.allowSynthHorn!==false,
     scoreOffset:mappedStudy ? part.start : 0,scoreCycle:mappedStudy ? study.chart.length : undefined,
     staffLoop:pickedLoop?.scope===loopScope ? pickedLoop : null,
@@ -126,7 +134,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     warmup,practiceKey);
   // A staff selection changes the playback window, not the written route.
   // Resolve sibling recordings only when the chapter or performance changes.
-  const source=!selectedTake && !overview && !showingCover && activeBand?.file===localBand?.file && localBand;
+  const source=!arrangement && !selectedTake && !overview && !showingCover && activeBand?.file===localBand?.file && localBand;
   const route=React.useMemo(()=>source &&
     scoreRoute(column.slides,selectedId,source,s=>spineBand(lesson,column,s,practiceKey,bandSetting)),
     [source,column,selectedId,lesson,practiceKey,bandSetting]);
@@ -363,6 +371,8 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
                     <React.Suspense fallback={<p>Opening score…</p>}><CoverScore active file={lesson.musicXml} label="Full alto score"/></React.Suspense>
                   </MediaDialog>}
                 </div></ScoreDock.Provider>
+                {active && band?.form && !overview && <BandChart key={band.file} audioRef={audioRef}
+                  form={band.form} start={band.start} end={band.end}/>}
               </section>
             );
   }

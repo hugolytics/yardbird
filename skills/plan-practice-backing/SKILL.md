@@ -28,3 +28,9 @@ For each new performance save a private JSON file following [the complete guide 
 - **Groove.** Keep pulse and accents stable. Fit the full displaced cycle across the seam.
 - **Trade.** Keep the lead out of the backing. Make separate worked, calls-only and band-only passes. Confirm the guide releases before the reply.
 - **Recall.** Reuse the same take with aids removed. A new performance adds a variable.
+
+## Plan two different amounts of space
+
+For a harmony or improvisation task, plan a sparse take first. Write the bass arrivals and give the comping instrument the third and seventh where they distinguish the chords. Plan a second performance with a short answer in a specified gap. Leave the student's reply bars empty of foreground melody on both. A different tempo can be useful but does not count as a different musical role. Keep percussion-only takes for rhythm or deliberate internal-hearing tests.
+
+Write out each beat in a split bar. For example, a descending chord on beats 1, 2, 3 and 4 followed by a whole bar of dominant is an eight-beat cell. Record the precise phrase start, the release point and the subsequent written changes for each take. If the band departs from the exercise after the loop, teach the actual continuation. See [the player contract](../../docs/playing-beyond-the-loop.md).

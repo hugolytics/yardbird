@@ -1,3 +1,4 @@
+import {validArrangement} from './band-form.mjs';
 import { performedBars } from './performed-form.mjs';
 import { harmonyNames, patterns } from './practice-ideas.mjs';
 export const maxPracticeBars = lesson => lesson.maxPracticeBars ?? 4;
@@ -155,6 +156,13 @@ export function validateProject(project) {
   }
   for (const spine of Object.values(lesson.spineBands ?? {})) {
     const map = spine.recordedScore;
+    if (spine.arrangements) {
+      const options=spine.arrangements;
+      requireValue(Array.isArray(options) && options.length>0 &&
+        new Set(options.map(a=>a?.id)).size===options.length &&
+        options.every(a=>validId(a?.id) && localMedia(a.file) && a.title && validArrangement(a,map)),
+        'Each band needs a complete written chord chart, its own measured downbeats and a matching phrase.');
+    }
     if (map?.backingTimes) {
       const t=map.backingTimes;
       requireValue(Array.isArray(t) && t.length===map.bars.length+1 &&
