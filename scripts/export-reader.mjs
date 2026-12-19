@@ -5,6 +5,7 @@ import {localMedia,presentationChapters,validateProject} from '../src/model.mjs'
 import {listeningSources} from '../src/listening-sources.mjs';
 import {lessonCatalog} from '../src/lesson-catalog.mjs';
 import {shifts,spineBand} from '../src/spine-band.mjs';
+import {checkDownbeats} from './downbeats.mjs';
 
 const single=process.argv[2]==='--montuno' ? 'montuno' : null;
 const out=resolve(single ? 'dist-montuno' : 'dist-reader');
@@ -22,6 +23,7 @@ await mkdir(resolve(out,'lessons'),{recursive:true});
 for(const id of lessons){
   const filename=id==='blue-bossa'?'project':id;
   const {lesson,revision}=validateProject(JSON.parse(await readFile('data/'+filename+'.json','utf8')));
+  await checkDownbeats(lesson,new URL('../public/',import.meta.url));
   delete lesson.sourcePages;
   delete lesson.sourceEtudeId;
   collect(lesson);

@@ -1,11 +1,11 @@
 // Run against a local demo in a temporary browser profile. No remote lesson media.
 import {chromium} from 'playwright-core';
 import {existsSync} from 'node:fs';
-import {personalLesson} from './personal-lesson.mjs';
+import {personalLesson,readLesson} from './personal-lesson.mjs';
 import assert from 'node:assert/strict';
 
 const [id,...slides]=process.argv.slice(2);
-personalLesson(id);
+await readLesson(personalLesson(id),{preview:true});
 assert(slides.length && slides.every(s=>/^[\w-]+$/.test(s)), 'Supply lesson ID and one or more engraved slide IDs.');
 const port=Number(process.env.YARDBIRD_PORT || 4194);
 const root='http://127.0.0.1:'+port;
