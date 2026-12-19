@@ -45,3 +45,13 @@ Prefer a verified separate lead on the same backing. Otherwise pair the band wit
 Use [the playing and navigation conventions](../author-sax-slide-lessons/SKILL.md) adapted to this instrument. Start a full lesson with a short listening challenge and clickable contents. Introduce the key and changes before playing. Keep complete phrases together. Swipe across for topics and up for deeper variations on the same backing. Include timing, articulation and space as well as pitch. End with a pass from memory and a way to check it. Credit sources and separate transcriptions from adaptations.
 
 Compile a reviewed sequence or write the full lesson. Preview locally, inspect the notation, play each mix and a two-bar loop, navigate across a phrase boundary, and check a narrow screen. Run the [per-slide listening and practice check](../../docs/phrase-design.md#keep-the-listening-example-out-of-the-reply) on the final export, including all deeper variations. A passing schema cannot validate the music. Return a working link, a first playing cue and any remaining uncertainty. Preserve the private work. Publish only to an authorized destination. For a class, follow [the teacher guide](../../docs/teacher-guide.md) and check who has access before sharing.
+
+## Put the changes under the fingers first
+
+A listening teaser and contents can open the lesson. Teach the pulse, bass and short answers before the difficult transcription. Preserve useful material when reordering it. Start **every spine with moving harmony**, and every new progression inside one, with a playable introduction on its own backing. Even two chords in the same key qualify. Show the written key, changes and exact duration of each chord. Explain one audible connection. Have the player play roots, then a common tone or moving third, then find the return by ear. Usually one slide is enough. An earlier key page or a link back to it cannot replace this step.
+
+Give each rhythm study somewhere to go. Keep its accents on one pitch, restore the intervals from a timestamped solo fragment, move one entrance or release, then leave room for an answer. Label reductions and invented replies. Keep the original solo out of the reply.
+
+## Check the player's downbeat
+
+Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).

@@ -69,3 +69,15 @@ Use one unbroken performance. If the harmony drifts, regenerate from the concert
 Probe the exported playback files and hosted durations after all lesson overrides. Check the first play on a fresh page, the remaining time from its cue, every alternate and the path after a swipe. Block an open backing shorter than a minute, any unknown duration and automatic short repeats. Review every backing below four minutes. Keep intentional demonstrations, original solo excerpts and optional matched rehearsal clips clearly labeled. Test that turning Loop off lets the same performance continue.
 
 On each pitched staff, provide a direct way to hear the written line. Try a recorded guide first and verify the notes. Otherwise use a damped sampled vibraphone or piano. Offer a combined mix only where the two clocks are aligned. If a practice arrangement changes the harmony, label the variant, show its actual chords and preserve the original score separately.
+
+## Put the changes under the fingers first
+
+A listening teaser and contents can open the lesson. Teach the pulse, bass and short answers before the difficult transcription. Preserve useful material when reordering it. Start **every spine with moving harmony**, and every new progression inside one, with a playable introduction on its own backing. Even two chords in the same key qualify. Show the written key, changes and exact duration of each chord. Explain one audible connection. Have the player play roots, then a common tone or moving third, then find the return by ear. Usually one slide is enough. An earlier key page or a link back to it cannot replace this step.
+
+Give each rhythm study somewhere to go. Keep its accents on one pitch, restore the intervals from a timestamped solo fragment, move one entrance or release, then leave room for an answer. Label reductions and invented replies. Keep the original solo out of the reply.
+
+## Check the player's downbeat
+
+Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).
+
+Use the same recording and score file for contiguous excerpts from a solo. Keep its complete bar map even on a short view. Let the player opt into excerpt loops. An automatic loop on each new excerpt forces a seek while the player is browsing ahead. Test swiping with Both running, then return to the playing bar and confirm the clock advanced.

@@ -28,3 +28,9 @@ Recover instrument, material, time, setting, support and constraints from contex
 - For each exercise use [Plan a practice backing](../plan-practice-backing/SKILL.md), even when accompaniment goes unmentioned. Record the decision, save missing band specs and recheck after edits.
 - Work backward from an independent performance. Budget practice and breaks. Include a named take’s complete part, pickup, repeats and handoff, then two or three distinct challenges. Use [Coach a phrase](../coach-a-phrase/SKILL.md). Give the pupil one cue and keep teacher notes off the stand.
 - Test with and without help. Separate software checks from student observations. Resume from the last attempt. Use [teacher demonstrations](../../docs/teaching-examples.md) and [recall trials](../../docs/teaching-evidence.md) to choose support.
+
+## Put the changes under the fingers first
+
+A listening teaser and contents can open the lesson. Teach the pulse, bass and short answers before the difficult transcription. Preserve useful material when reordering it. Start **every spine with moving harmony**, and every new progression inside one, with a playable introduction on its own backing. Even two chords in the same key qualify. Show the written key, changes and exact duration of each chord. Explain one audible connection. Have the player play roots, then a common tone or moving third, then find the return by ear. Usually one slide is enough. An earlier key page or a link back to it cannot replace this step.
+
+Give each rhythm study somewhere to go. Keep its accents on one pitch, restore the intervals from a timestamped solo fragment, move one entrance or release, then leave room for an answer. Label reductions and invented replies. Keep the original solo out of the reply.

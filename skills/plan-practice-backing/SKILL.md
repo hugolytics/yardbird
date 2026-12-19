@@ -34,3 +34,7 @@ For each new performance save a private JSON file following [the complete guide 
 For a harmony or improvisation task, plan a sparse take first. Write the bass arrivals and give the comping instrument the third and seventh where they distinguish the chords. Plan a second performance with a short answer in a specified gap. Leave the student's reply bars empty of foreground melody on both. A different tempo can be useful but does not count as a different musical role. Keep percussion-only takes for rhythm or deliberate internal-hearing tests.
 
 Write out each beat in a split bar. For example, a descending chord on beats 1, 2, 3 and 4 followed by a whole bar of dominant is an eight-beat cell. Record the precise phrase start, the release point and the subsequent written changes for each take. If the band departs from the exercise after the loop, teach the actual continuation. See [the player contract](../../docs/playing-beyond-the-loop.md).
+
+## Check the player's downbeat
+
+Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).

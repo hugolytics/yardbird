@@ -19,3 +19,7 @@ Write the score and the sound together. On a two-bar trade the model plays 1–2
 On screen use one short playing instruction and a way to hear success. Demonstrate, allow a try and correct one event. Leave room for a different answer. Give teacher notes an easy repair and a harder transfer. Avoid directing every beat. Never imply you heard a student unless you did.
 
 [Compare concrete rewrites](../../docs/teaching-lab.md) and [see the worked example](../../docs/teaching-examples.md).
+
+## Check the player's downbeat
+
+Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).
