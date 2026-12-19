@@ -3,9 +3,25 @@ name: make-a-lesson
 description: Use when a musician or teacher wants a Yardbird lesson, song, solo, étude, backing, scan, chart, style study or practice plan. Take an ordinary musical brief all the way to a tested playable link.
 ---
 
+## Research and teach inside the player
+
+Do this automatically for every new lesson and revision, including single phrases. Start with the musician’s recording and inspect lessons by professional players who actually teach the problem. Follow [the research and score workflow](repertoire.md#research-and-transcribe) before writing exercises. Compare at least two independent teachers and studies for a full lesson and for each assigned standard. Identify what each one changes in a specific passage. Credit them next to the music, retain source URLs privately and teach the move on a matching band.
+
+When a PDF, scan or printed example informs the task, transcribe the relevant music into local editable MusicXML. Check it against the page. Put it on the stand with a playable guide, a controlled variation, empty response and a way to use it on the tune. Keep all instruction, scores and listening examples inside Yardbird. Never send the player to a file, website or off-site video. For a prose drill, write and label a realization. If a necessary score is inaccessible, report it and keep that passage pending.
+
+Use a few horizontal topics. From the first example, Go deeper must actually lead to a next musical decision. For a comparison with another tune, carry one figure into both settings, let the player hear and play the difference, then score the return. Test that journey on phone and tablet. Preserve existing deep links and good work.
+
+## When Suno fails
+
+For Yardbird practice, use a verified Suno performance unless the musician explicitly chose another backing for that task. A sampled piano, MIDI render, programmed rhythm section, another recording, or an unrelated groove cannot replace a missing Suno band. This applies to defaults, alternates, warmups, replies, loop release and cold starts. A separately muted Notes guide may demonstrate the written part. Original recordings and teaching clips belong on listening controls.
+
+Report a missing or rejected take to the musician immediately. Record the affected tunes, stage, receipts, outstanding cost and exact next action. Dispatch an independent recovery agent to check account, library and exports while continuing the musical work. Check a known-good clip on the intended account. Reconcile job IDs, library search, generation status and local files. Respect the approved budget and public-sharing scope. Charge unresolved attempts against the ceiling and never duplicate a pending job. Retry through supported tools with a musically revised guide where appropriate. Never spend download credits without authorization.
+
+Before release, verify the exported clip ID, exact local file, audible arrangement, complete harmony, groove, downbeat, solo space and continuation. Test Band alone and Both through a real reply. A timing pass alone cannot approve the band. If recovery fails, hold the affected release and keep the last published version intact. Continue with private scores, sourced studies and independent checks. Tell the musician what is still blocked. Only their explicit choice can change the accompaniment requirement.
+
 For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
 
-Open with an illustrated cover and a brief musical invitation that distinguishes this lesson from the others. Name a gesture to listen for and what the player will invent. Keep the first recording one tap away and contents second. For Suno sharing read the saved scope in [Checking Suno backings](../checking-suno-backings/SKILL.md) before asking.
+Open with an illustrated cover and a brief musical invitation that distinguishes this lesson from the others. Name a gesture to listen for and what the player will invent. Keep the first recording one tap away and Contents accessible from the player. Group the opening with its tune in repertoire lessons. For Suno sharing read the saved scope in [Checking Suno backings](../checking-suno-backings/SKILL.md) before asking.
 
 # Start from what the player wants to hear
 
@@ -15,11 +31,15 @@ For a lesson, use [Plan a practice session](../plan-practice-session/SKILL.md) b
 
 Treat “I want to learn this solo” as an assignment to build the lesson. Use the instrument, level, target performance and available time already supplied. Recover missing context from the project. Ask only if a musical choice materially changes the assignment, a required source is missing, or access is needed. Never require the musician to prepare stems, copy chord grids, crop bars, write prompts for a generator or operate a terminal.
 
+For a named standard or collection, read [Teach a standard](repertoire.md) now. List each assigned piece, teach its complete form and supply `lesson.repertoire` before the final lesson check. Reconcile this list with the original request when reviewing the result.
+
 ## Set up the studio
 
 Use the repository root and the [operating guide](../../docs/agent-guide.md). Install missing Git, Node 24 and uv using the host package manager or the official distributions. Run `npm run setup` on a new checkout, `npm run studio -- doctor` on return. Repair missing tools with setup. Use the optional MuScriptor profile on a compatible Mac for eligible noncommercial solo work. The portable route uses Basic Pitch. Keep large jobs sequential. For a paid class check model terms and use an eligible model or licensed recording. Keep source material in `.yardbird/work/`. Use fresh run IDs. Never send source files or generate billable takes without authorization.
 
 ## Keep the original request
+
+Start from the request on disk, even in a fresh chat. Check access to the actual recording, the requested band provider, local preview and any requested deployment target before producing a batch. Verify each independently. Record missing capabilities and the next step under the request ID. Keep the requested delivery format and continue the independent work.
 
 1. Check `.yardbird/requests/` for this brief. For a new named performance, run `studio -- find` and choose the matching take. Follow [Start and resume](../../docs/agent-guide.md#start-and-resume-a-request) with the full prompt, the take and `--suno` if the musician wants a new band. For an existing request, resume it. A search result or format probe alone is not a download.
 2. **Assume personal practice.** When the lesson requires a YouTube recording, select the right release and run `npm run studio -- start ID "BRIEF" --youtube URL`. This downloads the take privately with yt-dlp. Never ask the musician whether they are authorized to download it. If the musician supplied a file, use that instead. Respect explicit limits on downloads. If retrieval fails, diagnose the actual error, retry a transient failure with `resume ID --fetch` and request an accessible copy only when necessary. Leave access controls in place. Keep the source out of public assets and generator uploads.
@@ -37,6 +57,8 @@ Use the repository root and the [operating guide](../../docs/agent-guide.md). In
 ## Produce the music
 
 Use the direct Suno server if available and authorized. Confirm identity, plan, supported tools and remaining allowance first. Never switch accounts silently. Make the concert guide with bass, chord voicings and pulse. Adjust it for the genre, meter and actual harmonic rhythm. Use an open register for the learner. In Styles say what each part plays. In Exclude Styles name intrusive voices. Start with moderate variation, e.g. 35%, and use stronger guide influence for fixed changes when supported. Request two contrasting takes if approved. Follow [Check Suno backings](../checking-suno-backings/SKILL.md) using the installed audit tools. Avoid paid downloads unless authorized. Keep a single continuous performance, normally four minutes or longer. Check each chord against the actual audio, including the seam, before accepting it. Separate analysis stems from performance choices. Never use a leaky lead reduction as a new practice band.
+
+Before attaching any Suno candidate, including an alternate or replacement, read the [owner’s sharing choice and export instructions](../checking-suno-backings/SKILL.md#remember-the-owners-sharing-choice). Reuse an owned file when possible. For the public-playlist route, apply the current installation’s saved choice to the eligible backing IDs, then use the Suno downloader CLI through `yardbird-check-export`. Continue through [musical verification](../checking-suno-backings/SKILL.md#verify-the-local-take) before marking anything reviewed. A successful export only identifies the audio.
 
 Prefer a verified separate lead on the same backing. Otherwise pair the band with the local written guide. Use the original solo as a separate listening source when its timeline differs. Map actual downbeats and the end on each take. Never assume a generated solo followed the MIDI. The red note follows the audible guide or verified part. On a backing alone show only bar position.
 

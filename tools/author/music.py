@@ -1,4 +1,5 @@
 """Convert reviewed musical decisions into interchange files without assuming a jazz form."""
+import hashlib
 import json
 import math
 import xml.etree.ElementTree as ET
@@ -112,7 +113,8 @@ def guide(source, output):
     song.write(str(output/"concert.mid"))
     write(output/"suno.json",dict(styles=spec["bandBrief"], exclude=spec.get("exclude","lead solo, vocals"),
                                 variationPercent=spec.get("variationPercent",35), variety=spec.get("variety",1), bpm=bpm, cycles=cycles, chords=chart,
-                                targetSeconds=cycles*len(chart)*4*beat, status="guide only"))
+                                targetSeconds=cycles*len(chart)*4*beat, status="guide only",
+                                originalBackingSha256=hashlib.sha256((output/"concert.mid").read_bytes()).hexdigest()))
 
 
 def score(source, output):

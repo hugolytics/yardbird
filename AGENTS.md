@@ -1,5 +1,11 @@
 # Yardbird
 
+Practice audio follows [When Suno fails](skills/plan-practice-backing/SKILL.md#when-suno-fails). Report failures immediately, dispatch independent recovery and hold the release until the requested band passes. Never replace a Suno band with a sampled backing or another recording without explicit approval.
+
+Automatically [research professional teachers and transcribe relevant printed music](skills/make-a-lesson/repertoire.md#research-and-transcribe). Keep source addresses in private notes. Supply credited in-player notation, recorded examples, variations, matched bands and a return from every comparison.
+
+For each assigned standard, follow [Teach a standard](skills/make-a-lesson/repertoire.md). Declare every tune in `lesson.repertoire`. Audit its full form, source, scored study, invention and delayed recall against the brief and the delivered player.
+
 For a lesson, use [Plan a practice session](skills/plan-practice-session/SKILL.md) before arranging and [Coach a phrase](skills/coach-a-phrase/SKILL.md) before delivery. Ask briefly about missing musical choices, then test a playable exchange. A transcription alone leaves the lesson unfinished.
 
 For requests to learn, practice, teach, transcribe, scan music or make a backing, follow [Make a lesson](skills/make-a-lesson/SKILL.md) before asking for technical input. The musician gives a goal. You own setup, source selection, arrangement, checking and preview. Use the same entry point for a pupil assignment.

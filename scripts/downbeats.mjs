@@ -1,4 +1,6 @@
+import {verifyPracticeSources} from './practice-sources.mjs';
 // Authoring only. Never import the audio environment into the browser bundle.
+import {checkRepertoire,writtenToConcert} from './repertoire.mjs';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -29,14 +31,6 @@ function concert(bars,shift) {
   }).join(' ')));
 }
 
-function interval(lesson,band,take) {
-  const given=take.writtenToConcert ?? band.writtenToConcert ?? lesson.writtenToConcert;
-  if(Number.isInteger(given))return given;
-  if(/\balto\b|\bbaritone sax/i.test(lesson.instrument))return -9;
-  if(/\btenor sax|\bsoprano sax|\bB(?:♭|b|-flat)\s*(?:trumpet|clarinet)/i.test(lesson.instrument))return -2;
-  if(/\bflute|\bconcert|\bpiano|\bguitar/i.test(lesson.instrument))return 0;
-}
-
 export function downbeatPlan(lesson) {
   const jobs=new Map(), pending=new Set(), unmapped=new Set();
   function add(band,take,owner) {
@@ -62,7 +56,7 @@ export function downbeatPlan(lesson) {
     let shift=0;
     if(!chart && take.changes){
       chart=take.changes;
-      shift=interval(lesson,band,take);
+      shift=writtenToConcert(lesson,band,take);
     }
     if(!chart && typeof take.chords==='string' && take.chords.trim()){
       const text=take.chords.trim();
@@ -110,6 +104,8 @@ export function downbeatPlan(lesson) {
 }
 
 export async function checkDownbeats(lesson,folder,{preview=false}={}) {
+  await verifyPracticeSources(lesson,folder,{preview});
+  await checkRepertoire(lesson,folder,{preview});
   const {jobs,pending}=downbeatPlan(lesson);
   const review=reason=>console.warn('Downbeat review needed · '+reason);
   for(const reason of pending)review(reason);

@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {practiceFiles,verifyPracticeSources} from '../scripts/practice-sources.mjs';
+const a='media/band.m4a',b='media/piano.m4a';
+const lesson={id:'test',slides:[{id:'one',kind:'listen'},{id:'two',kind:'practice'}],
+  spineBands:{one:{file:'media/solo.m4a'},two:{file:a,guide:'media/notes.mp3'}}};
+test('Practice audit includes swaps, warmups and takes, excludes listening and separate note guides',()=>{
+  const q=structuredClone(lesson);
+  q.spineBands.two.arrangements=[{file:b}];
+  q.slides[1].warmupAudio={file:'media/warm.mp3'};
+  q.slides[1].extraTakes=[{file:'media/swap.mp3'}];
+  assert.deepEqual([...practiceFiles(q)],[a,b,'media/warm.mp3','media/swap.mp3']);
+});
+test('A matching clip and receipt pass. No relabelling or changing a file to slip in a render',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'band-proof-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  const store=pathToFileURL(dir+'/.yardbird/'), folder=pathToFileURL(dir+'/my-lessons/test/');
+  await mkdir(new URL('work/run/audio/',store),{recursive:true});
+  await mkdir(new URL('media/',folder),{recursive:true});
+  const check=()=>verifyPracticeSources(lesson,folder,{store});
+  const put=entry=>writeFile(new URL('practice-policy.json',store),JSON.stringify({lessons:{test:{[a]:entry}}}));
+  const hash=createHash('sha256').update('take').digest('hex');
+  const id='12345678-1234-1234-1234-123456789abc';
+  await writeFile(new URL(a,folder),'take');
+  await mkdir(new URL('personal-library/',store));
+  await writeFile(new URL('personal-library/release.md',store),'private');
+  await assert.rejects(check,/Missing private/);
+  await put(null);
+  await assert.rejects(check,/Unverified/);
+  await put({sha256:hash,label:'Suno'});
+  await assert.rejects(check,/Missing Suno/);
+  await put({sha256:hash,clipId:id,sourceSha256:hash,export:'work/run/files.json',evidence:'work/run/report.json'});
+  await writeFile(new URL('work/run/files.json',store),JSON.stringify([{id,file:'one.m4a',sha256:hash}]));
+  await writeFile(new URL('work/run/audio/one.m4a',store),'take');
+  await writeFile(new URL('work/run/report.json',store),'{}');
+  await assert.rejects(check,/Audit must cover/);
+  await writeFile(new URL('work/run/report.json',store),JSON.stringify({sha256:hash,bars:[{bar:1}]}));
+  await check();
+  await writeFile(new URL(a,folder),'sample');
+  await assert.rejects(check,/changed file/);
+});

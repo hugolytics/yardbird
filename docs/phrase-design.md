@@ -1,5 +1,7 @@
 # How to turn a recording into a playable phrase
 
+[Research and transcribe](../skills/make-a-lesson/repertoire.md#research-and-transcribe) before composing. Put the credited music in the player. Give the player one audible decision at a time, an empty reply and a return to the original setting. Compare the printed source and the actual rendered bars, including rests and ties.
+
 Start with something a player would steal. Ask them to sing the pickup and the silence that follows it. Can they recognize the phrase on a single pitch? Can they play just the two target notes and still hear the change? These are two different tests.
 
 ## Listen, read, then invent

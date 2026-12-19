@@ -3,7 +3,19 @@ name: plan-practice-session
 description: Use when brainstorming, planning or revising a music lesson, practice session, assignment or series for a musician, pupil or teacher, including requests that name only a tune or style.
 ---
 
+## When Suno fails
+
+For Yardbird practice, use a verified Suno performance unless the musician explicitly chose another backing for that task. A sampled piano, MIDI render, programmed rhythm section, another recording, or an unrelated groove cannot replace a missing Suno band. This applies to defaults, alternates, warmups, replies, loop release and cold starts. A separately muted Notes guide may demonstrate the written part. Original recordings and teaching clips belong on listening controls.
+
+Report a missing or rejected take to the musician immediately. Record the affected tunes, stage, receipts, outstanding cost and exact next action. Dispatch an independent recovery agent to check account, library and exports while continuing the musical work. Check a known-good clip on the intended account. Reconcile job IDs, library search, generation status and local files. Respect the approved budget and public-sharing scope. Charge unresolved attempts against the ceiling and never duplicate a pending job. Retry through supported tools with a musically revised guide where appropriate. Never spend download credits without authorization.
+
+Before release, verify the exported clip ID, exact local file, audible arrangement, complete harmony, groove, downbeat, solo space and continuation. Test Band alone and Both through a real reply. A timing pass alone cannot approve the band. If recovery fails, hold the affected release and keep the last published version intact. Continue with private scores, sourced studies and independent checks. Tell the musician what is still blocked. Only their explicit choice can change the accompaniment requirement.
+
 For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
+
+Before planning, [research and transcribe](../make-a-lesson/repertoire.md#research-and-transcribe). Plan each teacher’s passage, printed bars, matching band, variation, answer and return to the tune. Verify the player can do every task without leaving the app.
+
+For each assigned tune, use [Teach a standard](../make-a-lesson/repertoire.md). Plan the complete route and the musical decision at its hardest join before selecting practice fragments. Assign a scored étude, variation, open reply, chorus and a delayed return to that same task.
 
 # Agree on what to play
 

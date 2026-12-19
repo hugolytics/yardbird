@@ -3,6 +3,14 @@ name: checking-suno-backings
 description: Use when a Suno take accompanies a scored lesson, a playing exercise sounds out of key, a generated horn needs syncing, a backing or mix needs replacing, or the changes differ after releasing a loop.
 ---
 
+## When Suno fails
+
+For Yardbird practice, use a verified Suno performance unless the musician explicitly chose another backing for that task. A sampled piano, MIDI render, programmed rhythm section, another recording, or an unrelated groove cannot replace a missing Suno band. This applies to defaults, alternates, warmups, replies, loop release and cold starts. A separately muted Notes guide may demonstrate the written part. Original recordings and teaching clips belong on listening controls.
+
+Report a missing or rejected take to the musician immediately. Record the affected tunes, stage, receipts, outstanding cost and exact next action. Dispatch an independent recovery agent to check account, library and exports while continuing the musical work. Check a known-good clip on the intended account. Reconcile job IDs, library search, generation status and local files. Respect the approved budget and public-sharing scope. Charge unresolved attempts against the ceiling and never duplicate a pending job. Retry through supported tools with a musically revised guide where appropriate. Never spend download credits without authorization.
+
+Before release, verify the exported clip ID, exact local file, audible arrangement, complete harmony, groove, downbeat, solo space and continuation. Test Band alone and Both through a real reply. A timing pass alone cannot approve the band. If recovery fails, hold the affected release and keep the last published version intact. Continue with private scores, sourced studies and independent checks. Tell the musician what is still blocked. Only their explicit choice can change the accompaniment requirement.
+
 ## Start at the player's slide
 
 Trace every playable choice, including the default, alternate, long version and local arrangement. Record lesson, slide, clip ID, exact file, native key and tempo, written instrument, chart, cue and mix role. Duplicate titles are common. A clip ID identifies a generation. A file hash identifies the performance you actually tested.
@@ -16,6 +24,27 @@ Check the owner’s private, gitignored `.yardbird/sharing.json` in the active i
 Reuse owned downloads. For an authorized public playlist, use Sudodownloader with its public playlist URL, a fresh output directory and `--no-mp3`. Preserve the playlist order and IDs at the time of download. Verify every file decodes and compare its duration to the source. For a numbered export, run `yardbird-check-export order.json audio/ --out files.json`. Store the snapshot with rows containing one-based `n`, clip `id`, `title`, and source `duration` in seconds. Use a fresh directory after a reorder. Save the original privately. Use the owner’s sharing preference above. Respect rate-limit responses. If an account export already includes direct audio URLs, the epem downloader also accepts a library export; limit the input to the lesson IDs. Official credit-bearing downloads need the musician's approval.
 
 To fetch and verify in one command, pass `--playlist URL --downloader /path/to/suno_dl.py --downloader-python /path/to/its/venv/bin/python` to `yardbird-check-export` with an empty output directory.
+
+## Recover an incomplete pair
+
+Start every new generation with its own guide folder. Reconcile the current account and original guide with its generation receipt before reuse. Never carry `exportClipIds` over from a previous pair. For a missing sibling, verify the completed track in the same account, record the missing ID and status, and select only confirmed complete IDs belonging to that receipt. Retain the job and cost record. Do not retry an unresolved generation. Verify the saved export hashes before reuse.
+
+Test every selectable take, including hidden alternates. A clean default can coexist with a sampled fallback. For a static vamp where short windows tie, compare bass attacks at all beat offsets, independent pulse evidence, the entrance after the intro and the first change and return. Save the ambiguous verdict and independent evidence. For an edited arrangement, state the source cuts, remeasure the exported file, test every seam and keep the original performance distinct.
+
+## Private practice receipts
+
+In a personal library with a practice policy, run `npm run lesson:check -- ID` against the real `my-lessons/ID/` folder. Register only verified files in the private `.yardbird/practice-policy.json` under `lessons[ID][mediaPath]`. Include the delivery `sha256`, exact Suno `clipId`, original `sourceSha256`, relative `export` path to the verified files.json and `evidence` path to a measured report with that delivery hash and bars. Paths start inside .yardbird. Describe each cut or transcode in `edit`. Remeasure the delivered file. Never add a new file to the legacy list. Only a specific instruction from the musician can supply a file exception. Record that instruction and its file hash separately under `ownerExceptions[ID][mediaPath]`. A label, a passing preview or a good click alignment cannot clear a backing.
+
+## Verify the local take
+
+The public-playlist CLI needs a publicly readable playlist and playable entries. Check the anonymous listing against the approved IDs and order before fetching. Do not assume a separate profile post is needed for each song. Never broaden visibility to repair a failed export. Prefer an existing authorized local copy or library export when available. `yardbird-check-export` checks the numbered files against the snapshot, decodes them and records hashes. It does not check the music.
+
+For each exact playback file, use fresh run IDs and save the findings against its hash in the private request.
+
+1. Run `npm run studio -- analyze RUN AUDIO`. Check the tempo candidate, meter, subdivision, pickup, bar one and drift against the percussion and bass. Infer the sounding tonic and mode from the pitches, bass and cadences by section. Check the written transposition. A provider key label or a global tempo estimate cannot certify a modulation or a downbeat.
+2. Measure the boundaries, then [check the changes](#check-the-changes) locally, including split bars. Preserve altered tones. If the parser lacks a chord quality, verify that sound separately and mark it unresolved until heard.
+3. Check melodic activity and the response spaces. For a scored lead, a disputed line or suspected bleed, use the [split and transcription workflow](../../docs/agent-guide.md#source-and-transcription). Compare the relevant stems, stereo channels and candidate notes against the audible part at speed and slowed down. Check attacks, duration, releases, silence and pitch against the written notes. A band-only take needs open space for the player, with no requirement to reproduce the student's melody.
+4. Link each slide to the measured passage and [listen in the player](#check-the-players-downbeat). Save measured findings and listening results separately. Repeat on the delivery file after a trim, transcode, edit or take swap. Leave unresolved uses pending.
 
 ## Separate listening from practice
 

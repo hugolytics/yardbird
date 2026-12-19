@@ -39,13 +39,15 @@ function single(id, spec) {
       bars:measures.map(m=>[m.number,m.start,beats,false])}};
   return validateProject({revision:1,comments:[],lesson:{id,title,tune:title,instrument,bpm,beatUnit:4,
     trackDuration:spec.duration,musicXml,tracks:{backing:band,demonstration:band},
-    slides,measures,spineBands:{practice}}});
+    ...('repertoire' in spec ? {repertoire:spec.repertoire} : {}),slides,measures,spineBands:{practice}}});
 }
 
 // A topic is one horizontal stop. Its successive chapters can use independent
 // parts and time maps, even when two exercises use the same backing.
 export function compose(id,spec) {
   if(!spec.chapters) return single(id,spec);
+  const contents={id:'contents',chapter:'contents',kind:'contents',title:spec.title,blocks:[]};
+  const grouped='repertoire' in spec;
   const keys=new Set(['contents']);
   const topics=new Set(['contents']);
   let last;
@@ -84,14 +86,16 @@ export function compose(id,spec) {
       bands[key]=practice;
       slides.push(...lesson.slides.map(s=>({...s,chapter:key,topic,practiceRoom:room,scoreOnSameGrid:lesson.musicXml})));
     }
-    if(keys.size===2){
+    if(!grouped && keys.size===2){
       if(slides.length!==1 || spec.chapters[1]?.topic===topic || spec.chapters[1]?.id===topic)
         throw Error('Start with a single opening in its own topic.');
-      slides.push({id:'contents',chapter:'contents',kind:'contents',title:spec.title,blocks:[]});
+      slides.push(contents);
     }
   }
+  if(grouped)slides.push(contents);
   if(!first || !spec.title || spec.chapters.length<2) throw Error('Supply a title, an opening and a study.');
-  return validateProject({revision:1,comments:[],lesson:{...first,title:spec.title,tune:spec.title,slides,spineBands:bands}});
+  return validateProject({revision:1,comments:[],lesson:{...first,title:spec.title,tune:spec.title,
+    ...('repertoire' in spec ? {repertoire:spec.repertoire} : {}),slides,spineBands:bands}});
 }
 
 async function make(id,file){

@@ -7,6 +7,8 @@ description: Use when a teacher or musician asks whether a cue helped, whether a
 
 Keep the original musical task. Repeating a melody, improvising a reply and playing a whole form require different evidence. Pick one audible detail and decide what would count as success.
 
+On a standard, preserve a [scored route](../make-a-lesson/repertoire.md) for the independent chorus and the delayed test. Offer the exact earlier part in one tap after the attempt. Name the bar and audible target to compare, then give a repair and a fresh start point.
+
 ## Compare words fairly
 
 First check whether the two cues ask for the same thing. “Make it swing” concerns feel. “Leave beat four free” concerns silence. Treat those as different goals. For a wording test, write **two cues for one goal**. For example, “Release before four” and “Let the drummer have four alone.” Check silence on four and the next entrance. Judge swing separately.

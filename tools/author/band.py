@@ -1,4 +1,4 @@
-"""Direct Suno via the user's Codex host. No cookies, provider secrets or audio exports."""
+"""Direct Suno via the user's Codex host. Use the local sharing policy for original backing exports."""
 import argparse
 from contextlib import contextmanager
 import hashlib
@@ -180,6 +180,8 @@ def main(argv):
     gen.add_argument("--handle")
     gen.add_argument("--plan")
     gen.add_argument("--submit",action="store_true")
+    export = sub.add_parser("export",help="Export original practice bands using the saved sharing choice")
+    export.add_argument("folders", type=Path, nargs="+")
     check = sub.add_parser("review")
     check.add_argument("folder",type=Path)
     check.add_argument("clip")
@@ -197,3 +199,13 @@ def main(argv):
             create(call,user,args,args.folder,midi,request)
         elif args.action == "review":
             review(call,args.folder,args.clip)
+            from backing_export import settings, eligible, publish
+            config = settings(user["handle"])
+            if config and config.get("autoExportOriginalBackings") is True:
+                spec = json.loads((args.folder / "suno.json").read_text())
+                if spec.get("originalBackingSha256") and args.clip in eligible(args.folder,user["handle"],prepare)[1]:
+                    print(publish(call,args.folder,user["handle"],prepare))
+        elif args.action == "export":
+            from backing_export import publish
+            for folder in args.folders:
+                print(publish(call,folder,user["handle"],prepare))

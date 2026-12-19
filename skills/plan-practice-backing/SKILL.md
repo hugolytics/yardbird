@@ -3,6 +3,14 @@ name: plan-practice-backing
 description: Use when planning, creating or revising a musical exercise, warm-up, ear test, solo, groove, trade or recall test that may require accompaniment, even if the musician never asks for a backing track.
 ---
 
+## When Suno fails
+
+For Yardbird practice, use a verified Suno performance unless the musician explicitly chose another backing for that task. A sampled piano, MIDI render, programmed rhythm section, another recording, or an unrelated groove cannot replace a missing Suno band. This applies to defaults, alternates, warmups, replies, loop release and cold starts. A separately muted Notes guide may demonstrate the written part. Original recordings and teaching clips belong on listening controls.
+
+Report a missing or rejected take to the musician immediately. Record the affected tunes, stage, receipts, outstanding cost and exact next action. Dispatch an independent recovery agent to check account, library and exports while continuing the musical work. Check a known-good clip on the intended account. Reconcile job IDs, library search, generation status and local files. Respect the approved budget and public-sharing scope. Charge unresolved attempts against the ceiling and never duplicate a pending job. Retry through supported tools with a musically revised guide where appropriate. Never spend download credits without authorization.
+
+Before release, verify the exported clip ID, exact local file, audible arrangement, complete harmony, groove, downbeat, solo space and continuation. Test Band alone and Both through a real reply. A timing pass alone cannot approve the band. If recovery fails, hold the affected release and keep the last published version intact. Continue with private scores, sourced studies and independent checks. Tell the musician what is still blocked. Only their explicit choice can change the accompaniment requirement.
+
 # Match the band to the task
 
 At planning and after edits, decide what the musician needs to hear during each turn. Output one **backing decision per exercise**, grouped by shared take. Keep production details off the slide.
@@ -15,6 +23,8 @@ At planning and after edits, decide what the musician needs to hear during each 
 | Wrong harmony, meter, tempo, missing arrival, intrusive lead or no suitable band | **generate** the missing material. Keep useful existing passages. |
 
 A source solo belongs only with its matching transcription or an explicit listening comparison. When the pupil changes the lick, the rhythm or the reply, check the lead is gone. Supply an independent continuous band, or a verified lead-free section. Keep the source available separately. A common key or the same tune title cannot establish a match.
+
+For a standard, compare the proposed band with the [independently verified full form](../make-a-lesson/repertoire.md), including bridge, split changes, ending and return. Label substitute changes as a separate transfer after the player has learned the requested tune.
 
 ## Required output
 

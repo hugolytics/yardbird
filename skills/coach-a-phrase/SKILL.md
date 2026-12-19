@@ -5,6 +5,8 @@ description: Use when designing, reviewing or adapting a playable exercise, a te
 
 For new or revised music, follow [phrase design](../../docs/phrase-design.md). Research two relevant études alongside the recording for a full lesson. Compare the chord targets, beat subdivisions, accents and exact releases. Make the timing audible in the written example and in the guide, including short gaps inside beats. Even scale runs alone do not teach phrasing. Give a contrasting pass with one changed detail and an audible test.
 
+For each standard, complete the [musical audit](../make-a-lesson/repertoire.md#final-musical-audit) on the delivered lesson. Test whether the player can hear and explain a change, see two different ways through it, invent a third under a real restriction and recover at the return.
+
 # Let the player answer
 
 Choose a real bar or audible detail. Give its source, written and sounding key, pulse and role. Mark quotations, uncertain notes and new studies separately. Before the lick, put the scale, the changes and their smallest audible connection under the fingers with a matching band.
