@@ -68,6 +68,28 @@ def pulse_scores(offsets, bars, pulse):
     return np.mean([np.interp(b+offsets, tick, attack, left=0, right=0) for b in beats], axis=0)
 
 
+def counted_start(bars, pulse):
+    # A two-bar "one, three | one, two, three, (four)" stick count can
+    # anchor a walking line that hits the root on two instead of one.
+    # Require quiet gaps, a separate entrance and a continuous fixed clock.
+    beat = np.median(np.diff(bars))/4
+    if bars[0] < 8*beat or np.max(np.abs(bars-bars[0]-np.arange(len(bars))*4*beat)) > .10*beat:
+        return None
+    t, attack = pulse
+    def peak(at):
+        return np.maximum.reduce([np.interp(at+delta*beat, t, attack, left=0, right=0)
+                                  for delta in (-.16, -.08, 0, .08, .16)])
+    ticks = bars[0]+beat*np.array([-8,-6,-4,-3,-2,0])
+    gaps = bars[0]+beat*np.r_[-7,-5,np.arange(-7.5,0,1)]
+    if (peak(ticks).min() < .72 or peak(gaps).max() > .25
+            or np.max(attack[t < ticks[0]-.4*beat], initial=0) > .25):
+        return None
+    strength = peak(bars[:-1,None]+beat*np.arange(4))
+    if strength.mean(axis=1).min() < .45 or strength.mean() < .70:
+        return None
+    return dict(first_tick=round(float(ticks[0]),3), mean_attack=round(float(strength.mean()),3))
+
+
 def inspect(grid, chart, features, pulse, intro_seconds=40):
     bars = np.asarray(grid, dtype=float)
     if (not chart or len(bars) < 5 or not np.isfinite(bars).all() or bars[0] < 0
@@ -107,6 +129,7 @@ def inspect(grid, chart, features, pulse, intro_seconds=40):
     rhythm = np.array([pulse_scores(offsets,bars[i:i+2],pulse)
                        for i in range(len(bars)-1)])
     indices = np.array([e[0] for e in events])
+    count_in = counted_start(bars, pulse)
     def section(a, b):
         take = scores[(indices >= a) & (indices < b)]
         available = np.isfinite(take).sum(axis=0)
@@ -118,7 +141,13 @@ def inspect(grid, chart, features, pulse, intro_seconds=40):
         margin = ranked[zero]-ranked[runner]
         phase_margin = ranked[zero]-max(ranked[1:zero].max(),ranked[zero+1:-1].max())
         roots = {e[3] for e in events if a <= e[0] < b}
-        if available[zero] < len(take) or margin < -.035:
+        if available[zero] < len(take):
+            decision = "mismatch"
+        elif len(roots) == 1 and count_in:
+            # A repeated accent cannot establish a different bar number.
+            # Preserve the competing offsets for review. Never auto-pass.
+            decision = "ambiguous"
+        elif margin < -.035:
             decision = "mismatch"
         elif len(roots) < 2 or margin < .025 or quality[zero] < .32:
             decision = "ambiguous"
@@ -176,7 +205,7 @@ def inspect(grid, chart, features, pulse, intro_seconds=40):
                 scanned_to=round(float(limit),3), beat_seconds=round(float(beat),5),
                 opening_candidates=[dict(start=round(float(starts[k]),3),score=round(float(rank[k]),4))
                                     for k in sorted(peaks,key=rank.__getitem__,reverse=True)[:5]],
-                whole=whole, windows=windows)
+                whole=whole, windows=windows, count_in=count_in)
 
 
 def check(path, spec):

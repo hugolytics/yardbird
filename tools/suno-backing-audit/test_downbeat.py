@@ -71,6 +71,23 @@ class DownbeatTest(unittest.TestCase):
         result = inspect(np.arange(17)*2.,["C"],*self.recording(0,drone=True))
         self.assertEqual(result["decision"],"ambiguous")
 
+    def test_counted_pedal_on_two_requires_review(self):
+        ticks = np.arange(0., 40., .01)
+        attacks = np.zeros_like(ticks)
+        for t in [1, 2, 3, 3.5, 4, *np.arange(5, 37, .5)]:
+            attacks[abs(ticks-t)<.04] = 1
+        low = np.zeros((12, len(ticks)))
+        low[0, ((ticks-5)%2 > .5) & ((ticks-5)%2 < .9)] = 1
+        features = (ticks, [low, np.zeros_like(low)], 40)
+        bars = np.arange(17)*2. + 5
+        result = inspect(bars, ["C"], features, (ticks, attacks))
+        self.assertIsNotNone(result["count_in"])
+        self.assertEqual(result["decision"], "ambiguous")
+        for guess in [bars-.5, bars+1, bars+np.r_[np.zeros(8), np.ones(9)*.5]]:
+            self.assertIsNone(inspect(guess, ["C"], features, (ticks, attacks))["count_in"])
+        attacks[ticks<4.5] = 0
+        self.assertEqual(inspect(bars, ["C"], features, (ticks, attacks))["decision"], "mismatch")
+
     def test_silence_never_passes(self):
         t = np.arange(0.,35.,.01)
         result = inspect(np.arange(17)*2.,self.chart,(t,[np.zeros((12,len(t)))]*2,35),
