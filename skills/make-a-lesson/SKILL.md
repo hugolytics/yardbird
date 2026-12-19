@@ -58,4 +58,6 @@ For each scored backing, verify the [exercise and continuation separately](../ch
 
 ## Check the player's downbeat
 
+Run `npm run lesson:check -- ID` for every lesson and revision before delivery, including a custom private import. The [automatic downbeat check](../../tools/suno-backing-audit/README.md#automatic-lesson-checks) reads the actual practice files. Inspect the private report, resolve mismatches and review flagged bars. Supply missing maps yourself. Never wait for the player to request the check.
+
 Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).

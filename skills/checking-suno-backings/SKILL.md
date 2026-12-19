@@ -73,4 +73,8 @@ When reports disagree, inspect the recording before spending another credit or r
 
 ## Check the player's downbeat
 
+Run `npm run lesson:check -- ID` for every new or revised lesson without waiting for a reminder. Review the [automatic reports](../../tools/suno-backing-audit/README.md#automatic-lesson-checks) for the actual default, alternate and long maps. Keep unmeasured uses pending. Recheck after edits, including a replacement with the same filename.
+
+For a 4/4 practice band, [challenge the proposed bar map](../../tools/suno-backing-audit/README.md#check-where-one-falls) on the final audio before listening. Save the report alongside the take. Check possible intro lengths, displaced beats, isolated bar errors, identical repeats and ambiguous bridge boundaries. Resolve flags with the sound and chart before shifting any cue. Keep this evidence separate from listening notes.
+
 Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).

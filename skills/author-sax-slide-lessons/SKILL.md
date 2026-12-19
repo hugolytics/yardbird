@@ -78,6 +78,8 @@ Give each rhythm study somewhere to go. Keep its accents on one pitch, restore t
 
 ## Check the player's downbeat
 
+Always run `npm run lesson:check -- ID` on the saved lesson and after each take swap. Inspect the [automatic downbeat reports](../../tools/suno-backing-audit/README.md#automatic-lesson-checks) for every arrangement. Verify the printed entrance against `first` and the playback cue, including a pickup. Resolve any untested or flagged bars before delivery.
+
 Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).
 
 Use the same recording and score file for contiguous excerpts from a solo. Keep its complete bar map even on a short view. Let the player opt into excerpt loops. An automatic loop on each new excerpt forces a seek while the player is browsing ahead. Test swiping with Both running, then return to the playing bar and confirm the clock advanced.

@@ -4,6 +4,7 @@ import {basename,dirname,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {validateProject} from '../src/model.mjs';
 import {personalLesson} from './personal-lesson.mjs';
+import {checkDownbeats} from './downbeats.mjs';
 
 function single(id, spec) {
   personalLesson(id); // Same ID rules as the existing lesson commands.
@@ -120,6 +121,7 @@ async function make(id,file){
   for(const path of assets.values()) await copyFile(path,new URL('media/'+basename(path),folder));
   await writeFile(new URL('lesson.json',folder),JSON.stringify(project,null,2)+'\n');
   await writeFile(new URL('index.html',folder),'<!doctype html><html lang="en" data-reader="true"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+id+' · Yardbird</title><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>');
+  await checkDownbeats(project.lesson,folder,{preview:true});
   console.log('Open the new sequence with npm run demo -- '+id);
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href)
