@@ -1,0 +1,23 @@
+.stage-slide:has(.band-chart) > .slide-content { visibility:hidden; }
+.reveal .stage-slide .band-chart {
+  position:absolute; inset:0 clamp(12px,3vw,54px); display:flex; flex-direction:column; justify-content:center;
+  gap:clamp(8px,2vh,20px); color:var(--ink); background:var(--paper); text-align:left;
+}
+.band-chart > div { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.band-chart button {
+  min-height:44px; padding:8px 12px; color:inherit; background:var(--paper);
+  border:1px solid var(--line); border-radius:8px; font:inherit;
+}
+.band-chart > button { align-self:flex-start; }
+.band-chart > div button {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-evenly;
+  font-size:clamp(17px,2.4vw,36px); font-weight:650; min-height:clamp(60px,14vh,130px);
+}
+.band-chart button[aria-current] { border-color:var(--forest); background:var(--soft); }
+.band-chart button small { width:100%; text-align:left; color:var(--muted); font-size:14px; }
+.band-chart .sounding { background:var(--forest); color:var(--paper); border-radius:5px; padding:2px 6px; }
+@media (max-width:620px) {
+  .band-chart > div { grid-template-columns:repeat(2,1fr); }
+  .band-chart > div button { min-height:52px; padding:4px; }
+}
+.band-chart > strong { font-size:clamp(17px,2.2vw,28px); }

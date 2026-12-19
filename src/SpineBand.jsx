@@ -165,6 +165,18 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
     return ()=>{playAt.current=null;cueAt.current=null;};
   });
   useEffect(()=>setLoop(Boolean(band.loopRange)),[band.loopRange,band.start,band.end]);
+  useEffect(()=>{
+    if(!band.form || looping)return;
+    const a=audioRef.current;
+    const finish=()=>{
+      if(a.currentTime>=band.form.times.at(-1) && !a.paused){
+        a.pause();
+        a.currentTime=band.start;
+      }
+    };
+    a.addEventListener('timeupdate',finish);
+    return ()=>a.removeEventListener('timeupdate',finish);
+  },[band.form,looping,band.start]);
   function startHere(){playAt.current(start);}
   function resumeRange(){
     const a=audioRef.current;
@@ -195,7 +207,7 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
         <Repeat2 size={21}/><span>{selection ? range : 'Loop'}</span>
       </button>}
       <PlaybackLine audioRef={audioRef} title={solo ? 'Written part' : !guide && band.backingTitle || (band.recordings ? band.label.split(' · ')[0] : band.label)} detail={detail} compactDetail={compactDetail} position={solo ? undefined : band.timeline && trade && locate(band,clock) ? (locate(band,clock).n<4?'Listen':'Your turn')+' · '+(locate(band,clock).n+1) : positionLabel(band,clock)}
-        windowStart={looping || (band.guideTimes && mix!=='Band') ? start:0} windowEnd={looping ? end : (band.guideTimes && mix!=='Band') ? band.timeline?.at(-1) ?? end : undefined}/>
+        windowStart={looping || (band.guideTimes && mix!=='Band') ? start:band.form?.times[0] ?? 0} windowEnd={looping ? end : band.form?.times.at(-1) ?? (band.guideTimes && mix!=='Band' ? band.timeline?.at(-1) ?? end : undefined)}/>
       <audio ref={bindAudio} data-looping={looping} data-sounds-score={Boolean((guide && band.guide && (band.recordedScore || band.kind==='workshop' || band.kind==='chorus')) || band.recordedScore?.melodyFile===selectedFile)} data-score-mix={guide ? "sax" : "backing"} hidden loop={Boolean(band.repeatBacking) && !looping} data-lesson-audio preload="metadata" aria-label={band.label}
         onLoadedMetadata={()=>{const a=audioRef.current;const p=pending.current;if(!p)return;pending.current=null;if(solo)return;a.currentTime=Math.max(0,Math.min(p.at,a.duration));a.playbackRate=rate;if(p.play)void play();}}
 
