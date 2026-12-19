@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {arrangeBand,formPosition,validArrangement} from '../src/band-form.mjs';
 import {matchingLoop,matchingTime} from '../src/band-position.mjs';
@@ -78,4 +79,23 @@ test('a queued cue keeps playing until the edge and cancels on pause or manual s
     delete globalThis.requestAnimationFrame;
     delete globalThis.cancelAnimationFrame;
   }
+});
+
+test('the published example maps the written loop, changed bass, split and return',async()=>{
+  const doc=await readFile(new URL('../docs/playing-beyond-the-loop.md',import.meta.url),'utf8');
+  const example=JSON.parse(doc.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.ok(validArrangement(example,recordedScore));
+  const cue=arrangeBand({recordedScore},example);
+  const chordAt=time=>{
+    const pos=formPosition(example,time);
+    return pos && example.changes[pos.index].split(/\s+/)[pos.slot];
+  };
+  assert.deepEqual(cue.barTimes,[2.01,4.03,6.01]);
+  assert.equal(chordAt(cue.start),'C7');
+  assert.equal(chordAt(cue.end-.001),'Bm6');
+  assert.equal(chordAt(cue.end),'C♯°7');
+  assert.equal(chordAt(10.999),'C♯ø7');
+  assert.equal(chordAt(11),'F♯7');
+  assert.equal(chordAt(14.1),'C7');
+  assert.equal(chordAt(example.times.at(-1)),null);
 });

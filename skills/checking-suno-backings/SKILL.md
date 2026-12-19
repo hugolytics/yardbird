@@ -1,6 +1,6 @@
 ---
 name: checking-suno-backings
-description: Use when a Suno take accompanies a scored lesson, a playing exercise sounds out of key, a generated horn needs syncing, or a backing or mix needs replacing.
+description: Use when a Suno take accompanies a scored lesson, a playing exercise sounds out of key, a generated horn needs syncing, a backing or mix needs replacing, or the changes differ after releasing a loop.
 ---
 
 ## Start at the player's slide
@@ -42,19 +42,33 @@ Give one playable cue, one audible target and an optional harder pass. Example: 
 
 ## Continuous accompaniment
 
-Use one unbroken performance. If the harmony drifts, regenerate from the concert chart. Prefer four minutes or longer. When only part matches, a continuous passage of two or more minutes is useful. Keep complete cycles at the native pitch, tempo and meter. Note the source, start and stop times, strongest chord evidence and any uncertain extensions. Never assemble unrelated bars, paste choruses together or re-time a different meter to manufacture a match.
+Use one unbroken performance. If the exercise fails to match, find a verified passage or regenerate from the concert chart. If the band changes after the exercise, [map the release](../../docs/playing-beyond-the-loop.md) in the player’s written key through the last verified boundary. Keep the exercise staff intact. Prefer four minutes or longer. When only part matches, a continuous passage of two or more minutes is useful. Keep complete cycles at the native pitch, tempo and meter. Note the source, start and stop times, strongest chord evidence and any uncertain extensions. Never assemble unrelated bars, paste choruses together or re-time a different meter to manufacture a match.
 
-Probe the exported playback files and hosted durations after all lesson overrides. Check the first play on a fresh page, the remaining time from its cue, every alternate and the path after a swipe. Block an open backing shorter than a minute, any unknown duration and automatic short repeats. Review every backing below four minutes. Keep intentional demonstrations, original solo excerpts and optional matched rehearsal clips clearly labeled. Test that turning Loop off lets the same performance continue.
+Probe the exported playback files and hosted durations after all lesson overrides. Check the first play on a fresh page, the remaining time from its cue, every alternate and the path after a swipe. Block open practice below 120 continuous verified seconds, with unknown duration or with forced short repeats. Only accept 120–239 seconds as a labeled, documented exception from a longer performance. Keep intentional demonstrations, original solo excerpts and optional matched rehearsal clips clearly labeled. Test that turning Loop off lets the same performance continue.
 
 On each pitched staff, provide a direct way to hear the written line. Try a recorded guide first and verify the notes. Otherwise use a damped sampled vibraphone or piano. Offer a combined mix only where the two clocks are aligned. If a practice arrangement changes the harmony, label the variant, show its actual chords and preserve the original score separately.
 
 See [direct generation and review](../../docs/agent-guide.md#direct-generation). A correct bass root does not settle chord quality. Compare the third and seventh in the accompaniment, especially where the root holds. Verify the return after the bridge and compare later cycles for drift. Give alternate changes their own map. Do not silently use a major third under a minor exercise.
 
+## Verify the exercise and the continuation
+
+Use the exact file the player serves. Save the hash, measured beat grid and observed concert changes privately alongside the requested chart. Audit **every reachable change** through the end, including split bars, repeats and returns. Redo the check after a take swap, trim or transcode. Keep two decisions per slide and take.
+
+| Decision | Required evidence |
+| --- | --- |
+| **Exercise** | Measured entry and exit, pickup, printed bar visits, written chords and durations, open replies, Band and Both listening results. Verify the actual occurrence, including a drill that starts on the held chord. |
+| **Loop off** | First changed bar and return, full observed chart transposed for the player, last safe boundary and uninterrupted time from this cue. Record what still needs checking. |
+
+When reports disagree, inspect the recording before spending another credit or rejecting a useful band.
+
+- **Bass or quality.** Inspect the attack and sustain separately. Compare the fundamental and its harmonics with the third, seventh and other defining tones. A fifth later in the bar can mask the opening root. F♯ and G♭ sound alike, but E under G–B♭–D♭ changes E♭7 to E°7. Distinguish a passing note from a repeated substitution. Verify altered or unsupported symbols separately by ear and pitch.
+- **Possible solo.** Check the start, middle, end and each reply. Compare the times, durations and pitches of high notes with chord attacks. Listen for an independent line continuing through the answer. A bright chord stab alone does not establish a competing solo. Leave disputed passages pending until resolved.
+
 ## Check the reply and the release
 
 1. Ask for the actual bass attacks, third and seventh, and their timestamps before showing the expected changes. Compare against the concert guide. Cross-check bar counts against meter and tempo. A dominant shell can omit its fifth. Check for an unintended raised bass under it.
 2. Run the local note and beat checks on each exported performance. Review high-register activity across the file, including the middle and end. Inspect flagged runs and listen through the student's reply bars. A busy piano ostinato and a competing solo can score similarly. A title, key label, automated listening answer or quiet intro alone never clears a take.
-3. Save a separate downbeat map and written chord chart for each variation. Play through the seam, switch bands mid-bar, release into the next eight bars and return. Stop at the last verified boundary. When only a phrase matches, keep the full recording and offer that intentional loop. Open it into a longer chart only after verifying the continuation. See [playing beyond the loop](../../docs/playing-beyond-the-loop.md).
+3. Save a separate downbeat map and written chord chart for each variation. Play through the seam, switch bands mid-bar, release into the next eight bars and return. Stop at the last verified boundary. When only a phrase matches, keep the full recording and offer that intentional loop. Open it into a longer chart only after verifying the continuation. Follow [the release test](../../docs/playing-beyond-the-loop.md#test-the-release-in-the-player). Turn Loop off mid-bar without restarting. At the end of the phrase, the guide and note highlights stop and the chart follows the actual written changes. Check the first departure and later return. Never tile the exercise chart across the recording or skip across an unresolved gap.
 4. Reject a foreground solo through the replies. Regenerate with a sparser arrangement, move the bass into a clearer octave or supply a more precise guide. Keep variation nonzero. Record which settings actually reached the provider. Audio influence needs an audio guide. Never report a MIDI request as audio-conditioned.
 
 ## Check the player's downbeat
