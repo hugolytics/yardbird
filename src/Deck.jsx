@@ -1,3 +1,4 @@
+import {playerKey} from './continuity.mjs';
 import {arrangeBand} from './band-form.mjs';
 import {BandChart} from './BandChart.jsx';
 import {ScoreDock} from './ScoreDock.jsx';
@@ -151,7 +152,15 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
     arriving.current=id;
     selectionCallback.current(id);
   }
-  const band=route ? {...activeBand,
+  const band=activeBand?.form ? {...activeBand,
+    canReturnAt:()=>true,
+    returnToScore:()=>{
+      const a=audioRef.current;
+      if (!a) return;
+      if (a.currentTime<activeBand.start || a.currentTime>=activeBand.end) a.currentTime=activeBand.start;
+      a.dispatchEvent(new Event('yardbird-score-return'));
+    }
+  } : route ? {...activeBand,
     cueWhilePaused:onScoreSlide ? false : activeBand.cueWhilePaused,
     followScore:bar=>showScore(route.next(bar)),
     canReturnAt:(seconds,backing)=>Boolean(route.at(seconds,backing)),
@@ -386,7 +395,7 @@ export function Deck({libraryHref,lesson, selectedId, selectSlide, mode, selecte
         </div>
       </div>
       {!showingCover && band && <div className="practice-dock">
-        <SpinePlayer score={score} onSolo={setSolo} soloLoop={soloLoop} clearSoloLoop={()=>setSoloLoop(null)} key={nativeTake ? takeGroup : band.group} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/>
+        <SpinePlayer score={score} onSolo={setSolo} soloLoop={soloLoop} clearSoloLoop={()=>setSoloLoop(null)} key={playerKey(band,nativeTake ? takeGroup : undefined)} band={band} cueAt={cueAt} takes={choices} takeIndex={choiceIndex} onTake={pickAccompaniment} audioRef={audioRef} playAt={playAt} setRecording={recording=>{setBandSetting({group:band.group,recording});}} setKey={setPracticeKey} setTempo={tempo=>setBandSetting({group:band.group,tempo,speed:band.kind==='workshop'?tempo/band.tempos[0]:undefined})}/>
       </div>}
       {!showingCover && sharedTrack && <aside key={sharedTrack.id} className="chapter-track" aria-label="Backing for this chapter">
         {sharedTrack.props.cue && <p>{sharedTrack.props.cue}</p>}

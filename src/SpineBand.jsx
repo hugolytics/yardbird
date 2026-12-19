@@ -1,3 +1,4 @@
+import {cueWhilePlaying,needsCue,queueCue} from './continuity.mjs';
 import {mountClock} from './loop-clock.mjs';
 import {preloadPiano,chooseVoice,voice} from './piano.mjs';
 import {locate} from './follow.mjs';
@@ -73,6 +74,11 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
   },[audioRef]);
   const pending=useRef(null);
   const previous=useRef(null);
+  const queued=useRef(null);
+  function cancelCue() {
+    queued.current?.();
+    queued.current=null;
+  }
 
   const mixMap=band.recordedScore ?? band.mixMap;
   const start=solo ? selection?.start ?? 0 : scoreToRecording(mixMap,selection?.start ?? band.start,!guide) ?? 0;
@@ -82,6 +88,7 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
   useLayoutEffect(()=>{if(selection)setLoop(false);},[selection]);
   const selectedFile=guide && band.guide ? band.guide : band.file;
   const src=localMedia(selectedFile);
+  useLayoutEffect(()=>cancelCue,[src,band.group,band.recordedScore?.score,start,end,looping,solo]);
   useLayoutEffect(()=>{
     const a=audioRef.current;
     const old=previous.current;
@@ -97,16 +104,17 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
         if (source!=null) at=scoreToRecording(mixMap,source*ratio,!guide) ?? start;
       }
       const switchingVamp=Boolean(old?.staffLoop?.vamp)!==Boolean(band.staffLoop?.vamp);
-      if (!sameBacking && old && !switchingVamp) {
+      if (!sameBacking && old && !switchingVamp && (old.group===band.group || band.kind!=='recording' || takes?.some(t=>t.id===old.group))) {
         at=matchingTime(old.barTimes,band.barTimes,pending.current?.at ?? a.currentTime) ?? at;
       }
       pending.current={at:switchingVamp?start:at,play:(switchingVamp && Boolean(band.staffLoop)) || (pending.current?.play ?? Boolean(old && !a.paused))};
       a.src=src; a.load();
       setError('');
     }
+    if(!a.paused && !pending.current && needsCue(old,band,a.currentTime)) a.currentTime=start;
     a.playbackRate=rate;
     previous.current={...band,selectedFile,mixMap,guideActive:guide};
-  },[src,rate,band.tempo]);
+  },[src,rate,band.tempo,band.start,band.end,band.recordedScore?.score]);
   useEffect(()=>{
     const a=audioRef.current;
     if (band.cueWhilePaused && a.paused && !pending.current && a.readyState>=1) a.currentTime=start;
@@ -127,7 +135,11 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
   useLayoutEffect(()=>{
     onSolo(solo);
     const a=audioRef.current;
-    if(!guide && !activeLayer && mix!=='Band') {setMix('Band');return;}
+    if(!guide && !activeLayer && mix!=='Band') {
+      // A new staff registers after engraving. Preserve Both while it loads.
+      if(mix!=='Both' || !band.recordedScore || band.recordedScore.melodyFile) setMix('Band');
+      return;
+    }
     a.dataset.keys=mix;
     if(activeLayer)void a.mix(rendered).catch(()=>{
       if(audioRef.current===a){setError('Could not open the written part.');setMix('Band');}
@@ -152,15 +164,22 @@ export function SpinePlayer({band,score,onSolo,soloLoop,clearSoloLoop,audioRef,s
   const play=()=>audioRef.current.play().catch(e=>{if(e.name!=='AbortError')setError(e.message || 'Tap Play in the audio controls to start.');});
   useLayoutEffect(()=>{
     playAt.current=at=>{
+      cancelCue();
       if (!solo && pending.current) pending.current={at,play:true};
       if (audioRef.current.readyState>=1) audioRef.current.currentTime=at;
       void play();
     };
     cueAt.current=at=>{
       const a=audioRef.current;
-      a.pause();
-      if (!solo && pending.current) pending.current={at,play:false};
-      if (a.readyState>=1) a.currentTime=at;
+      cancelCue();
+      if(!pending.current && !a.paused && !solo && !band.guide && Number.isFinite(at)){
+        const map=band.recordedScore;
+        const times=band.form?.times ?? band.barTimes ?? (map?.bars && [...map.bars.map(b=>b[1]),map.end].map(t=>scoreToRecording(map,t,true)));
+        queued.current=queueCue(a,times,at);
+        return Boolean(queued.current);
+      }
+      if(solo) a.currentTime=at;
+      else pending.current=cueWhilePlaying(a,pending.current,at);
     };
     return ()=>{playAt.current=null;cueAt.current=null;};
   });

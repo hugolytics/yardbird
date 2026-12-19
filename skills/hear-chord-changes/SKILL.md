@@ -28,3 +28,9 @@ A player who copies a sung interval can still miss the chord. Give the ear a cho
 A correct root can conceal the wrong third. A predictable bar number can reward counting. A loop ending on V cannot test resolution. Keep the blind question and the answer on separate passes.
 
 See [ear and harmony demonstrations](../../docs/teaching-examples.md) and [limits of the evidence](../../docs/teaching-evidence.md).
+
+## Put the changes under the fingers first
+
+A listening teaser and contents can open the lesson. Teach the pulse, bass and short answers before the difficult transcription. Preserve useful material when reordering it. Start **every spine with moving harmony**, and every new progression inside one, with a playable introduction on its own backing. Even two chords in the same key qualify. Show the written key, changes and exact duration of each chord. Explain one audible connection. Have the player play roots, then a common tone or moving third, then find the return by ear. Usually one slide is enough. An earlier key page or a link back to it cannot replace this step.
+
+Give each rhythm study somewhere to go. Keep its accents on one pitch, restore the intervals from a timestamped solo fragment, move one entrance or release, then leave room for an answer. Label reductions and invented replies. Keep the original solo out of the reply.

@@ -169,3 +169,10 @@ test('calls keep the answer in the loop and the guide leaves it silent',()=>{
   assert.equal(scoreMoment(map,2,false).beat,2);
   assert.equal(scoreMoment(map,3,false).sounds,false);
 });
+test('a transcription can return to the whole score from a different chapter on the same grid',()=>{
+  const recording={group:'verse',file:'band.mp3',recordedScore:{score:'tune.xml',bars:[[1,0],[2,1]],end:2}};
+  const slides=['verse','whole'].map((id,i)=>({id,blocks:[{type:'engravedExcerpt',props:{file:'tune.xml',from:1,to:i+1}}]}));
+  const route=bars=>scoreRoute(slides,'verse',recording,()=>({...recording,group:'whole',recordedScore:{...recording.recordedScore,bars}}));
+  assert.equal(route(recording.recordedScore.bars).at(1.5,true),'whole');
+  assert.equal(route([[1,0],[2,1.3]]).at(1.5,true),undefined);
+});

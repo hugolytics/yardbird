@@ -412,8 +412,8 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
       band.playAt(at);
       return;
     }
-    band.cueAt(at);
-    setCursor({bar,index,at,when:now});
+    const queued=band.cueAt(at);
+    setCursor(audio.paused || queued ? {bar,index,at,when:now} : null);
   }
   function activateGrip(grip) {
     const box=host.current;
@@ -528,8 +528,9 @@ function Score({file, inlineXml, from = 1, to, label, transpose = '', position, 
     node.append(line);
     const clear=()=>setCursor(null);
     const seek=()=>{if(Math.abs(audio.currentTime-cursor.at)>.08) clear();};
+    audio.addEventListener('yardbird-cue-clear',clear);
     audio.addEventListener('play',clear);audio.addEventListener('seeked',seek);
-    return ()=>{line.remove();audio.removeEventListener('play',clear);audio.removeEventListener('seeked',seek);};
+    return ()=>{line.remove();audio.removeEventListener('yardbird-cue-clear',clear);audio.removeEventListener('play',clear);audio.removeEventListener('seeked',seek);};
   },[engraving,page,cursor,size,band?.ref]);
   const paging = pages.length > 1;
   return <div ref={frame} className={'staff-frame '+(to == null ? 'score-viewer' : 'engraved-excerpt')}>
