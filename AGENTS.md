@@ -20,3 +20,5 @@ For each obstacle, read the matching teaching skill in `skills/<name>/SKILL.md` 
 **Required musical handoff.** Use **plan-practice-backing** from `skills/plan-practice-backing/SKILL.md` on every lesson plan and on each new or revised teaching exercise, even when no band was requested. Return the backing decision with the teaching result. Build the matching accompaniment when making a lesson, and keep production notes off the stand. A brief-only request stops at the plan.
 
 Before writing music, follow [phrase design](docs/phrase-design.md) for recording and étude comparisons, articulation and placement. Before sharing Suno backings, consult [the owner’s saved choice](skills/checking-suno-backings/SKILL.md). Honor prior approval within scope without asking again.
+
+For every new or revised lesson, run `npm run lesson:check -- ID` before delivery, including custom private releases. Follow the [automatic downbeat checks](tools/suno-backing-audit/README.md#automatic-lesson-checks). Correct mismatches, investigate review flags, and retain separate listening notes.

@@ -5,6 +5,7 @@ try {
   const folder = personalLesson(id);
   if (action === 'new') {
     await createLesson(id,template);
+    await readLesson(folder,{preview:true});
     console.log('Created my-lessons/' + id + '/. Preview with npm run demo -- ' + id);
   } else if (action === 'check') {
     const {lesson} = await readLesson(folder);

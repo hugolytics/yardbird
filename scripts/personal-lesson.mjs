@@ -1,5 +1,6 @@
 import {cp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {validateProject} from '../src/model.mjs';
+import {checkDownbeats} from './downbeats.mjs';
 
 export function starter(id='side-door'){
   if(!['side-door','half-step'].includes(id))throw Error('Choose side-door or half-step as the starting lesson.');
@@ -14,9 +15,12 @@ export function personalLesson(id) {
   return new URL('../my-lessons/' + id + '/', import.meta.url);
 }
 
-export async function readLesson(directory) {
+export async function readLesson(directory,{preview=false}={}) {
   const project = JSON.parse(await readFile(new URL('lesson.json', directory), 'utf8'));
-  return validateProject(project);
+  const checked=validateProject(project);
+  if(directory.href.startsWith(new URL('../my-lessons/',import.meta.url).href))
+    await checkDownbeats(checked.lesson,directory,{preview});
+  return checked;
 }
 
 export async function createLesson(id,template) {
@@ -27,7 +31,7 @@ export async function createLesson(id,template) {
   await mkdir(destination); // Refuse to overwrite an existing lesson.
   try {
     await cp(source, destination, {recursive:true, filter:path => !path.endsWith('.js')});
-    const project = await readLesson(destination);
+    const project = await readLesson(source);
     project.lesson.id = id;
     project.lesson.title = project.lesson.tune = title;
     await writeFile(new URL('lesson.json', destination), JSON.stringify(project,null,2) + '\n');

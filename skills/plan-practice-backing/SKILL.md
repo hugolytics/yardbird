@@ -42,4 +42,6 @@ Before delivery, replace predictions with the observed written chart and boundar
 
 ## Check the player's downbeat
 
+Prepare the [automatic downbeat check](../../tools/suno-backing-audit/README.md#automatic-lesson-checks) for every recorded backing, regardless of provider. Give each take its own playback file, full bar grid including the end, meter and chart. For written arrangements include the instrument’s written-to-concert interval. Keep pickups and intro time on the recording clock. Run `npm run lesson:check -- ID` again after changing the band or map.
+
 Before accepting a take, **listen to Band alone, then Both from the same cue** on the finished slide. Count the pickup against bass, percussion and harmonic arrival. Check the guide entrance, middle, last change and two loop returns. Repeat for each variation and after edits. Record what you heard separately from measured onset and drift results. If you cannot hear both, keep the listening check open, save the comparison, and say so. Follow [the listening check](../../docs/phrase-design.md#find-one-before-teaching-the-phrase).
